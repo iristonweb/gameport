@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: server-metrics
+    description: Read-only status and history for approved game servers
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /server-metrics:
+    get:
+      operationId: getServerMetrics
+      tags: [server-metrics]
+      summary: Get current server metrics
+      description: Returns the latest verified status measurements for the approved server catalog.
+      responses:
+        "200":
+          description: Current metrics for all catalog servers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerMetricsResponse"
+  /server-metrics/{slug}/{range}:
+    get:
+      operationId: getServerMetricHistory
+      tags: [server-metrics]
+      summary: Get a server's metrics and history
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: range
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [24h, 7d, 30d]
+      responses:
+        "200":
+          description: Current metrics and sampled history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerMetricHistoryResponse"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    ServerMetric:
+      type: object
+      properties:
+        serverSlug:
+          type: string
+        state:
+          type: string
+          enum: [online, no_data]
+        reason:
+          type: [string, "null"]
+          enum: [unsupported_protocol, not_approved, not_checked_yet, probe_failed, null]
+        available:
+          type: [boolean, "null"]
+        onlinePlayers:
+          type: [integer, "null"]
+          minimum: 0
+        maxPlayers:
+          type: [integer, "null"]
+          minimum: 0
+        latencyMs:
+          type: [integer, "null"]
+          minimum: 0
+        sampledAt:
+          type: [string, "null"]
+          format: date-time
+      required:
+        - serverSlug
+        - state
+        - reason
+        - available
+        - onlinePlayers
+        - maxPlayers
+        - latencyMs
+        - sampledAt
+    ServerMetricsResponse:
+      type: array
+      items:
+        $ref: "#/components/schemas/ServerMetric"
+    ServerMetricSnapshot:
+      type: object
+      properties:
+        sampledAt:
+          type: string
+          format: date-time
+        available:
+          type: boolean
+        onlinePlayers:
+          type: [integer, "null"]
+          minimum: 0
+        maxPlayers:
+          type: [integer, "null"]
+          minimum: 0
+        latencyMs:
+          type: [integer, "null"]
+          minimum: 0
+      required:
+        - sampledAt
+        - available
+        - onlinePlayers
+        - maxPlayers
+        - latencyMs
+    ServerMetricHistoryResponse:
+      type: object
+      properties:
+        current:
+          $ref: "#/components/schemas/ServerMetric"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServerMetricSnapshot"
+        range:
+          type: string
+          enum: [24h, 7d, 30d]
+      required: [current, history, range]
+
