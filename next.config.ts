@@ -1,23 +1,13 @@
 ﻿import type { NextConfig } from "next";
-const nextConfig: NextConfig = {
+const nextConfig = {
   reactStrictMode: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.steamstatic.com" },
       { protocol: "https", hostname: "**.steamusercontent.com" },
       { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "https", hostname: "**.neon.tech" },
     ],
   },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "2mb",
-    },
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: false,
-  },
-};
+} satisfies NextConfig;
 export default nextConfig;
