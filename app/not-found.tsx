@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-[1400px] flex-col items-center justify-center px-6 py-20 text-center">
-      <img src="/logo.jpg" alt="GAMEPORT" className="mb-8 h-20 w-20 rounded-xl object-contain" />
+      <div className="mb-8 grid h-20 w-20 place-items-center rounded-xl border border-[#161A17]/10 bg-white"><span className="font-display text-3xl font-bold text-[#0E2A1F]">G</span></div>
       <p className="label mb-4 text-[#C9F24D]">404 / СИГНАЛ ПОТЕРЯН</p>
       <h1 className="font-display text-6xl font-bold md:text-8xl">Нет связи</h1>
       <p className="mt-4 max-w-md text-[#6B7268]">
