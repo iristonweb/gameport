@@ -230,8 +230,9 @@ export const usersRelations = relations(users, ({ many }) => ({
 // Zod validation
 export const createServerSchema = z.object({
   name: z.string().min(3).max(100),
-  address: z.string().ip(),
+  address: z.string().regex(/^(\d{1,3}\.){3}\d{1,3}$/, "Invalid IP"),
   port: z.number().int().min(1).max(65535),
   gameId: z.string().uuid(),
 });
 export const voteSchema = z.object({ serverId: z.string().uuid() });
+

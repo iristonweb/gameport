@@ -1,33 +1,23 @@
-import type { NextConfig } from "next";
-
+﻿import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**.steamstatic.com" },
+      { protocol: "https", hostname: "**.steamusercontent.com" },
+      { protocol: "https", hostname: "**.supabase.co" },
+    ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "2mb",
+    },
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.cloudflare.steamstatic.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "shared.cloudflare.steamstatic.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "steamcdn-a.akamaihd.net",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.minecraft.net",
-        pathname: "/**",
-      },
-    ],
+  typescript: {
+    ignoreBuildErrors: false,
   },
 };
-
 export default nextConfig;
