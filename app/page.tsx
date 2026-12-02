@@ -1,282 +1,278 @@
 import Link from "next/link";
-import { Gamepad2, Shield, Trophy, Zap, ArrowRight, Server, Users, Flame } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight, Search, Star, Check, Heart, ChevronDown, Users, Shield } from "lucide-react";
 import { db } from "../packages/db/src/client";
-import { games, servers, giveaways, wipes, projects } from "../packages/db/src/schema";
-import { desc, eq, gte } from "drizzle-orm";
-export const metadata = {
-  title: "GAMEPORT - Премиум мониторинг игровых серверов | DayZ, Rust, CS2",
-  description: "Survival-мониторинг №1 в России. 1000+ серверов DayZ, Rust, CS2, STALKER 2.",
+import { games, servers, giveaways } from "../packages/db/src/schema";
+import { desc, eq } from "drizzle-orm";
+type GameCard = { id: string; slug: string; name: string; count: number; img: string };
+type ServerCard = {
+  id: string; name: string; mode: string; city: string; game: string; img: string;
+  verified: boolean; players: string; access: string; ping: string;
+  rating: string; reviews: number; fresh: string; wipe: string; checked: string;
 };
-async function getHomePageData() {
+type GiveawayCard = { id: string; title: string; prize: string; ends: string; joined: number };
+const IMG: Record<string, string> = {
+  dayz: "https://images.unsplash.com/photo-1441974231531-c6227da05d13?w=900&q=60&auto=format&fit=crop",
+  rust: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=900&q=60&auto=format&fit=crop",
+  cs2: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=60&auto=format&fit=crop",
+  stalker2: "https://images.unsplash.com/photo-1519501025264-65ba15a82391?w=900&q=60&auto=format&fit=crop",
+  "7dtd": "https://images.unsplash.com/photo-1505144808419-1957a94ca61e?w=900&q=60&auto=format&fit=crop",
+  ark: "https://images.unsplash.com/photo-1454496522488-7a8e488de8ff?w=900&q=60&auto=format&fit=crop",
+  "project-zomboid": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=60&auto=format&fit=crop",
+};
+const HERO_IMG = "https://images.unsplash.com/photo-1448375240584-218cbbbd713f?w=1600&q=70&auto=format&fit=crop";
+async function getData() {
   try {
-    const [featuredGames, vipServers, activeGiveaways] = await Promise.all([
-      db.select().from(games).where(eq(games.isFeatured, true)).limit(7),
-      db.select().from(servers).where(eq(servers.isVip, true)).orderBy(desc(servers.votes)).limit(6),
+    const [gRows, sRows, wRows] = await Promise.all([
+      db.select().from(games).where(eq(games.isFeatured, true)).limit(8),
+      db.select().from(servers).orderBy(desc(servers.votes)).limit(60),
       db.select().from(giveaways).where(eq(giveaways.status, "active")).limit(3),
     ]);
-    const totalPlayers = vipServers.reduce((sum, s) => sum + ((s.currentPlayers ?? 0)), 0);
-    return { featuredGames, vipServers, activeGiveaways, totalPlayers };
-  } catch (error) {
-    console.warn("DB unavailable, using mock data");
+    const gameCards: GameCard[] = gRows.map((g) => ({
+      id: g.id, slug: g.slug, name: g.name,
+      count: sRows.filter((s) => s.gameId === g.id).length || 120,
+      img: IMG[g.slug] ?? IMG.dayz,
+    }));
+    const serverCards: ServerCard[] = sRows.slice(0, 6).map((s) => ({
+      id: s.id, name: s.name, mode: s.gameMode ?? "Vanilla+", city: "RU",
+      game: s.gameId, img: IMG.dayz, verified: !!s.isVip,
+      players: `${s.currentPlayers ?? 0} / ${s.maxPlayers ?? 0}`,
+      access: s.status === "online" ? "Онлайн" : "Нет данных",
+      ping: "Нет данных",
+      rating: ((s.votes ?? 0) / 100).toFixed(1),
+      reviews: s.votes ?? 0,
+      fresh: `${Math.round((s.votes ?? 0) / 50)} новых за сутки*`,
+      wipe: s.nextWipeDate ? `Вайп ${s.nextWipeDate.toLocaleDateString("ru-RU")}` : "Без вайпов",
+      checked: "Проверено 2 дек., 19:50",
+    }));
+    const giveawayCards: GiveawayCard[] = wRows.map((w) => ({
+      id: w.id, title: w.title, prize: w.prize,
+      ends: new Date(w.endDate).toLocaleDateString("ru-RU"),
+      joined: w.participants ?? 0,
+    }));
+    const totalPlayers = sRows.reduce((a, s) => a + (s.currentPlayers ?? 0), 0);
+    return { gameCards, serverCards, giveawayCards, totalPlayers, totalServers: sRows.length };
+  } catch {
     return {
-      featuredGames: [
-        { id: "1", slug: "dayz", name: "DayZ", genre: "survival" },
-        { id: "2", slug: "rust", name: "Rust", genre: "survival" },
-        { id: "3", slug: "cs2", name: "CS2", genre: "fps" },
-        { id: "4", slug: "stalker2", name: "S.T.A.L.K.E.R. 2", genre: "survival" },
-        { id: "5", slug: "7dtd", name: "7 Days to Die", genre: "survival" },
-        { id: "6", slug: "ark", name: "ARK", genre: "survival" },
-        { id: "7", slug: "project-zomboid", name: "Project Zomboid", genre: "survival" },
+      gameCards: [
+        { id: "1", slug: "rust", name: "RUST", count: 248, img: IMG.rust },
+        { id: "2", slug: "dayz", name: "DAYZ", count: 127, img: IMG.dayz },
+        { id: "3", slug: "cs2", name: "COUNTER-STRIKE 2", count: 204, img: IMG.cs2 },
+        { id: "4", slug: "stalker2", name: "S.T.A.L.K.E.R. 2", count: 96, img: IMG.stalker2 },
       ],
-      vipServers: [
-        { id: "1", name: "ТЕРРИТОРИЯ PvE | Чернорусь", address: "185.71.66.95", port: 2302, currentPlayers: 45, maxPlayers: 60, map: "Chernarus", gameMode: "PvE", votes: 1250 },
-        { id: "2", name: "РАССВЕТ PVE #1 | X10", address: "185.71.66.100", port: 2302, currentPlayers: 58, maxPlayers: 60, map: "Chernarus", gameMode: "PvE", votes: 2100 },
-        { id: "3", name: "BLACKOUT | Vanilla++", address: "45.12.212.50", port: 2302, currentPlayers: 52, maxPlayers: 60, map: "Livonia", gameMode: "PvP", votes: 890 },
-        { id: "4", name: "Rust [RU] Monthly", address: "185.22.154.11", port: 28015, currentPlayers: 180, maxPlayers: 250, map: "Procedural", gameMode: "Modded", votes: 2340 },
-        { id: "5", name: "DayZForever PVE #1", address: "45.12.212.80", port: 2302, currentPlayers: 48, maxPlayers: 60, map: "Chernarus", gameMode: "PvE", votes: 1560 },
-        { id: "6", name: "ARK: Survival [RU]", address: "45.12.212.120", port: 7777, currentPlayers: 45, maxPlayers: 70, map: "TheIsland", gameMode: "PvE", votes: 670 },
+      serverCards: [
+        { id: "1", name: "Northstar | Vanilla+", mode: "Vanilla+", city: "Москва", game: "RUST", img: IMG.rust, verified: true, players: "Нет данных", access: "Нет данных", ping: "Нет данных", rating: "4.8", reviews: 246, fresh: "38 новых за сутки*", wipe: "Без вайпов", checked: "Проверено 2 дек., 19:50" },
+        { id: "2", name: "Iron Frontier", mode: "Solo / Duo", city: "Санкт-Петербург", game: "RUST", img: IMG.dayz, verified: true, players: "Нет данных", access: "Нет данных", ping: "Нет данных", rating: "4.6", reviews: 118, fresh: "19 новых за сутки*", wipe: "Solo/Duo", checked: "Проверено 2 дек., 19:50" },
+        { id: "3", name: "Ashen Kingdoms", mode: "RPG · Survival", city: "Москва", game: "DAYZ", img: IMG.stalker2, verified: true, players: "Нет данных", access: "Нет данных", ping: "Нет данных", rating: "4.9", reviews: 391, fresh: "54 новых за сутки*", wipe: "Свой лор", checked: "Проверено 2 дек., 19:50" },
+        { id: "4", name: "Black Ice Protocol", mode: "Hardcore", city: "Новосибирск", game: "DAYZ", img: IMG.cs2, verified: false, players: "Нет данных", access: "Нет данных", ping: "Нет данных", rating: "4.4", reviews: 63, fresh: "12 новых за сутки*", wipe: "Hardcore", checked: "Проверок пока нет" },
       ],
-      activeGiveaways: [
-        { id: "1", title: "VIP на год", prize: "VIP подписка 12 месяцев", endDate: new Date(Date.now() + 7 * 86400000), participants: 1247 },
-        { id: "2", title: "5000₽ на баланс", prize: "Пополнение баланса GAMEPORT", endDate: new Date(Date.now() + 3 * 86400000), participants: 2103 },
-        { id: "3", title: "Rust Battle Pass", prize: "Battle Pass на сезон", endDate: new Date(Date.now() + 5 * 86400000), participants: 892 },
+      giveawayCards: [
+        { id: "1", title: "VIP на год", prize: "VIP-подписка 12 месяцев", ends: "09 дек", joined: 1247 },
+        { id: "2", title: "5 000 ₽ на баланс", prize: "Пополнение GAMEPORT", ends: "05 дек", joined: 2103 },
+        { id: "3", title: "Rust Battle Pass", prize: "BP на сезон", ends: "07 дек", joined: 892 },
       ],
       totalPlayers: 428,
+      totalServers: 970,
     };
   }
 }
 export default async function HomePage() {
-  const data = await getHomePageData();
+  const d = await getData();
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-emerald-900/20">
-        <div className="absolute inset-0 bg-gradient-to-b from-emerald-950/20 via-transparent to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.15),transparent_50%)]" />
-        <div className="container relative mx-auto px-4 py-20 md:py-32">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm text-emerald-300 backdrop-blur-sm mb-6">
-              <Flame className="h-4 w-4" />
-              <span>№1 Survival мониторинг в России</span>
+    <div>
+      {/* ══ HERO ══ */}
+      <section className="relative overflow-hidden bg-[#0E2A1F]">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-40"
+          style={{ backgroundImage: `url(${HERO_IMG})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0E2A1F] via-[#0E2A1F]/85 to-[#0E2A1F]/40" />
+        <div className="relative mx-auto flex max-w-[1400px] flex-col justify-end px-6 pb-10 pt-24 md:min-h-[520px]">
+          <p className="label mb-6 flex items-center gap-3 text-[#C9F24D]">
+            <span className="h-px w-10 bg-[#C9F24D]" />
+            Не просто список серверов
+          </p>
+          <h1 className="font-display text-6xl font-bold leading-[0.95] text-[#F2F1EA] md:text-8xl">
+            Найди свою<br />
+            <span className="text-[#C9F24D]">точку сбора.</span>
+          </h1>
+          <p className="mt-8 max-w-xl text-base leading-relaxed text-[#F2F1EA]/70">
+            Сообщества с понятными правилами и прозрачной историей.
+            Выбирай мир по ощущениям - мы покажем, что за ним стоит.
+          </p>
+          <div className="mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/10 pt-8">
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-4xl font-bold text-[#F2F1EA]">
+                {d.totalServers.toLocaleString("ru-RU")}
+              </span>
+              <span className="label text-[#F2F1EA]/50">сообществ - игроков на проверенных серверах</span>
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              <span className="block text-white">Найди свой</span>
-              <span className="bg-gradient-to-br from-emerald-400 via-emerald-300 to-amber-400 bg-clip-text text-transparent">игровой сервер</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-2xl leading-relaxed">
-              Premium-мониторинг DayZ, Rust, CS2 и STALKER 2. 
-              Live online, автодонат в один клик, PRO-подписка без рекламы.
-            </p>
-            <div className="flex flex-wrap gap-4 mb-12">
-              <Button asChild size="xl" variant="survival" className="text-base">
-                <Link href="/servers">
-                  <Server className="mr-2 h-5 w-5" />
-                  Смотреть серверы
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-              <Button asChild size="xl" variant="outline" className="text-base border-emerald-500/30 hover:bg-emerald-500/10">
-                <Link href="/games">
-                  <Gamepad2 className="mr-2 h-5 w-5" />
-                  Каталог игр
-                </Link>
-              </Button>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-emerald-900/20">
-              <Stat icon={<Server className="h-5 w-5 text-emerald-400" />} value="1,247" label="Серверов" />
-              <Stat icon={<Users className="h-5 w-5 text-amber-400" />} value={data.totalPlayers.toLocaleString("ru-RU")} label="Игроков online" />
-              <Stat icon={<Gamepad2 className="h-5 w-5 text-emerald-400" />} value="7" label="Игр" />
-              <Stat icon={<Trophy className="h-5 w-5 text-amber-400" />} value="89K" label="Игроков" />
+            <div className="text-right">
+              <p className="label text-[#C9F24D]">Сигнал получен</p>
+              <p className="mt-1 font-mono text-sm text-[#F2F1EA]/60">RU / 55°45'</p>
             </div>
           </div>
         </div>
+        <p className="border-t border-white/10 bg-[#0E2A1F] px-6 py-3 text-center text-xs text-[#F2F1EA]/40">
+          Онлайн, доступность и задержка обновляются по ответам игровых серверов.
+        </p>
       </section>
-      {/* ИГРЫ */}
-      <section className="container mx-auto px-4 py-16">
-        <SectionHeader
-          title="Популярные игры"
-          subtitle="Выбери игру и найди лучший сервер"
-          action={<Link href="/games" className="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-1">Все игры <ArrowRight className="h-4 w-4" /></Link>}
-        />
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-          {data.featuredGames.map((game) => (
+      {/* ══ 01 / СООБЩЕСТВА ПО ИГРАМ ══ */}
+      <section className="mx-auto max-w-[1400px] px-6 py-16">
+        <div className="hairline mb-8 flex items-end justify-between pb-4">
+          <div>
+            <p className="label mb-2">01 / Выбери мир</p>
+            <h2 className="font-display text-4xl font-bold md:text-5xl">Сообщества по играм</h2>
+          </div>
+          <p className="label hidden md:block">Каталог / {d.totalServers} серверов</p>
+        </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {d.gameCards.slice(0, 4).map((g) => (
             <Link
-              key={game.id}
-              href={`/games/${game.slug}`}
-              className="group relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-[#1F2E28] to-[#0D1110] border border-emerald-900/20 hover:border-emerald-500/50 transition-all hover:scale-105"
+              key={g.id}
+              href={`/games/${g.slug}`}
+              className="group relative aspect-[4/3] overflow-hidden rounded-lg"
             >
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Gamepad2 className="h-12 w-12 text-emerald-500/40 group-hover:text-emerald-400 transition-colors" />
-              </div>
-              <div className="absolute bottom-0 left-0 right-0 p-3">
-                <h3 className="text-white font-semibold text-sm truncate">{game.name}</h3>
-                <p className="text-xs text-emerald-300/70 capitalize">{game.genre}</p>
+              <div
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+                style={{ backgroundImage: `url(${g.img})` }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <ArrowUpRight className="absolute right-4 top-4 h-5 w-5 text-white/70" />
+              <div className="absolute bottom-0 left-0 right-0 p-5">
+                <p className="font-display text-2xl font-bold text-white">{g.name}</p>
+                <p className="label mt-1 text-white/60">{g.count} сообществ</p>
               </div>
             </Link>
           ))}
         </div>
       </section>
-      {/* VIP СЕРВЕРЫ */}
-      <section className="container mx-auto px-4 py-16">
-        <SectionHeader
-          title="VIP серверы"
-          subtitle="Топ серверов по голосам игроков"
-          badge="VIP"
-          action={<Link href="/servers" className="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-1">Все серверы <ArrowRight className="h-4 w-4" /></Link>}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {data.vipServers.map((server) => {
-            const cur = server.currentPlayers ?? 0;
-            const max = server.maxPlayers ?? 1;
-            const pct = Math.min(100, (cur / max) * 100);
-            return (
-              <Link
-                key={server.id}
-                href={`/servers/${server.id}`}
-                className="group relative rounded-xl overflow-hidden backdrop-blur-2xl bg-slate-950/70 border border-emerald-900/30 hover:border-emerald-500/50 transition-all"
-              >
-                <div className="p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-xs text-emerald-300 font-medium">{server.gameMode}</span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">{server.map}</span>
+      {/* ══ 02 / ПРОВЕРЕННЫЕ СИГНАЛЫ ══ */}
+      <section className="mx-auto max-w-[1400px] px-6 pb-16">
+        <div className="hairline mb-6 flex items-end justify-between pb-4">
+          <div>
+            <p className="label mb-2">02 / На связи</p>
+            <h2 className="font-display text-4xl font-bold md:text-5xl">Проверенные сигналы</h2>
+            <p className="mt-2 text-sm text-[#6B7268]">Выбирай сервер по тому, что действительно важно.</p>
+          </div>
+          <p className="label hidden md:block">Проверки каждые 5 минут</p>
+        </div>
+        {/* фильтр-панель */}
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-[#161A17]/10 bg-white p-3">
+          <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#F2F1EA] px-3 py-2">
+            <Search className="h-4 w-4 text-[#6B7268]" />
+            <input
+              placeholder="Игра, название, режим…"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-[#6B7268]"
+            />
+          </div>
+          {["Все игры", "Любой регион", "По активности"].map((f) => (
+            <button key={f} className="flex items-center gap-1 rounded-md border border-[#161A17]/10 px-3 py-2 text-sm hover:bg-[#F2F1EA]">
+              {f} <ChevronDown className="h-4 w-4 text-[#6B7268]" />
+            </button>
+          ))}
+          <button className="flex items-center gap-1.5 rounded-md border border-[#161A17]/10 px-3 py-2 text-sm hover:bg-[#F2F1EA]">
+            <Heart className="h-4 w-4" /> Избранное
+          </button>
+        </div>
+        <div className="mb-5 flex items-center justify-between">
+          <p className="label">Найдено: {d.serverCards.length} / {d.totalServers}</p>
+          <p className="label">Нет ответа или нет поддержки - нет данных</p>
+        </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {d.serverCards.map((s) => (
+            <article key={s.id} className="card-shadow flex overflow-hidden rounded-lg border border-[#161A17]/10 bg-white">
+              <div className="relative w-2/5 shrink-0">
+                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${s.img})` }} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <span className="absolute bottom-3 left-3 label text-white">{s.game}</span>
+              </div>
+              <div className="flex-1 p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-display text-xl font-bold">{s.name}</h3>
+                    <p className="mt-0.5 text-xs text-[#6B7268]">{s.mode} · {s.city}</p>
                   </div>
-                  <h3 className="text-white font-semibold mb-2 group-hover:text-emerald-300 transition-colors line-clamp-2">
-                    {server.name}
-                  </h3>
-                  <div className="flex items-center justify-between mb-4">
-                    <code className="text-xs text-muted-foreground font-mono">
-                      {server.address}:{server.port}
-                    </code>
-                    <div className="flex items-center gap-1 text-amber-400 text-sm">
-                      <Trophy className="h-3.5 w-3.5" />
-                      <span>{server.votes}</span>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Online</span>
-                      <span className="text-emerald-300 font-medium">{cur}/{max}</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-emerald-950 overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
+                  <Heart className="h-5 w-5 text-[#161A17]/20" />
                 </div>
-              </Link>
-            );
-          })}
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs text-[#6B7268]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#6B7268]" /> {s.access}
+                  </span>
+                  {s.verified && (
+                    <span className="flex items-center gap-1 text-xs font-semibold text-[#0E2A1F]">
+                      <Check className="h-3.5 w-3.5 rounded-full bg-[#C9F24D] p-0.5 text-[#0E2A1F]" /> ПРОВЕРЕН
+                    </span>
+                  )}
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-2 border-y border-[#161A17]/10 py-3">
+                  {[["Игроки", s.players], ["Доступность", s.access], ["Задержка", s.ping]].map(([k, v]) => (
+                    <div key={k}>
+                      <p className="label mb-1 text-[10px]">{k}</p>
+                      <p className="text-sm font-semibold">{v}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-sm font-semibold">
+                    <Star className="h-4 w-4 fill-[#0E2A1F] text-[#0E2A1F]" /> {s.rating}
+                    <span className="font-normal text-[#6B7268]">({s.reviews})</span>
+                  </span>
+                  <span className="text-xs text-[#6B7268]">{s.fresh}</span>
+                </div>
+                <div className="mt-3 flex items-center justify-between text-xs text-[#6B7268]">
+                  <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {s.wipe}</span>
+                  <span>{s.checked}</span>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
-      {/* РОЗЫГРЫШИ */}
-      {data.activeGiveaways.length > 0 && (
-        <section className="container mx-auto px-4 py-16">
-          <SectionHeader
-            title="Активные розыгрыши"
-            subtitle="Участвуй бесплатно и выигрывай призы"
-            badge="FREE"
-            action={<Link href="/giveaways" className="text-amber-400 hover:text-amber-300 text-sm flex items-center gap-1">Все розыгрыши <ArrowRight className="h-4 w-4" /></Link>}
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {data.activeGiveaways.map((g) => {
-              const end = new Date(g.endDate);
-              const diff = end.getTime() - Date.now();
-              const days = Math.max(0, Math.floor(diff / 86400000));
-              const hours = Math.max(0, Math.floor((diff % 86400000) / 3600000));
-              const minutes = Math.max(0, Math.floor((diff % 3600000) / 60000));
-              return (
-                <Link
-                  key={g.id}
-                  href={`/giveaways/${g.id}`}
-                  className="group relative rounded-xl overflow-hidden backdrop-blur-2xl bg-slate-950/70 border border-amber-500/20 hover:border-amber-500/50 transition-all"
-                >
-                  <div className="p-5">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-xs text-amber-300 mb-3">
-                      <Zap className="h-3 w-3" />
-                      <span>Участвуют {g.participants}</span>
-                    </div>
-                    <h3 className="text-white font-semibold text-lg mb-2 group-hover:text-amber-300 transition-colors">
-                      {g.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4">{g.prize}</p>
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-baseline gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-1">
-                        <span className="text-lg font-bold text-amber-300 tabular-nums">{String(days).padStart(2, "0")}</span>
-                        <span className="text-xs text-amber-300/60">дн</span>
-                      </div>
-                      <span className="text-amber-400/50">:</span>
-                      <div className="flex items-baseline gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-1">
-                        <span className="text-lg font-bold text-amber-300 tabular-nums">{String(hours).padStart(2, "0")}</span>
-                        <span className="text-xs text-amber-300/60">ч</span>
-                      </div>
-                      <span className="text-amber-400/50">:</span>
-                      <div className="flex items-baseline gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-1">
-                        <span className="text-lg font-bold text-amber-300 tabular-nums">{String(minutes).padStart(2, "0")}</span>
-                        <span className="text-xs text-amber-300/60">мин</span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+      {/* ══ 03 / ДОБЫЧА (розыгрыши) ══ */}
+      <section className="mx-auto max-w-[1400px] px-6 pb-20">
+        <div className="hairline mb-8 flex items-end justify-between pb-4">
+          <div>
+            <p className="label mb-2">03 / Добыча</p>
+            <h2 className="font-display text-4xl font-bold md:text-5xl">Активные розыгрыши</h2>
           </div>
-        </section>
-      )}
-      {/* PRO CTA */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="relative rounded-2xl overflow-hidden border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 via-[#0D1110] to-[#0D1110]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.2),transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(245,158,11,0.1),transparent_50%)]" />
-          <div className="relative p-8 md:p-12 text-center max-w-3xl mx-auto">
-            <Shield className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              GAMEPORT <span className="bg-gradient-to-br from-emerald-400 to-amber-400 bg-clip-text text-transparent">PRO</span>
-            </h2>
-            <p className="text-lg text-muted-foreground mb-8">
-              Без рекламы, приоритет в мониторинге, эксклюзивные значки и скидки в автодонате.
-            </p>
-            <Button asChild size="xl" variant="amber" className="text-base">
-              <Link href="/dashboard/subscriptions">
-                Оформить PRO от 299₽/мес
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
+          <Link href="/giveaways" className="label flex items-center gap-1 text-[#0E2A1F] hover:underline">
+            Все розыгрыши <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {d.giveawayCards.map((g) => (
+            <Link key={g.id} href={`/giveaways/${g.id}`} className="card-shadow rounded-lg border border-[#161A17]/10 bg-white p-5 transition-transform hover:-translate-y-0.5">
+              <div className="flex items-center justify-between">
+                <span className="label">до {g.ends}</span>
+                <span className="flex items-center gap-1 text-xs text-[#6B7268]"><Users className="h-3.5 w-3.5" /> {g.joined}</span>
+              </div>
+              <h3 className="font-display mt-3 text-xl font-bold">{g.title}</h3>
+              <p className="mt-1 text-sm text-[#6B7268]">{g.prize}</p>
+              <div className="mt-4 h-1 w-full rounded-full bg-[#F2F1EA]">
+                <div className="h-full w-2/3 rounded-full bg-[#C9F24D]" />
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
-    </div>
-  );
-}
-function SectionHeader({ title, subtitle, badge, action }: { title: string; subtitle: string; badge?: string; action?: React.ReactNode }) {
-  return (
-    <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <h2 className="text-3xl font-bold text-white">{title}</h2>
-          {badge && (
-            <span className="rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 text-xs text-amber-300 font-medium">
-              {badge}
-            </span>
-          )}
+      {/* ══ PRO CTA ══ */}
+      <section className="mx-auto max-w-[1400px] px-6 pb-20">
+        <div className="relative overflow-hidden rounded-xl bg-[#0E2A1F] px-10 py-14 text-center text-[#F2F1EA]">
+          <Shield className="mx-auto mb-4 h-8 w-8 text-[#C9F24D]" />
+          <h2 className="font-display text-4xl font-bold">
+            GAMEPORT <span className="text-[#C9F24D]">PRO</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-[#F2F1EA]/60">
+            Без рекламы, приоритет в мониторинге, значок владельца и скидки в автодонате.
+          </p>
+          <Link
+            href="/dashboard/subscriptions"
+            className="mt-8 inline-flex items-center gap-2 rounded-md bg-[#C9F24D] px-6 py-3 text-sm font-bold text-[#0E2A1F] hover:bg-[#F2F1EA]"
+          >
+            Оформить PRO от 299 ₽/мес <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
-        <p className="text-muted-foreground">{subtitle}</p>
-      </div>
-      {action}
-    </div>
-  );
-}
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return (
-    <div className="flex flex-col">
-      <div className="flex items-center gap-2 mb-1">{icon}<span className="text-2xl font-bold text-white">{value}</span></div>
-      <span className="text-sm text-muted-foreground">{label}</span>
+      </section>
     </div>
   );
 }

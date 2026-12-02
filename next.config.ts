@@ -3,10 +3,9 @@ const nextConfig = {
   reactStrictMode: true,
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "**.steamstatic.com" },
       { protocol: "https", hostname: "**.steamusercontent.com" },
-      { protocol: "https", hostname: "**.supabase.co" },
-      { protocol: "https", hostname: "**.neon.tech" },
     ],
   },
 } satisfies NextConfig;
