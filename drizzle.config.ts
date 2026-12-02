@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'drizzle-kit';
+import { defineConfig } from 'drizzle-kit';
 import 'dotenv/config';
 export default defineConfig({
   schema: './packages/db/src/schema/index.ts',

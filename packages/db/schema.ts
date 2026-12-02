@@ -1,4 +1,4 @@
-﻿import { pgTable, text, integer, timestamp, boolean, jsonb, uuid, decimal, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, boolean, jsonb, uuid, decimal, pgEnum } from "drizzle-orm/pg-core";
 export const roleEnum = pgEnum("role", ["user", "moderator", "admin"]);
 export const serverStatusEnum = pgEnum("server_status", ["online", "offline", "maintenance"]);
 export const wipeTypeEnum = pgEnum("wipe_type", ["full", "map", "blueprint"]);

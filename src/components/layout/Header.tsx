@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import * as React from "react";
 import Link from "next/link";
 import { Search, Gamepad2, Server, ShoppingBag, User, Command } from "lucide-react";

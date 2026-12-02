@@ -1,4 +1,4 @@
-﻿import {
+import {
   pgTable, text, timestamp, integer, boolean, jsonb, uuid,
   index, uniqueIndex, pgEnum
 } from 'drizzle-orm/pg-core';

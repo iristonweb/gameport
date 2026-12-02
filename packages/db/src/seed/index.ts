@@ -1,4 +1,4 @@
-﻿import { db } from '../client';
+import { db } from '../client';
 import { games, projects, servers, products, giveaways, promoCodes, blogPosts } from '../schema';
 export async function seed() {
   console.log('🌱 GAMEPORT seed started...');

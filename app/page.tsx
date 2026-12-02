@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Gamepad2, Shield, Trophy, Zap, ArrowRight, Server, Users, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { db } from "@gameport/db";
