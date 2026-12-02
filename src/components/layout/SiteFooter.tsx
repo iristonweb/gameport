@@ -31,7 +31,7 @@ export default function SiteFooter() {
     <footer className="mt-20 border-t border-[#161A17]/10 bg-[#0E2A1F] text-[#F2F1EA]">
       <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-10 px-6 py-14 md:grid-cols-4 lg:grid-cols-5">
         <div className="col-span-2 md:col-span-4 lg:col-span-1">
-          <img src="/logo$ext" alt="GAMEPORT" className="mb-3 h-9 w-9 rounded-md object-contain" /><p className="font-display text-lg font-bold">
+          <img src="/logo.jpg" alt="GAMEPORT" className="mb-3 h-9 w-9 rounded-md object-contain" /><p className="font-display text-lg font-bold">
             GAME<span className="text-[#C9F24D]">PORT</span>
           </p>
           <p className="mt-3 text-sm text-[#F2F1EA]/50">
