@@ -82,20 +82,20 @@ export default async function HomePage() {
       {/* ══ HERO ══ */}
       <section className="relative overflow-hidden bg-[#0E2A1F]">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-70"
+          className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_IMG})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0E2A1F] via-[#0E2A1F]/80 to-[#0E2A1F]/10" />
+        
         <div className="relative mx-auto flex max-w-[1400px] flex-col justify-end px-6 pb-10 pt-24 md:min-h-[520px]">
-          <p className="label mb-6 flex items-center gap-3 text-[#C9F24D]">
+          <p className="label mb-6 flex items-center gap-3 text-[#C9F24D] drop-shadow-md">
             <span className="h-px w-10 bg-[#C9F24D]" />
             Не просто список серверов
           </p>
-          <h1 className="font-display text-6xl font-bold leading-[0.95] text-[#F2F1EA] md:text-8xl">
+          <h1 className="font-display text-6xl font-bold leading-[0.95] text-[#F2F1EA] md:text-8xl drop-shadow-2xl">
             Найди свою<br />
             <span className="text-[#C9F24D]">точку сбора.</span>
           </h1>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-[#F2F1EA]/70">
+          <p className="mt-8 max-w-xl text-base leading-relaxed text-[#F2F1EA]/90 drop-shadow-lg">
             Сообщества с понятными правилами и прозрачной историей.
             Выбирай мир по ощущениям - мы покажем, что за ним стоит.
           </p>
