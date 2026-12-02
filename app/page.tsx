@@ -19,7 +19,7 @@ const IMG: Record<string, string> = {
   ark: "https://images.unsplash.com/photo-1454496522488-7a8e488de8ff?w=900&q=60&auto=format&fit=crop",
   "project-zomboid": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=60&auto=format&fit=crop",
 };
-const HERO_IMG = "https://images.unsplash.com/photo-1448375240584-218cbbbd713f?w=1600&q=70&auto=format&fit=crop";
+const HERO_IMG = "/hero.jpg";
 async function getData() {
   try {
     const [gRows, sRows, wRows] = await Promise.all([
@@ -82,10 +82,10 @@ export default async function HomePage() {
       {/* ══ HERO ══ */}
       <section className="relative overflow-hidden bg-[#0E2A1F]">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
+          className="absolute inset-0 bg-cover bg-center opacity-70"
           style={{ backgroundImage: `url(${HERO_IMG})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0E2A1F] via-[#0E2A1F]/85 to-[#0E2A1F]/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0E2A1F] via-[#0E2A1F]/80 to-[#0E2A1F]/10" />
         <div className="relative mx-auto flex max-w-[1400px] flex-col justify-end px-6 pb-10 pt-24 md:min-h-[520px]">
           <p className="label mb-6 flex items-center gap-3 text-[#C9F24D]">
             <span className="h-px w-10 bg-[#C9F24D]" />
