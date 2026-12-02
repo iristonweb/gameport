@@ -1,0 +1,52 @@
+@import "tailwindcss";
+:root {
+  --basalt-950: #0D1110;
+  --basalt-900: #141A18;
+  --cedar-800: #1B2320;
+  --stone-700: #2A3632;
+  --stone-600: #3A4A44;
+  --moss-500: #10B981;
+  --moss-600: #059669;
+  --ember-500: #F59E0B;
+  --ember-600: #D97706;
+  --danger-500: #EF4444;
+  --info-400: #38BDF8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+}
+html,
+body {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background-color: var(--basalt-950);
+  color: var(--text-primary);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.gp-display {
+  font-family: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gp-mono {
+  font-family: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("/textures/grain.svg");
+  background-repeat: repeat;
+}
+::selection {
+  background: rgba(16, 185, 129, 0.28);
+  color: #F8FAFC;
+}
