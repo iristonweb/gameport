@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
+  "framework": null,
   "installCommand": "pnpm install",
   "buildCommand": "pnpm --filter @gameport/web build",
+  "outputDirectory": "apps/web/.next",
   "devCommand": "pnpm --filter @gameport/web dev"
 }
