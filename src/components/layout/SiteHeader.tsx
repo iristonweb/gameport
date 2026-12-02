@@ -18,7 +18,7 @@ export default function SiteHeader() {
       <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0E2A1F] text-[#F2F1EA]">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-6">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/logo.jpg" alt="GAMEPORT" className="h-11 w-11 object-contain mix-blend-screen" />
+            <span className="font-display text-xl font-bold tracking-wide text-[#F2F1EA]">GAME<span className="text-[#C9F24D]">PORT</span></span>
           </Link>
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => (
