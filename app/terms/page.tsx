@@ -1,20 +1,29 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-export default function StubPage() {
+import LegalPage, { LegalSection } from "@/components/docs/LegalPage";
+export const metadata = { title: "Публичная оферта - GAMEPORT" };
+export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-20">
-      <Link href="/" className="label mb-6 inline-flex items-center gap-2 hover:text-[#0E2A1F]">
-        <ArrowLeft className="h-4 w-4" /> На главную
-      </Link>
-      <div className="hairline mb-8 pb-4">
-        <p className="label mb-2">В РАЗРАБОТКЕ</p>
-        <h1 className="font-display text-5xl font-bold md:text-6xl">Оферта</h1>
-        <p className="mt-3 max-w-xl text-[#6B7268]">Публичная оферта на оказание услуг мониторинга и автодоната.</p>
-      </div>
-      <div className="rounded-lg border border-dashed border-[#161A17]/20 bg-white p-16 text-center">
-        <p className="font-display text-2xl font-bold">Раздел запускается</p>
-        <p className="label mt-2">Сигнал будет получен в ближайшее время</p>
-      </div>
-    </div>
+    <LegalPage label="Документ / оплата" title="Публичная оферта" updated="01.12.2026">
+      <LegalSection num="01" title="Предмет">
+        <p>Настоящий документ является публичной офертой сервиса GAMEPORT (далее — «Сервис») на оказание информационных услуг: размещение серверов в мониторинге, доступ к автодонату, подписке PRO и розыгрышам.</p>
+      </LegalSection>
+      <LegalSection num="02" title="Оплата">
+        <p>Оплата производится в рублях через подключённых платёжных провайдеров. Цены указаны на сайте и могут меняться: стоимость уже оформленных заказов не меняется. Применение промокода уменьшает итоговую сумму до оплаты.</p>
+      </LegalSection>
+      <LegalSection num="03" title="Цифровые товары">
+        <p>Игровые предметы, VIP-статусы и внутриигровая валюта являются цифровым контентом. Выдача осуществляется автоматически через RCON сразу после подтверждения оплаты. Проверь вводимые идентификаторы до оплаты: предметы, выданные на ошибочный SteamID, возврату не подлежат.</p>
+      </LegalSection>
+      <LegalSection num="04" title="Возвраты">
+        <p>Невостребованный цифровой товар можно вернуть в течение 24 часов, если он не был активирован и не был выдан в игру. Подписка PRO возвращается пропорционально неиспользованным дням. Для возврата создай тикет в <a href="/dashboard/billing" className="underline">биллинге</a>.</p>
+      </LegalSection>
+      <LegalSection num="05" title="Подписка PRO">
+        <p>Подписка продлевается автоматически, отмена доступна в любой момент в разделе «Подписки». При отмене доступ сохраняется до конца оплаченного периода.</p>
+      </LegalSection>
+      <LegalSection num="06" title="Ответственность">
+        <p>Сервис предоставляется «как есть». Мы не несём ответственности за действия администрации сторонних игровых серверов и за перебои, вызванные игровыми платформами (Steam, Bohemia Interactive и др.). Максимальный размер ответственности Сервиса ограничен суммой последнего платежа пользователя.</p>
+      </LegalSection>
+      <LegalSection num="07" title="Реквизиты и контакты">
+        <p>Информация об исполнителе и каналы связи публикуются в разделе «Контакты» кабинета. Для юридических вопросов используйте тикеты — срок ответа до 5 рабочих дней.</p>
+      </LegalSection>
+    </LegalPage>
   );
 }

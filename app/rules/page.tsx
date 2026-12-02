@@ -1,20 +1,32 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-export default function StubPage() {
+import LegalPage, { LegalSection } from "@/components/docs/LegalPage";
+export const metadata = { title: "Правила - GAMEPORT" };
+export default function RulesPage() {
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-20">
-      <Link href="/" className="label mb-6 inline-flex items-center gap-2 hover:text-[#0E2A1F]">
-        <ArrowLeft className="h-4 w-4" /> На главную
-      </Link>
-      <div className="hairline mb-8 pb-4">
-        <p className="label mb-2">В РАЗРАБОТКЕ</p>
-        <h1 className="font-display text-5xl font-bold md:text-6xl">Правила</h1>
-        <p className="mt-3 max-w-xl text-[#6B7268]">Правила использования портала GAMEPORT, модерации серверов и поведения сообщества.</p>
-      </div>
-      <div className="rounded-lg border border-dashed border-[#161A17]/20 bg-white p-16 text-center">
-        <p className="font-display text-2xl font-bold">Раздел запускается</p>
-        <p className="label mt-2">Сигнал будет получен в ближайшее время</p>
-      </div>
-    </div>
+    <LegalPage label="Документ / сообщество" title="Правила портала" updated="01.12.2026">
+      <LegalSection num="01" title="Общие положения">
+        <p>GAMEPORT — информационный портал о многопользовательских игровых серверах. Используя сайт, ты соглашаешься с этими правилами. Мы не являемся администрацией игровых серверов из каталога: конфликты внутри игры решаются с владельцами конкретных серверов.</p>
+      </LegalSection>
+      <LegalSection num="02" title="Аккаунт">
+        <p>Для входа используется Steam OpenID: мы получаем только публичные данные профиля (ник, аватар, SteamID) и никогда не запрашиваем пароль. Один человек — один аккаунт. Передача аккаунта третьим лицам запрещена и ведёт к блокировке участия в розыгрышах.</p>
+      </LegalSection>
+      <LegalSection num="03" title="Запрещено">
+        <ul className="list-inside list-disc space-y-1.5">
+          <li>Накрутка голосов, участие в розыгрышах с мультиаккаунтов</li>
+          <li>Публикация недостоверной информации о серверах (поддельные отзывы)</li>
+          <li>Использование API в обход ключей и лимитов, попытки взлома</li>
+          <li>Спам, флуд, реклама сторонних ресурсов без согласования</li>
+          <li>Любая незаконная активность, включая мошенничество с платежами</li>
+        </ul>
+      </LegalSection>
+      <LegalSection num="04" title="Розыгрыши">
+        <p>Участие бесплатное и добровольное. Победители определяются прозрачным рандомайзером, seed публикуется. Заявки на выдачу призов рассматриваются 14 дней, после чего приз переходит резервному победителю. Полные условия — <a href="/blog/giveaway-rules" className="underline">в отдельной статье</a>.</p>
+      </LegalSection>
+      <LegalSection num="05" title="Модерация и блокировки">
+        <p>За нарушения администрация может ограничить доступ к разделам сайта без предупреждения. Оспорить блокировку можно через <a href="/dashboard/tickets" className="underline">тикет поддержки</a> — решение принимается в течение 72 часов.</p>
+      </LegalSection>
+      <LegalSection num="06" title="Изменения">
+        <p>Мы можем обновлять правила; актуальная редакция всегда доступна на этой странице. О существенных изменениях сообщаем в блоге и Telegram-канале за 7 дней.</p>
+      </LegalSection>
+    </LegalPage>
   );
 }
