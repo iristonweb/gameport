@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Radio, ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import CommandMenu from "@/components/cmdk/CommandMenu";
 const NAV = [
   { label: "Обзор", href: "/" },
@@ -18,9 +18,7 @@ export default function SiteHeader() {
       <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0E2A1F] text-[#F2F1EA]">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-6">
           <Link href="/" className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-md bg-[#C9F24D] text-[#0E2A1F]">
-              <Radio className="h-5 w-5" />
-            </span>
+            <img src="/logo$ext" alt="GAMEPORT" className="h-10 w-10 rounded-md object-contain" />
             <span className="font-display text-xl font-bold tracking-wide">
               GAME<span className="text-[#C9F24D]">PORT</span>
             </span>
