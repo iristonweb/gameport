@@ -1,108 +1,57 @@
-import type { Config } from "tailwindcss";
-
-const config: Config = {
+﻿import type { Config } from "tailwindcss";
+export default {
   darkMode: ["class"],
-  content: ["./src/**/*.{ts,tsx}"],
+  content: [
+    "./app/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./pages/**/*.{ts,tsx}",
+    "./src/**/*.{ts,tsx}",
+  ],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
+    container: { center: true, padding: "2rem", screens: { "2xl": "1400px" } },
     extend: {
       colors: {
-        background: "#0D1110",
-        foreground: "#E2E8F0",
-
-        surface: "#151A19",
-        surfaceHover: "#1C2322",
-
-        border: "#1E2726",
-        input: "#1E2726",
-        ring: "#10B981",
-
-        primary: {
-          DEFAULT: "#10B981",
-          foreground: "#0D1110",
-        },
-
-        secondary: {
-          DEFAULT: "#1C2322",
-          foreground: "#E2E8F0",
-        },
-
-        accent: {
-          DEFAULT: "#F59E0B",
-          foreground: "#0D1110",
-        },
-
-        destructive: {
-          DEFAULT: "#EF4444",
-          foreground: "#0D1110",
-        },
-
-        muted: {
-          DEFAULT: "#2A3433",
-          foreground: "#94A3B8",
-        },
-
-        popover: {
-          DEFAULT: "#151A19",
-          foreground: "#E2E8F0",
-        },
-
-        card: {
-          DEFAULT: "#151A19",
-          foreground: "#E2E8F0",
-        },
-
-        text: {
-          DEFAULT: "#E2E8F0",
-          muted: "#94A3B8",
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
+        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
+        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
+        popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
+        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+        survival: {
+          slate: "#0D1110",
+          emerald: "#10B981",
+          amber: "#F59E0B",
+          pine: "#1F2E28",
+          moss: "#2D4A3E",
         },
       },
-
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "monospace"],
+        sans: ['var(--font-space-grotesk)', 'ui-sans-serif', 'system-ui'],
+        mono: ['var(--font-jetbrains)', 'ui-monospace'],
+        display: ['var(--font-space-grotesk)', 'ui-sans-serif'],
       },
-
       borderRadius: {
-        lg: "0.75rem",
-        md: "0.5rem",
-        sm: "0.375rem",
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
-
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-        glow: {
-          "0%": { boxShadow: "0 0 5px rgba(16,185,129,0.25)" },
-          "100%": { boxShadow: "0 0 20px rgba(16,185,129,0.55)" },
-        },
-        fadeIn: {
-          from: { opacity: "0", transform: "translateY(8px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
+        "pulse-glow": { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.6" } },
+        "slide-up": { from: { transform: "translateY(20px)", opacity: "0" }, to: { transform: "translateY(0)", opacity: "1" } },
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
       },
-
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        glow: "glow 2s ease-in-out infinite alternate",
-        fadeIn: "fadeIn 0.35s ease-out",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
+        "slide-up": "slide-up 0.6s ease-out",
+        "fade-in": "fade-in 0.4s ease-out",
       },
     },
   },
   plugins: [require("tailwindcss-animate")],
-};
-
-export default config;
+} satisfies Config;

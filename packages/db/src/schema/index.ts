@@ -1,0 +1,237 @@
+﻿import {
+  pgTable, text, timestamp, integer, boolean, jsonb, uuid,
+  index, uniqueIndex, pgEnum
+} from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+import { z } from 'zod';
+export const gameGenreEnum = pgEnum('game_genre', ['survival','fps','mmo','sandbox','strategy','rpg']);
+export const serverStatusEnum = pgEnum('server_status', ['online','offline','maintenance']);
+export const orderStatusEnum = pgEnum('order_status', ['pending','paid','fulfilled','cancelled','refunded']);
+export const games = pgTable('games', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  coverImage: text('cover_image'),
+  genre: gameGenreEnum('genre').notNull(),
+  steamAppId: integer('steam_app_id'),
+  tags: jsonb('tags').$type<string[]>().default([]),
+  isFeatured: boolean('is_featured').default(false),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => ({ slugIdx: uniqueIndex('games_slug_idx').on(t.slug) }));
+export const projects = pgTable('projects', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  logo: text('logo'),
+  website: text('website'),
+  discord: text('discord'),
+  vk: text('vk'),
+  ownerId: text('owner_id'),
+  isVerified: boolean('is_verified').default(false),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({ slugIdx: uniqueIndex('projects_slug_idx').on(t.slug) }));
+export const servers = pgTable('servers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  projectId: uuid('project_id').references(() => projects.id),
+  gameId: uuid('game_id').references(() => games.id).notNull(),
+  name: text('name').notNull(),
+  address: text('address').notNull(),
+  port: integer('port').notNull(),
+  queryPort: integer('query_port'),
+  rconPassword: text('rcon_password'),
+  status: serverStatusEnum('status').default('offline'),
+  currentPlayers: integer('current_players').default(0),
+  maxPlayers: integer('max_players').default(0),
+  map: text('map'),
+  gameMode: text('game_mode'),
+  version: text('version'),
+  tags: jsonb('tags').$type<string[]>().default([]),
+  isVip: boolean('is_vip').default(false),
+  wipeDate: timestamp('wipe_date'),
+  nextWipeDate: timestamp('next_wipe_date'),
+  description: text('description'),
+  logo: text('logo'),
+  votes: integer('votes').default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => ({
+  addrIdx: uniqueIndex('servers_addr_idx').on(t.address, t.port),
+  gameIdx: index('servers_game_idx').on(t.gameId),
+  statusIdx: index('servers_status_idx').on(t.status),
+  vipIdx: index('servers_vip_idx').on(t.isVip),
+}));
+export const serverStatusSnapshots = pgTable('server_status_snapshots', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id, { onDelete: 'cascade' }).notNull(),
+  players: integer('players').notNull(),
+  status: serverStatusEnum('status').notNull(),
+  timestamp: timestamp('timestamp').defaultNow().notNull(),
+}, (t) => ({
+  idx: index('snapshots_srv_ts_idx').on(t.serverId, t.timestamp),
+}));
+export const serverVotes = pgTable('server_votes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id, { onDelete: 'cascade' }).notNull(),
+  userId: text('user_id'),
+  ipHash: text('ip_hash').notNull(),
+  votedAt: timestamp('voted_at').defaultNow().notNull(),
+}, (t) => ({
+  userIdx: uniqueIndex('votes_user_srv_idx').on(t.userId, t.serverId),
+  ipIdx: uniqueIndex('votes_ip_srv_idx').on(t.ipHash, t.serverId),
+}));
+export const users = pgTable('users', {
+  id: text('id').primaryKey(),
+  name: text('name'),
+  email: text('email').unique(),
+  emailVerified: timestamp('email_verified'),
+  image: text('image'),
+  steamId: text('steam_id').unique(),
+  vkId: text('vk_id').unique(),
+  discordId: text('discord_id').unique(),
+  balance: integer('balance').default(0),
+  isPro: boolean('is_pro').default(false),
+  proExpiresAt: timestamp('pro_expires_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const accounts = pgTable('accounts', {
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  type: text('type').notNull(),
+  provider: text('provider').notNull(),
+  providerAccountId: text('provider_account_id').notNull(),
+  refresh_token: text('refresh_token'),
+  access_token: text('access_token'),
+  expires_at: integer('expires_at'),
+}, (t) => ({ pk: index('accounts_pk').on(t.provider, t.providerAccountId) }));
+export const sessions = pgTable('sessions', {
+  sessionToken: text('session_token').primaryKey(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  expires: timestamp('expires', { mode: 'date' }).notNull(),
+});
+export const products = pgTable('products', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id),
+  name: text('name').notNull(),
+  description: text('description'),
+  price: integer('price').notNull(),
+  currency: text('currency').default('RUB'),
+  category: text('category'),
+  image: text('image'),
+  isAvailable: boolean('is_available').default(true),
+  rconCommand: text('rcon_command'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({ srvIdx: index('products_srv_idx').on(t.serverId) }));
+export const orders = pgTable('orders', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').references(() => users.id).notNull(),
+  productId: uuid('product_id').references(() => products.id).notNull(),
+  serverId: uuid('server_id').references(() => servers.id),
+  status: orderStatusEnum('status').default('pending'),
+  amount: integer('amount').notNull(),
+  paymentMethod: text('payment_method'),
+  paymentId: text('payment_id'),
+  rconExecuted: boolean('rcon_executed').default(false),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({ userIdx: index('orders_user_idx').on(t.userId) }));
+export const wipes = pgTable('wipes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id).notNull(),
+  wipeDate: timestamp('wipe_date').notNull(),
+  type: text('type').default('full'),
+  description: text('description'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const giveaways = pgTable('giveaways', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  title: text('title').notNull(),
+  description: text('description'),
+  prize: text('prize').notNull(),
+  imageUrl: text('image_url'),
+  startDate: timestamp('start_date').notNull(),
+  endDate: timestamp('end_date').notNull(),
+  winnerId: text('winner_id').references(() => users.id),
+  status: text('status').default('active'),
+  participants: integer('participants').default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const promoCodes = pgTable('promo_codes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  discount: integer('discount').notNull(),
+  type: text('type').default('percentage'),
+  maxUses: integer('max_uses'),
+  currentUses: integer('current_uses').default(0),
+  expiresAt: timestamp('expires_at'),
+  isActive: boolean('is_active').default(true),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const blogPosts = pgTable('blog_posts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  excerpt: text('excerpt'),
+  content: text('content').notNull(),
+  coverImage: text('cover_image'),
+  authorId: text('author_id').references(() => users.id),
+  category: text('category'),
+  tags: jsonb('tags').$type<string[]>().default([]),
+  published: boolean('published').default(false),
+  publishedAt: timestamp('published_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const tickets = pgTable('tickets', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').references(() => users.id).notNull(),
+  subject: text('subject').notNull(),
+  message: text('message').notNull(),
+  status: text('status').default('open'),
+  priority: text('priority').default('normal'),
+  response: text('response'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const apiKeys = pgTable('api_keys', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').references(() => users.id).notNull(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  permissions: jsonb('permissions').$type<string[]>().default([]),
+  isActive: boolean('is_active').default(true),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const auditLogs = pgTable('audit_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id'),
+  action: text('action').notNull(),
+  entity: text('entity').notNull(),
+  entityId: text('entity_id'),
+  details: jsonb('details'),
+  ipAddress: text('ip_address'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+// Relations
+export const gamesRelations = relations(games, ({ many }) => ({ servers: many(servers) }));
+export const projectsRelations = relations(projects, ({ many }) => ({ servers: many(servers) }));
+export const serversRelations = relations(servers, ({ one, many }) => ({
+  game: one(games, { fields: [servers.gameId], references: [games.id] }),
+  project: one(projects, { fields: [servers.projectId], references: [projects.id] }),
+  snapshots: many(serverStatusSnapshots),
+  votes: many(serverVotes),
+  products: many(products),
+}));
+export const usersRelations = relations(users, ({ many }) => ({
+  accounts: many(accounts),
+  sessions: many(sessions),
+  orders: many(orders),
+  tickets: many(tickets),
+  apiKeys: many(apiKeys),
+}));
+// Zod validation
+export const createServerSchema = z.object({
+  name: z.string().min(3).max(100),
+  address: z.string().ip(),
+  port: z.number().int().min(1).max(65535),
+  gameId: z.string().uuid(),
+});
+export const voteSchema = z.object({ serverId: z.string().uuid() });
