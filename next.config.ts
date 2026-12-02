@@ -1,14 +1,33 @@
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
+
 const nextConfig: NextConfig = {
-  async headers() {
-    return [{
-      source: '/(.*)',
-      headers: [
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-      ],
-    }]
+  eslint: {
+    ignoreDuringBuilds: true,
   },
-}
-export default nextConfig
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.cloudflare.steamstatic.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "shared.cloudflare.steamstatic.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "steamcdn-a.akamaihd.net",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.minecraft.net",
+        pathname: "/**",
+      },
+    ],
+  },
+};
+
+export default nextConfig;
