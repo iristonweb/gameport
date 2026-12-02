@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "@gameport/web",
   "version": "0.1.0",
   "private": true,
@@ -14,6 +14,7 @@
     "db:fix-wipes": "tsx packages/db/fix-wipes.ts"
   },
   "dependencies": {
+    "@gameport/db": "workspace:*",
     "@auth/core": "^0.41.3",
     "@auth/drizzle-adapter": "^1.11.3",
     "@neondatabase/serverless": "^1.2.2",
@@ -55,3 +56,4 @@
   },
   "packageManager": "pnpm@10.12.4"
 }
+
