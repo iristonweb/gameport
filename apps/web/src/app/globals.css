@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 :root {
   --basalt-950: #0D1110;
   --basalt-900: #141A18;
@@ -15,8 +17,7 @@
   --text-secondary: #94A3B8;
   --text-muted: #64748B;
 }
-html,
-body {
+html, body {
   min-height: 100%;
 }
 body {
