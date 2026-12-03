@@ -1,20 +1,35 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-export default function StubPage() {
+import LegalPage, { LegalSection } from "@/components/docs/LegalPage";
+export const metadata = { title: "Конфиденциальность - GAMEPORT" };
+export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-20">
-      <Link href="/" className="label mb-6 inline-flex items-center gap-2 hover:text-[#0E2A1F]">
-        <ArrowLeft className="h-4 w-4" /> На главную
-      </Link>
-      <div className="hairline mb-8 pb-4">
-        <p className="label mb-2">В РАЗРАБОТКЕ</p>
-        <h1 className="font-display text-5xl font-bold md:text-6xl">Конфиденциальность</h1>
-        <p className="mt-3 max-w-xl text-[#6B7268]">Политика обработки персональных данных и использования cookies.</p>
-      </div>
-      <div className="rounded-lg border border-dashed border-[#161A17]/20 bg-white p-16 text-center">
-        <p className="font-display text-2xl font-bold">Раздел запускается</p>
-        <p className="label mt-2">Сигнал будет получен в ближайшее время</p>
-      </div>
-    </div>
+    <LegalPage label="Документ / данные" title="Конфиденциальность" updated="01.12.2026">
+      <LegalSection num="01" title="Какие данные мы храним">
+        <ul className="list-inside list-disc space-y-1.5">
+          <li>Идентификатор Steam, ник и аватар — при входе через OpenID</li>
+          <li>Историю покупок, баланс и статус подписки PRO</li>
+          <li>Хэш IP-адреса для защиты от накруток голосов и спама (IP в открытом виде не храним)</li>
+          <li>Тикеты поддержки и переписку с модерацией</li>
+        </ul>
+      </LegalSection>
+      <LegalSection num="02" title="Чего мы НЕ делаем">
+        <ul className="list-inside list-disc space-y-1.5">
+          <li>Не запрашиваем и не храним пароли Steam или других сервисов</li>
+          <li>Не продаём и не передаём данные третьим лицам для рекламы</li>
+          <li>Не используем трекеры поведения и сторонние рекламные сети</li>
+        </ul>
+      </LegalSection>
+      <LegalSection num="03" title="Cookies и сессии">
+        <p>Используются только технические cookie: сессия входа (7 дней), защита форм и OpenID-state. Отключение cookie в браузере сделает невозможным вход в аккаунт.</p>
+      </LegalSection>
+      <LegalSection num="04" title="Хранение и безопасность">
+        <p>Данные хранятся на серверах в защищённых дата-центрах (Supabase/PostgreSQL) с шифрованием при передаче (TLS) и на диске. Ключи API и RCON-пароли хранятся в зашифрованном виде. Доступ к данным имеют только операторы, прошедшие двухфакторную аутентификацию.</p>
+      </LegalSection>
+      <LegalSection num="05" title="Твои права">
+        <p>Ты можешь запросить выгрузку, исправление или удаление своих данных в любой момент — создай тикет с темой «Персональные данные». Удаление аккаунта выполняется в течение 30 дней, кроме данных, которые мы обязаны хранить по закону (чеки, история платежей).</p>
+      </LegalSection>
+      <LegalSection num="06" title="Изменения политики">
+        <p>Об изменениях сообщаем на этой странице и в блоге. Если ты продолжаешь пользоваться сервисом после публикации новой редакции, она считается принятой.</p>
+      </LegalSection>
+    </LegalPage>
   );
 }

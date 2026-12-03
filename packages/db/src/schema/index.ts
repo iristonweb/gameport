@@ -156,6 +156,14 @@ export const giveaways = pgTable('giveaways', {
   participants: integer('participants').default(0),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+export const giveawayEntries = pgTable('giveaway_entries', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  giveawayId: uuid('giveaway_id').references(() => giveaways.id, { onDelete: 'cascade' }).notNull(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({
+  uniq: uniqueIndex('giveaway_entries_gw_user_idx').on(t.giveawayId, t.userId),
+}));
 export const promoCodes = pgTable('promo_codes', {
   id: uuid('id').primaryKey().defaultRandom(),
   code: text('code').notNull().unique(),
@@ -235,4 +243,3 @@ export const createServerSchema = z.object({
   gameId: z.string().uuid(),
 });
 export const voteSchema = z.object({ serverId: z.string().uuid() });
-
