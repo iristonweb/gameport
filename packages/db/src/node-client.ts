@@ -1,0 +1,10 @@
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import { config } from 'dotenv';
+import * as schema from './schema';
+config({ path: '.env.local' });
+config({ path: '.env' });
+const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL / DIRECT_URL is not set');
+export const pool = new Pool({ connectionString: url, max: 10 });
+export const db = drizzle(pool, { schema });

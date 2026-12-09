@@ -1,6 +1,6 @@
 import {
-  pgTable, text, timestamp, integer, boolean, jsonb, uuid,
-  index, uniqueIndex, pgEnum
+  pgTable, text, timestamp, integer, boolean, jsonb, uuid, date,
+  index, uniqueIndex, pgEnum, real
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { z } from 'zod';
@@ -55,6 +55,8 @@ export const servers = pgTable('servers', {
   description: text('description'),
   logo: text('logo'),
   votes: integer('votes').default(0),
+  pingMs: integer('ping_ms'),
+  activityScore: real('activity_score').default(0),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }, (t) => ({
@@ -68,6 +70,7 @@ export const serverStatusSnapshots = pgTable('server_status_snapshots', {
   serverId: uuid('server_id').references(() => servers.id, { onDelete: 'cascade' }).notNull(),
   players: integer('players').notNull(),
   status: serverStatusEnum('status').notNull(),
+  pingMs: integer('ping_ms'),
   timestamp: timestamp('timestamp').defaultNow().notNull(),
 }, (t) => ({
   idx: index('snapshots_srv_ts_idx').on(t.serverId, t.timestamp),
@@ -78,9 +81,11 @@ export const serverVotes = pgTable('server_votes', {
   userId: text('user_id'),
   ipHash: text('ip_hash').notNull(),
   votedAt: timestamp('voted_at').defaultNow().notNull(),
+  votedDay: date('voted_day').notNull(),
 }, (t) => ({
-  userIdx: uniqueIndex('votes_user_srv_idx').on(t.userId, t.serverId),
-  ipIdx: uniqueIndex('votes_ip_srv_idx').on(t.ipHash, t.serverId),
+  userIdx: uniqueIndex('votes_user_srv_day_idx').on(t.userId, t.serverId, t.votedDay),
+  ipIdx: uniqueIndex('votes_ip_srv_day_idx').on(t.ipHash, t.serverId, t.votedDay),
+  lookupIdx: index('votes_srv_ip_time_idx').on(t.serverId, t.ipHash, t.votedAt),
 }));
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
