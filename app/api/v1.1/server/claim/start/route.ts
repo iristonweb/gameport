@@ -15,5 +15,5 @@ export async function POST(req: NextRequest) {
   const srv = (await db.select().from(servers).where(eq(servers.id, body.data.serverId)).limit(1))[0];
   if (!srv) return NextResponse.json({ error: "SERVER_NOT_FOUND" }, { status: 404 });
   const { challenge, claimId } = await createClaim(body.data.serverId, user.id);
-  return NextResponse.json({ claimId, challenge, instruction: `Добавьте токен "${challenge}" в hostname, MOTD или описание сервера. Проверка выполнится при следующем обновлении.` });
+  return NextResponse.json({ claimId, challenge, instruction: "Добавьте токен " + challenge + " в hostname или описание сервера." });
 }
