@@ -1,59 +1,62 @@
-import { Plus, Package } from "lucide-react";
-import { SectionCard, EmptyState } from "@/components/dashboard/StatCard";
-import { getSessionUser } from "@/lib/auth/session";
-import { getMyProducts } from "@/lib/dashboard/data";
-export const metadata = { title: "Магазин - GAMEPORT" };
-const DEMO = [
-  { id: "d1", name: "VIP на 30 дней", price: 49900, category: "vip", available: true, server: "ТЕРРИТОРИЯ PvE | Чернорусь" },
-  { id: "d2", name: "Starter Kit", price: 19900, category: "kits", available: true, server: "РАССВЕТ PVE #1 | X10" },
-  { id: "d3", name: "Private Base (4x4)", price: 29900, category: "base", available: false, server: "BLACKOUT | Vanilla++" },
-];
-export default async function ShopPage() {
-  const user = (await getSessionUser())!;
-  const products = await getMyProducts(user.id);
-  const list = products && products.length > 0 ? products : (products ?? DEMO)!;
+"use client";
+import { useEffect, useState } from "react";
+type Key = { id: string; prefix: string; label: string; createdAt: string; serverId: string };
+type Product = { id: string; name: string; price: number; rconCommand: string | null; category: string | null };
+export default function ShopPage() {
+  const [keys, setKeys] = useState<Key[]>([]);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [serverId, setServerId] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  useEffect(() => { fetch("/api/v1.1/server/apikeys").then((r) => r.json()).then((d) => setKeys(d.keys || [])); }, []);
+  const create = async () => {
+    if (!serverId) return;
+    const r = await fetch("/api/v1.1/server/apikeys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ serverId }) });
+    const d = await r.json();
+    if (d.plaintext) { setNewKey(d.plaintext); fetch("/api/v1.1/server/apikeys").then((r) => r.json()).then((d) => setKeys(d.keys || [])); }
+  };
+  const revoke = async (id: string) => {
+    await fetch("/api/v1.1/server/apikeys", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    setKeys((ks) => ks.filter((k) => k.id !== id));
+  };
   return (
-    <SectionCard
-      title="Магазин проекта"
-      sub="Товары автодоната: выдача через RCON сразу после оплаты"
-      action={<button className="flex items-center gap-1.5 rounded-md bg-[#0E2A1F] px-4 py-2 text-sm font-bold text-[#F2F1EA] hover:bg-[#143828]"><Plus className="h-4 w-4" /> Новый товар</button>}
-    >
-      {list.length === 0 ? (
-        <EmptyState title="Товаров нет" text="Создай первый товар после добавления сервера" />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="label border-b border-[#161A17]/10">
-                <th className="pb-3 pr-4 font-normal">Товар</th>
-                <th className="pb-3 pr-4 font-normal">Сервер</th>
-                <th className="pb-3 pr-4 font-normal">Категория</th>
-                <th className="pb-3 pr-4 font-normal">Цена</th>
-                <th className="pb-3 font-normal">Статус</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((p) => (
-                <tr key={p.id} className="border-b border-[#161A17]/8 last:border-0">
-                  <td className="py-3 pr-4">
-                    <span className="flex items-center gap-2 font-semibold"><Package className="h-4 w-4 text-[#6B7268]" /> {p.name}</span>
-                  </td>
-                  <td className="py-3 pr-4 text-[#6B7268]">{p.server ?? "—"}</td>
-                  <td className="py-3 pr-4"><span className="label">{p.category ?? "разное"}</span></td>
-                  <td className="py-3 pr-4 font-mono font-semibold">{(p.price / 100).toLocaleString("ru-RU")} ₽</td>
-                  <td className="py-3">
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${p.available ? "text-[#0E2A1F]" : "text-[#B45309]"}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${p.available ? "bg-[#C9F24D]" : "bg-[#B45309]"}`} />
-                      {p.available ? "Активен" : "Скрыт"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="mx-auto max-w-[1100px] px-6 py-12">
+      <p className="label mb-2">Владельцам</p>
+      <h1 className="font-display text-5xl font-bold">Автодонат</h1>
+      <p className="mt-3 text-sm text-[#6B7268]">API-ключи для интеграции с сайтом/плагином. Платежи через Robokassa, выдача - через RCON на ваш сервер.</p>
+      <div className="mt-8 space-y-6">
+        <div className="rounded-lg border border-[#161A17]/10 bg-white p-6">
+          <p className="label mb-3">Новый API-ключ</p>
+          <div className="flex gap-2">
+            <select value={serverId} onChange={(e) => setServerId(e.target.value)} className="flex-1 rounded-md border border-[#161A17]/15 bg-[#F2F1EA] px-3 py-2 font-mono text-sm">
+              <option value="">- выберите сервер -</option>
+              {keys.map((k) => <option key={k.serverId} value={k.serverId}>{k.serverId}</option>)}
+            </select>
+            <button onClick={create} disabled={!serverId} className="rounded-md bg-[#0E2A1F] px-5 py-2 text-sm font-bold text-[#F2F1EA] disabled:opacity-40">Создать</button>
+          </div>
+          {newKey && (
+            <div className="mt-4 rounded-md bg-[#C9F24D] p-4 text-[#0E2A1F]">
+              <p className="label">Ключ (сохраните - больше не покажем)</p>
+              <p className="mt-1 font-mono text-sm font-bold break-all">{newKey}</p>
+            </div>
+          )}
         </div>
-      )}
-      <p className="label mt-4">Комиссия GAMEPORT 10% · выплаты в биллинге · RCON-команды выполняет воркер</p>
-    </SectionCard>
+        <div className="rounded-lg border border-[#161A17]/10 bg-white p-6">
+          <p className="label mb-3">Мои ключи</p>
+          {keys.length === 0 && <p className="text-sm text-[#6B7268]">Ключей нет</p>}
+          <div className="space-y-2">
+            {keys.map((k) => (
+              <div key={k.id} className="flex items-center justify-between rounded-md border border-[#161A17]/10 bg-[#F2F1EA] p-3">
+                <div><p className="font-mono text-sm font-bold">{k.prefix}…</p><p className="text-xs text-[#6B7268]">{k.label} · создан {new Date(k.createdAt).toLocaleString("ru-RU")}</p></div>
+                <button onClick={() => revoke(k.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Отозвать</button>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-lg border border-dashed border-[#161A17]/20 p-6">
+          <p className="label mb-2">Документация</p>
+          <p className="text-sm text-[#6B7268]">Примеры интеграции (cURL, Lua, C#) и полный контракт API v1.1 - в разделе <a className="underline hover:text-[#0E2A1F]" href="/docs/api">API</a>. Вебхук Robokassa: <code className="font-mono text-xs">POST /api/v1.1/webhooks/robokassa</code>.</p>
+        </div>
+      </div>
+    </div>
   );
 }

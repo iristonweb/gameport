@@ -180,6 +180,7 @@ export const promoCodes = pgTable('promo_codes', {
   isActive: boolean('is_active').default(true),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+export { serverApiKeys, payments, paymentItems, serverClaims } from './autodonate';
 export const blogPosts = pgTable('blog_posts', {
   id: uuid('id').primaryKey().defaultRandom(),
   slug: text('slug').notNull().unique(),
