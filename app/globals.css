@@ -56,3 +56,11 @@ body { background: var(--ink); color: var(--paper); }
 .border-red-300 { border-color: rgba(255, 77, 77, 0.4) !important; }
 .text-red-700 { color: var(--danger) !important; }
 .hover\:bg-red-50:hover { background-color: rgba(255, 77, 77, 0.1) !important; }
+/* gradient stops retheme (legacy green hero -> ink) */
+.from-\[\#0E2A1F\]{--tw-gradient-from:#0A0A0B var(--tw-gradient-from-position);--tw-gradient-to:rgba(10,10,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to);}
+.via-\[\#0E2A1F\]\/90{--tw-gradient-to:rgba(10,10,11,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(10,10,11,0.9) var(--tw-gradient-via-position),var(--tw-gradient-to);}
+.to-\[\#0E2A1F\]\/30{--tw-gradient-to:rgba(10,10,11,0.3) var(--tw-gradient-to-position);}
+.text-\[\#161A17\]{color:#F5F6F7 !important;}
+.border-\[\#161A17\]{border-color:rgba(255,255,255,0.08) !important;}
+.bg-\[\#161A17\]{background-color:#17171A !important;}
+:focus-visible{outline:2px solid #FF6A00;outline-offset:2px;}
