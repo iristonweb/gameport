@@ -6,6 +6,11 @@ import { games, servers, giveaways } from "../packages/db/src/schema";
 import { steamCover } from "@/lib/steam/cdn";
 import Reveal from "@/components/motion/Reveal";
 import AnimatedNumber from "@/components/motion/AnimatedNumber";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+const heroRaster = [".png", ".jpg", ".jpeg", ".webp"].map((e) => "/hero-survival" + e).find((u) => existsSync(path.join(process.cwd(), "public", u.slice(1)))) ?? null;
+
 const MARQUEE = ["RUST", "DAYZ", "COUNTER-STRIKE 2", "S.T.A.L.K.E.R. 2", "7 DAYS TO DIE", "ARK", "PROJECT ZOMBOID", "SQUAD", "VALHEIM", "GARRY'S MOD", "UNTURNED", "CONAN EXILES"];
 async function getData() {
   try {
@@ -32,7 +37,7 @@ export default async function Home() {
   return (
     <div className="pt-16">
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/hero-survival.svg)" }} />
+        {heroRaster && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(" + heroRaster + ")" }} />}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0B] via-[#0A0A0B]/60 to-transparent" />
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 18% 0%, rgba(255,106,0,0.16), transparent 60%), radial-gradient(45% 45% at 60% 95%, rgba(76,195,255,0.05), transparent 60%)" }} />
         <div className="relative mx-auto max-w-[1400px] px-6 pb-14 pt-24">
