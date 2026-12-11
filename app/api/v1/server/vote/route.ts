@@ -1,41 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { eq, and, gte, sql } from "drizzle-orm";
-import { db } from "../../../../../packages/db/src/client";
-import { serverVotes, servers, serverClaims } from "../../../../../packages/db/src/schema";
-import { rateLimit, sha256 } from "@/lib/security/rate-limit";
+import { eq, and, sql } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
-const schema = z.object({ serverId: z.uuid() });
-const COOLDOWN_MS = 12 * 60 * 60 * 1000;
+import { rateLimit, sha256 } from "@/lib/security/rate-limit";
+import { isOwnerOfServer } from "@/lib/claims";
+import { db } from "../../../../../packages/db/src/client";
+import { servers, serverVotes } from "../../../../../packages/db/src/schema";
+const Body = z.object({ serverId: z.uuid() });
+const cnt = sql<number>`count(*)::int`;
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const ipHash = sha256(ip);
-  if (!(await rateLimit(`vote:${ipHash}`, 20, COOLDOWN_MS))) {
-    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
-  }
-  const body = schema.safeParse(await req.json().catch(() => null));
-  if (!body.success) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
-  const { serverId } = body.data;
   const user = await getSessionUser();
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!(await rateLimit("vote:" + sha256(ip), 5, 60_000))) return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  const body = Body.safeParse(await req.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: "INVALID" }, { status: 400 });
+  const { serverId } = body.data;
+  if (user && await isOwnerOfServer(user.id, serverId)) return NextResponse.json({ error: "SELF_VOTE" }, { status: 403 });
+  const srv = (await db.select({ id: servers.id, votes: servers.votes }).from(servers).where(eq(servers.id, serverId)).limit(1))[0];
+  if (!srv) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  const votedDay = new Date().toISOString().slice(0, 10);
+  const ipHash = sha256(ip);
+  const budget = user?.isPro ? 5 : 1;
+  let used = 0;
   if (user) {
-    const own = await db.select({ id: serverClaims.id }).from(serverClaims)
-      .where(and(eq(serverClaims.serverId, serverId), eq(serverClaims.userId, user.id), eq(serverClaims.status, "verified")))
-      .limit(1);
-    if (own.length > 0) return NextResponse.json({ error: "SELF_VOTE" }, { status: 403 });
+    const byUser = await db.select({ c: cnt }).from(serverVotes).where(and(eq(serverVotes.userId, user.id), eq(serverVotes.votedDay, votedDay)));
+    const byIp = await db.select({ c: cnt }).from(serverVotes).where(and(eq(serverVotes.ipHash, ipHash), eq(serverVotes.votedDay, votedDay)));
+    used = Math.max(byUser[0].c, byIp[0].c);
+  } else {
+    const byIp = await db.select({ c: cnt }).from(serverVotes).where(and(eq(serverVotes.ipHash, ipHash), eq(serverVotes.votedDay, votedDay)));
+    used = byIp[0].c;
   }
-  const today = new Date().toISOString().slice(0, 10);
+  if (used >= budget) return NextResponse.json({ error: "DAILY_LIMIT", budget, used }, { status: 429 });
   try {
-    const since = new Date(Date.now() - COOLDOWN_MS);
-    const dup = await db.select({ id: serverVotes.id }).from(serverVotes)
-      .where(and(eq(serverVotes.serverId, serverId), eq(serverVotes.ipHash, ipHash), gte(serverVotes.votedAt, since)))
-      .limit(1);
-    if (dup.length > 0) return NextResponse.json({ error: "ALREADY_VOTED", retryAfter: "12h" }, { status: 409 });
-    await db.insert(serverVotes).values({ serverId, userId: user?.id ?? null, ipHash, votedDay: today });
-    await db.update(servers).set({ votes: sql`votes + 1` }).where(eq(servers.id, serverId));
-    return NextResponse.json({ ok: true });
-  } catch (e) {
-    const code = String((e as { code?: string; cause?: { code?: string } })?.code ?? (e as { cause?: { code?: string } })?.cause?.code ?? "");
-    if (code.includes("23505")) return NextResponse.json({ error: "ALREADY_VOTED" }, { status: 409 });
-    return NextResponse.json({ error: "DB_UNAVAILABLE" }, { status: 503, headers: { "Retry-After": "30" } });
+    await db.insert(serverVotes).values({ serverId, userId: user?.id ?? null, ipHash, votedDay });
+  } catch {
+    return NextResponse.json({ error: "ALREADY_VOTED_TODAY" }, { status: 409 });
   }
+  await db.update(servers).set({ votes: sql`COALESCE(${servers.votes}, 0) + 1` }).where(eq(servers.id, serverId));
+  return NextResponse.json({ ok: true, votes: (srv.votes ?? 0) + 1, budget, used: used + 1 });
 }

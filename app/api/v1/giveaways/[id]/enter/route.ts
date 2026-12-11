@@ -13,6 +13,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const existing = await db.select().from(giveawayEntries).where(and(eq(giveawayEntries.giveawayId, id), eq(giveawayEntries.userId, user.id))).limit(1);
   if (existing.length > 0) return NextResponse.json({ error: "ALREADY_ENTERED" }, { status: 409 });
   await db.insert(giveawayEntries).values({ giveawayId: id, userId: user.id });
-  await db.update(giveaways).set({ participants: gw.participants + 1 }).where(eq(giveaways.id, id));
+  await db.update(giveaways).set({ participants: (gw.participants ?? 0) + 1 }).where(eq(giveaways.id, id));
   return NextResponse.json({ ok: true });
 }

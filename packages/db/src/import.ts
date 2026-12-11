@@ -9,12 +9,10 @@ import ipaddr from "ipaddr.js";
 import { GameDig } from "gamedig";
 import { db } from "./client";
 import { games, servers } from "./schema";
-
 const KEY = process.env.AUTH_STEAM_API_KEY ?? "";
 if (!KEY) { console.error("AUTH_STEAM_API_KEY not set"); process.exit(1); }
 const PER_GAME = Number(process.env.IMPORT_PER_GAME ?? 150);
 const ENRICH = Number(process.env.IMPORT_ENRICH ?? 30);
-
 const CATALOG: Record<string, { appId: number; type: string | null; genre: "survival" | "fps" | "sandbox" | "strategy" }> = {
   rust: { appId: 252490, type: "rust", genre: "survival" },
   dayz: { appId: 221100, type: "dayz", genre: "survival" },
@@ -29,14 +27,11 @@ const CATALOG: Record<string, { appId: number; type: string | null; genre: "surv
   conan: { appId: 440900, type: "conanexiles", genre: "survival" },
   "ark-sa": { appId: 2399830, type: null, genre: "survival" },
 };
-
 const Listed = z.object({ addr: z.string(), gameport: z.number(), name: z.string(), appid: z.number(), players: z.number(), max_players: z.number(), map: z.string().optional(), gametype: z.string().optional() });
 const ListResp = z.object({ response: z.object({ servers: z.array(Listed).optional() }).optional() });
-
 async function publicIp(host: string): Promise<string | null> {
   try { const c = isIP(host) ? [host] : await resolve4(host); for (const ip of c) if (ipaddr.parse(ip).range() === "unicast") return ip; return null; } catch { return null; }
 }
-
 async function main() {
   const limit = pLimit(10);
   let total = 0;
@@ -55,7 +50,10 @@ async function main() {
       const ip = await publicIp(host); if (!ip) return null;
       const tags = (s.gametype ?? "").split(",").map((t) => t.trim()).filter((t) => t && t.length < 24).slice(0, 8);
       const mode = tags.find((t) => /vanilla|modded|pve|pvp|rp|solo|duo|trio|x\d/i.test(t)) ?? null;
-      const base = { gameId: g.id, name: s.name.trim().slice(0, 120), address: host, port: s.gameport, queryPort: null as number | null, map: s.map ?? null, gameMode: mode, tags, currentPlayers: s.players, maxPlayers: s.max_players, status: "online" as "online" | "offline", pingMs: null as number | null, votes: 0, isVip: false };
+      const base: { gameId: string; name: string; address: string; port: number; queryPort: number | null; map: string | null; gameMode: string | null; tags: string[]; currentPlayers: number; maxPlayers: number; status: "online" | "offline"; pingMs: number | null; votes: number; isVip: boolean } = {
+        gameId: g.id, name: s.name.trim().slice(0, 120), address: host, port: s.gameport, queryPort: null, map: s.map ?? null, gameMode: mode, tags,
+        currentPlayers: s.players, maxPlayers: s.max_players, status: "online", pingMs: null, votes: 0, isVip: false,
+      };
       if (meta.type && idx < ENRICH) {
         try {
           const st = await GameDig.query({ type: meta.type as never, host: ip, port: s.gameport, maxRetries: 0, socketTimeout: 3000, attemptTimeout: 6000 });
