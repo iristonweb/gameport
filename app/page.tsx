@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight, Users, Shield, Flame } from "lucide-react";
+import { ArrowUpRight, Shield, Flame } from "lucide-react";
 import { db } from "../packages/db/src/client";
 import { games, servers, giveaways } from "../packages/db/src/schema";
 import { desc, eq } from "drizzle-orm";
 import { steamCover } from "@/lib/steam/cdn";
+import Reveal from "@/components/motion/Reveal";
+import AnimatedNumber from "@/components/motion/AnimatedNumber";
+
+const MARQUEE = ["RUST", "DAYZ", "COUNTER-STRIKE 2", "S.T.A.L.K.E.R. 2", "7 DAYS TO DIE", "ARK", "PROJECT ZOMBOID", "SQUAD", "VALHEIM"];
 
 async function getData() {
   try {
@@ -27,59 +31,78 @@ export default async function Home() {
   return (
     <div className="pt-16">
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 20% 0%, rgba(255,106,0,0.18), transparent 60%), radial-gradient(50% 40% at 85% 20%, rgba(255,176,32,0.10), transparent 60%), radial-gradient(40% 40% at 60% 90%, rgba(76,195,255,0.06), transparent 60%)" }} />
-        <div className="relative mx-auto max-w-[1400px] px-6 pb-16 pt-20">
-          <p className="label mb-6 flex items-center gap-3 text-[#FF6A00]"><Flame className="h-4 w-4" />Р–РёРІРѕР№ РјРѕРЅРёС‚РѕСЂРёРЅРі survival-СЃРµСЂРІРµСЂРѕРІ</p>
-          <h1 className="font-display text-6xl font-black leading-[0.95] text-white md:text-8xl">РќР°Р№РґРё СЃРІРѕСЋ<br /><span className="text-[#FF6A00]">С‚РѕС‡РєСѓ СЃР±РѕСЂР°.</span></h1>
-          <p className="mt-6 max-w-xl text-base text-[#9AA3AF]">Р РµР°Р»СЊРЅС‹Рµ СЃРµСЂРІРµСЂС‹ Rust, DayZ, CS2 Рё РґСЂСѓРіРёС…. РћРЅР»Р°Р№РЅ, РїРёРЅРі Рё РёСЃС‚РѕСЂРёСЏ вЂ” Р±РµР· С„РµР№РєРѕРІ Рё Р±РµР· РїРѕРґРјРµРЅС‹ РґР°РЅРЅС‹С….</p>
-          <div className="mt-10 flex flex-wrap items-end gap-10 border-t border-white/10 pt-8">
-            <div><p className="font-display text-4xl font-black text-white">{d.totalServers}</p><p className="label mt-1">СЃРµСЂРІРµСЂРѕРІ РІ РєР°С‚Р°Р»РѕРіРµ</p></div>
-            <div><p className="font-display text-4xl font-black text-[#FF6A00]">{d.totalPlayers.toLocaleString("ru-RU")}</p><p className="label mt-1">РёРіСЂРѕРєРѕРІ РѕРЅР»Р°Р№РЅ</p></div>
-            <Link href="/servers" className="ml-auto inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-6 py-3 text-sm font-bold text-black hover:bg-[#FF8A3D]">РћС‚РєСЂС‹С‚СЊ РјРѕРЅРёС‚РѕСЂРёРЅРі <ArrowUpRight className="h-4 w-4" /></Link>
+        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 18% 0%, rgba(255,106,0,0.20), transparent 60%), radial-gradient(50% 40% at 85% 18%, rgba(255,176,32,0.10), transparent 60%), radial-gradient(45% 45% at 60% 95%, rgba(76,195,255,0.07), transparent 60%)" }} />
+        <div className="relative mx-auto max-w-[1400px] px-6 pb-14 pt-20">
+          <Reveal>
+            <p className="label mb-6 flex items-center gap-3 text-[#FF6A00]"><Flame className="h-4 w-4" />Живой мониторинг survival-серверов</p>
+            <h1 className="font-display text-5xl font-black leading-[1.02] text-white md:text-7xl">Найди свою<br /><span className="text-[#FF6A00]">точку сбора.</span></h1>
+            <p className="mt-6 max-w-xl text-base text-[#9AA3AF]">Реальные серверы Rust, DayZ, CS2 и других. Онлайн, пинг и история — без фейков и без подмены данных.</p>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="mt-10 flex flex-wrap items-end gap-10 border-t border-white/10 pt-8">
+              <div><p className="font-display text-4xl font-black text-white"><AnimatedNumber value={d.totalServers} /></p><p className="label mt-1">серверов в каталоге</p></div>
+              <div><p className="font-display text-4xl font-black text-[#FF6A00]"><AnimatedNumber value={d.totalPlayers} /></p><p className="label mt-1">игроков онлайн</p></div>
+              <Link href="/servers" className="shine ml-auto inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-6 py-3 text-sm font-bold text-black hover:bg-[#FF8A3D]">Открыть мониторинг <ArrowUpRight className="h-4 w-4" /></Link>
+            </div>
+          </Reveal>
+        </div>
+        <div className="marquee border-y border-white/10 bg-[#121214] py-3">
+          <div className="marquee-track">
+            {[0, 1].map((k) => (
+              <span key={k} className="font-display text-sm font-bold tracking-widest text-[#6B7280]">
+                {MARQUEE.map((m) => <span key={m} className="mx-6">{m} <span className="text-[#FF6A00]">/</span></span>)}
+              </span>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 py-14">
-        <div className="hairline mb-8 flex items-end justify-between pb-4"><div><p className="label mb-2">01 / Р’С‹Р±РµСЂРё РјРёСЂ</p><h2 className="font-display text-4xl font-bold text-white">РРіСЂС‹</h2></div><Link href="/games" className="label hover:text-[#FF6A00]">Р’СЃРµ РёРіСЂС‹</Link></div>
+        <Reveal><div className="hairline mb-8 flex items-end justify-between pb-4"><div><p className="label mb-2">01 / Выбери мир</p><h2 className="font-display text-4xl font-bold text-white">Игры</h2></div><Link href="/games" className="label hover:text-[#FF6A00]">Все игры</Link></div></Reveal>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {d.games.map((g) => (
-            <Link key={g.id} href={"/games/" + g.slug} className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-[#121214]">
-              {g.img && <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: "url(" + g.img + ")" }} />}
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-              <div className="absolute bottom-0 p-5"><p className="font-display text-2xl font-bold text-white">{g.name}</p><p className="label mt-1 text-[#FF8A3D]">{g.count} СЃРµСЂРІРµСЂРѕРІ</p></div>
-            </Link>
+          {d.games.map((g, i) => (
+            <Reveal key={g.id} delay={i * 80}>
+              <Link href={"/games/" + g.slug} className="lift group relative block aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-[#121214]">
+                {g.img && <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: "url(" + g.img + ")" }} />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                <div className="absolute bottom-0 p-5"><p className="font-display text-2xl font-bold text-white">{g.name}</p><p className="label mt-1 text-[#FF8A3D]">{g.count} серверов</p></div>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 pb-14">
-        <div className="hairline mb-8 flex items-end justify-between pb-4"><div><p className="label mb-2">02 / РќР° СЃРІСЏР·Рё</p><h2 className="font-display text-4xl font-bold text-white">РџСЂРѕРІРµСЂРµРЅРЅС‹Рµ СЃРёРіРЅР°Р»С‹</h2></div><p className="label">РѕР±РЅРѕРІР»РµРЅРёРµ РєР°Р¶РґС‹Рµ 5 РјРёРЅСѓС‚</p></div>
+        <Reveal><div className="hairline mb-8 flex items-end justify-between pb-4"><div><p className="label mb-2">02 / На связи</p><h2 className="font-display text-4xl font-bold text-white">Проверенные сигналы</h2></div><p className="label">обновление каждые 5 минут</p></div></Reveal>
         <div className="grid gap-5 lg:grid-cols-2">
-          {d.servers.map((s) => (
-            <Link key={s.id} href={"/servers/" + s.id} className="card-shadow flex overflow-hidden rounded-lg border border-white/10 bg-[#121214] transition-transform hover:-translate-y-0.5">
-              <div className="relative w-2/5 shrink-0 bg-[#17171A]">{s.img && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(" + s.img + ")" }} />}<div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" /><span className="label absolute bottom-3 left-3 text-white">{s.game}</span></div>
-              <div className="flex-1 p-5">
-                <h3 className="font-display truncate text-lg font-bold text-white">{s.name}</h3>
-                <div className="mt-3 flex items-center gap-2 text-xs text-[#9AA3AF]"><span className={"h-1.5 w-1.5 rounded-full " + (s.online ? "bg-[#34D399]" : "bg-[#6B7280]")} />{s.online ? "РћРЅР»Р°Р№РЅ" : "РћС„С„Р»Р°Р№РЅ"}</div>
-                <div className="mt-4 grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-sm">
-                  <div><p className="label mb-1">РРіСЂРѕРєРё</p><p className="font-semibold text-white">{s.players}/{s.max}</p></div>
-                  <div><p className="label mb-1">РџРёРЅРі</p><p className="font-semibold text-white">{s.ping != null ? s.ping + " РјСЃ" : "вЂ”"}</p></div>
-                  <div><p className="label mb-1">РЎС‚Р°С‚СѓСЃ</p><p className="font-semibold text-[#FF6A00]">{s.online ? "Live" : "Down"}</p></div>
+          {d.servers.map((s, i) => (
+            <Reveal key={s.id} delay={i * 60}>
+              <Link href={"/servers/" + s.id} className="lift card-shadow flex overflow-hidden rounded-lg border border-white/10 bg-[#121214]">
+                <div className="relative w-2/5 shrink-0 bg-[#17171A]">{s.img && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url(" + s.img + ")" }} />}<div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" /><span className="label absolute bottom-3 left-3 text-white">{s.game}</span></div>
+                <div className="flex-1 p-5">
+                  <h3 className="font-display truncate text-lg font-bold text-white">{s.name}</h3>
+                  <div className="mt-3 flex items-center gap-2 text-xs text-[#9AA3AF]"><span className={"live-dot h-1.5 w-1.5 rounded-full " + (s.online ? "bg-[#34D399] text-[#34D399]" : "bg-[#6B7280] text-[#6B7280]")} />{s.online ? "Онлайн" : "Оффлайн"}</div>
+                  <div className="mt-4 grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-sm">
+                    <div><p className="label mb-1">Игроки</p><p className="font-semibold text-white">{s.players}/{s.max}</p></div>
+                    <div><p className="label mb-1">Пинг</p><p className="font-semibold text-white">{s.ping != null ? s.ping + " мс" : "—"}</p></div>
+                    <div><p className="label mb-1">Статус</p><p className="font-semibold text-[#FF6A00]">{s.online ? "Live" : "Down"}</p></div>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 pb-20">
-        <div className="relative overflow-hidden rounded-xl border border-[#FF6A00]/30 bg-gradient-to-br from-[#1A1208] to-[#0A0A0B] px-10 py-14 text-center">
-          <Shield className="mx-auto mb-4 h-8 w-8 text-[#FF6A00]" />
-          <h2 className="font-display text-4xl font-black text-white">GAMEPORT <span className="text-[#FF6A00]">PRO</span></h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm text-[#9AA3AF]">Р‘РµР· СЂРµРєР»Р°РјС‹, РїСЂРёРѕСЂРёС‚РµС‚ РІ РјРѕРЅРёС‚РѕСЂРёРЅРіРµ, Р·РЅР°С‡РѕРє РІР»Р°РґРµР»СЊС†Р° Рё СЃРєРёРґРєРё РІ Р°РІС‚РѕРґРѕРЅР°С‚Рµ.</p>
-          <Link href="/dashboard/subscriptions" className="mt-8 inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-6 py-3 text-sm font-bold text-black hover:bg-[#FF8A3D]">РћС„РѕСЂРјРёС‚СЊ PRO <ArrowUpRight className="h-4 w-4" /></Link>
-        </div>
+        <Reveal>
+          <div className="shine relative overflow-hidden rounded-xl border border-[#FF6A00]/30 bg-gradient-to-br from-[#1A1208] to-[#0A0A0B] px-10 py-14 text-center">
+            <Shield className="mx-auto mb-4 h-8 w-8 text-[#FF6A00]" />
+            <h2 className="font-display text-4xl font-black text-white">GAMEPORT <span className="text-[#FF6A00]">PRO</span></h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm text-[#9AA3AF]">Без рекламы, приоритет в мониторинге, значок владельца и скидки в автодонате.</p>
+            <Link href="/dashboard/subscriptions" className="mt-8 inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-6 py-3 text-sm font-bold text-black hover:bg-[#FF8A3D]">Оформить PRO <ArrowUpRight className="h-4 w-4" /></Link>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

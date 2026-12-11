@@ -2,7 +2,7 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 export type Point = { t: string; players: number };
 export default function OnlineChart({ points }: { points: Point[] }) {
-  if (points.length === 0) return <div className="grid h-72 w-full place-items-center rounded-md bg-white/5"><p className="label">РСЃС‚РѕСЂРёСЏ РїРѕСЏРІРёС‚СЃСЏ РїРѕСЃР»Рµ РїРµСЂРІС‹С… РїСЂРѕРІРµСЂРѕРє</p></div>;
+  if (points.length === 0) return <div className="grid h-72 w-full place-items-center rounded-md bg-white/5"><p className="label">История появится после первых проверок</p></div>;
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
