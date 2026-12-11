@@ -13,7 +13,7 @@ export default function ClaimPage() {
 
   const load = async () => {
     const [s, c] = await Promise.all([
-      fetch("/api/v1.1/server/mine").then((r) => r.json()),
+      fetch("/api/v1.1/server/catalog").then((r) => r.json()),
       fetch("/api/v1.1/server/claims").then((r) => r.json()),
     ]);
     setServers(s.servers ?? []);

@@ -1,45 +1,41 @@
 "use client";
 import { useState } from "react";
+import { Crown, Check } from "lucide-react";
+
 export default function SubscriptionsPage() {
-  const [checking, setChecking] = useState(false);
-  const subscribe = async () => {
-    setChecking(true);
-    const res = await fetch("/api/v1.1/pro/subscribe", { method: "POST" });
-    const d = await res.json();
+  const [busy, setBusy] = useState<string | null>(null);
+  const buy = async (plan: "month" | "year") => {
+    setBusy(plan);
+    const r = await fetch("/api/v1.1/pro/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
+    const d = await r.json();
     if (d.paymentUrl) window.location.href = d.paymentUrl;
-    setChecking(false);
+    setBusy(null);
   };
   return (
-    <div className="mx-auto max-w-[800px] px-6 py-12">
+    <div className="mx-auto max-w-[900px] px-6 py-12">
       <p className="label mb-2">Премиум</p>
-      <h1 className="font-display text-5xl font-bold">GAMEPORT PRO</h1>
-      <p className="mt-3 text-sm text-[#6B7268]">Без рекламы, приоритет в мониторинге, значок владельца и скидки в автодонате.</p>
+      <h1 className="font-display text-5xl font-black text-white">GAMEPORT <span className="text-[#FF6A00]">PRO</span></h1>
+      <p className="mt-3 text-sm text-[#9AA3AF]">Без рекламы, приоритет в мониторинге, значок владельца и скидки в автодонате.</p>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <div className="rounded-lg border border-[#161A17]/10 bg-white p-6">
+        <div className="lift rounded-lg border border-white/10 bg-[#121214] p-6">
           <p className="label mb-2">Месяц</p>
-          <p className="font-display text-4xl font-bold">299 ₽</p>
-          <ul className="mt-4 space-y-2 text-sm text-[#6B7268]">
-            <li>✓ Без рекламы</li>
-            <li>✓ Приоритет в мониторинге</li>
-            <li>✓ Значок PRO</li>
-            <li>✓ 5% скидка в автодонате</li>
+          <p className="font-display text-4xl font-black text-white">299 ₽</p>
+          <ul className="mt-4 space-y-2 text-sm text-[#9AA3AF]">
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Без рекламы</li>
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Приоритет в мониторинге</li>
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Значок PRO</li>
           </ul>
-          <button onClick={subscribe} disabled={checking} className="mt-6 w-full rounded-md bg-[#0E2A1F] px-4 py-3 text-sm font-bold text-[#F2F1EA] disabled:opacity-40">
-            {checking ? "..." : "Оформить"}
-          </button>
+          <button onClick={() => buy("month")} disabled={busy !== null} className="mt-6 w-full rounded-md bg-[#FF6A00] px-4 py-3 text-sm font-bold text-black disabled:opacity-40">{busy === "month" ? "..." : "Оформить"}</button>
         </div>
-        <div className="rounded-lg border border-[#C9F24D] bg-[#C9F24D]/10 p-6">
-          <p className="label mb-2 text-[#C9F24D]">Год (экономия 33%)</p>
-          <p className="font-display text-4xl font-bold">2 390 ₽</p>
-          <ul className="mt-4 space-y-2 text-sm text-[#6B7268]">
-            <li>✓ Всё из месячного плана</li>
-            <li>✓ 10% скидка в автодонате</li>
-            <li>✓ Приоритетная поддержка</li>
-            <li>✓ Ранний доступ к фичам</li>
+        <div className="lift rounded-lg border border-[#FF6A00]/40 bg-[#FF6A00]/10 p-6">
+          <p className="label mb-2 text-[#FF6A00]">Год · выгодно</p>
+          <p className="font-display text-4xl font-black text-white">2 390 ₽</p>
+          <ul className="mt-4 space-y-2 text-sm text-[#9AA3AF]">
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Всё из месяца</li>
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Скидка 10% в автодонате</li>
+            <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Приоритетная поддержка</li>
           </ul>
-          <button onClick={subscribe} disabled={checking} className="mt-6 w-full rounded-md bg-[#C9F24D] px-4 py-3 text-sm font-bold text-[#0E2A1F] disabled:opacity-40">
-            {checking ? "..." : "Оформить"}
-          </button>
+          <button onClick={() => buy("year")} disabled={busy !== null} className="shine mt-6 w-full rounded-md bg-[#FF6A00] px-4 py-3 text-sm font-bold text-black disabled:opacity-40">{busy === "year" ? "..." : "Оформить"}</button>
         </div>
       </div>
     </div>

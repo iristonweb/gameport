@@ -22,7 +22,7 @@ export const payments = pgTable("payments", {
   id: uuid("id").primaryKey().defaultRandom(),
   externalId: text("external_id").notNull().unique(),
   provider: text("provider").notNull(),
-  serverId: uuid("server_id").references(() => servers.id).notNull(),
+  serverId: uuid("server_id").references(() => servers.id),
   userId: text("user_id").references(() => users.id),
   amount: integer("amount").notNull(),
   currency: text("currency").notNull().default("RUB"),

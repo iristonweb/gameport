@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { getProvider } from "@/lib/payments";
-import { deliverPayment } from "@/lib/delivery";
+import { deliverPayment, grantPro } from "@/lib/delivery";
+import { db } from "../../../../../packages/db/src/client";
+import { payments } from "../../../../../packages/db/src/schema";
+
 export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   const raw = await req.text();
   const headers: Record<string, string | null> = {};
   req.headers.forEach((v, k) => { headers[k] = v; });
-  const provider = getProvider("robokassa");
-  const r = await provider.verifyWebhook(raw, headers);
+  const r = await getProvider("robokassa").verifyWebhook(raw, headers);
   if (!r.ok) return new NextResponse("FAIL:" + (r.error ?? ""), { status: 400 });
   if (r.paymentId) {
-    try { await deliverPayment(r.paymentId, 1); } catch { /* cron retry-delivery подхватит */ }
+    const [pay] = await db.select().from(payments).where(eq(payments.id, r.paymentId)).limit(1);
+    try {
+      if (pay && !pay.serverId) await grantPro(r.paymentId);
+      else await deliverPayment(r.paymentId, 1);
+    } catch { /* daily cron retries */ }
   }
   return new NextResponse("OK" + (r.paymentId ? ":" + r.paymentId : ""));
 }

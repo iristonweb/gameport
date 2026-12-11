@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
-import { isOwnerOfServer } from "@/lib/claims";
 import { db } from "../../../../../packages/db/src/client";
-import { payments, paymentItems, products } from "../../../../../packages/db/src/schema";
+import { payments, serverClaims } from "../../../../../packages/db/src/schema";
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
-  const all = await db.select({ p: payments, pi: paymentItems, pr: products })
-    .from(payments)
-    .leftJoin(paymentItems, eq(payments.id, paymentItems.paymentId))
-    .leftJoin(products, eq(paymentItems.productId, products.id));
-  const mine = all.filter((r) => r.p.userId === user.id || r.pi?.id);
-  return NextResponse.json({ payments: mine.map((r) => ({ ...r.p, productName: r.pr?.name })) });
+  const claims = await db.select({ serverId: serverClaims.serverId }).from(serverClaims).where(eq(serverClaims.userId, user.id));
+  const ids = claims.map((c) => c.serverId);
+  const mine = await db.select().from(payments).where(eq(payments.userId, user.id));
+  const owned = ids.length ? await db.select().from(payments).where(inArray(payments.serverId, ids)) : [];
+  const map = new Map([...mine, ...owned].map((p) => [p.id, p]));
+  return NextResponse.json({ payments: [...map.values()] });
 }
