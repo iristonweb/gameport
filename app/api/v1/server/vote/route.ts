@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { eq, and, gte, sql } from "drizzle-orm";
 import { db } from "../../../../../packages/db/src/client";
-import { serverVotes, servers } from "../../../../../packages/db/src/schema";
+import { serverVotes, servers, serverClaims } from "../../../../../packages/db/src/schema";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { getSessionUser } from "@/lib/auth/session";
 const schema = z.object({ serverId: z.uuid() });
@@ -17,6 +17,12 @@ export async function POST(req: NextRequest) {
   if (!body.success) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
   const { serverId } = body.data;
   const user = await getSessionUser();
+  if (user) {
+    const own = await db.select({ id: serverClaims.id }).from(serverClaims)
+      .where(and(eq(serverClaims.serverId, serverId), eq(serverClaims.userId, user.id), eq(serverClaims.status, "verified")))
+      .limit(1);
+    if (own.length > 0) return NextResponse.json({ error: "SELF_VOTE" }, { status: 403 });
+  }
   const today = new Date().toISOString().slice(0, 10);
   try {
     const since = new Date(Date.now() - COOLDOWN_MS);

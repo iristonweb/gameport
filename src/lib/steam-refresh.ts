@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../../packages/db/src/schema";
@@ -38,7 +38,7 @@ export async function refreshFromSteam(limitPerGame = 20): Promise<{ games: numb
       return {
         gameId: f.gameId, name: s.name.trim().slice(0, 120), address: host, port: s.gameport,
         map: s.map ?? null, gameMode: tags[0] ?? null, tags,
-        currentPlayers: s.players, maxPlayers: s.max_players, status: "online" as const, updatedAt: new Date(),
+        currentPlayers: s.players, maxPlayers: s.max_players, status: "online" as "online" | "offline" | "maintenance", updatedAt: new Date(),
       };
     });
     await db.insert(servers).values(values).onConflictDoNothing({ target: [servers.address, servers.port] });

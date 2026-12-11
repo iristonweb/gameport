@@ -98,6 +98,7 @@ export const users = pgTable('users', {
   discordId: text('discord_id').unique(),
   balance: integer('balance').default(0),
   isPro: boolean('is_pro').default(false),
+  role: text('role').default('user').notNull(),
   proExpiresAt: timestamp('pro_expires_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
@@ -148,6 +149,26 @@ export const wipes = pgTable('wipes', {
   description: text('description'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+export const reviews = pgTable("reviews", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  serverId: uuid("server_id").references(() => servers.id, { onDelete: "cascade" }).notNull(),
+  userId: text("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  rating: integer("rating").notNull(),
+  comment: text("comment"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  srvUserIdx: uniqueIndex("reviews_srv_user_idx").on(t.serverId, t.userId),
+}));
+export const referrals = pgTable("referrals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  referrerId: text("referrer_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  referredId: text("referred_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  code: text("code").notNull().unique(),
+  reward: integer("reward").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  codeIdx: uniqueIndex("referrals_code_idx").on(t.code),
+}));
 export const giveaways = pgTable('giveaways', {
   id: uuid('id').primaryKey().defaultRandom(),
   title: text('title').notNull(),

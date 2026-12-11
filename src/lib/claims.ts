@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from "node:crypto";
 import { eq, and } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
-import { serverClaims, servers } from "../../packages/db/src/schema";
+import { serverClaims, servers, users } from "../../packages/db/src/schema";
 export function generateChallenge(): string {
   return "GP" + randomBytes(6).toString("hex").toUpperCase();
 }
@@ -21,6 +21,7 @@ export async function verifyChallenge(serverId: string): Promise<boolean> {
     if (haystack.includes(c.challengeToken.toLowerCase())) {
       await db.update(serverClaims).set({ status: "verified", verifiedAt: new Date() }).where(eq(serverClaims.id, c.id));
       await db.update(servers).set({ projectId: (await ensureProjectForOwner(c.userId)).id }).where(eq(servers.id, serverId));
+      await db.update(users).set({ role: 'owner' }).where(and(eq(users.id, c.userId), eq(users.role, 'user')));
       return true;
     }
   }
