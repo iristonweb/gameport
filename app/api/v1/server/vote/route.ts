@@ -4,6 +4,7 @@ import { eq, and, sql } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { isOwnerOfServer } from "@/lib/claims";
+import { getActivePremium } from "@/lib/premium";
 import { db } from "../../../../../packages/db/src/client";
 import { servers, serverVotes } from "../../../../../packages/db/src/schema";
 const Body = z.object({ serverId: z.uuid() });
@@ -20,7 +21,8 @@ export async function POST(req: NextRequest) {
   if (!srv) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   const votedDay = new Date().toISOString().slice(0, 10);
   const ipHash = sha256(ip);
-  const budget = user?.isPro ? 5 : 1;
+  const premium = user ? await getActivePremium(user.id) : null;
+  const budget = 1 + (premium?.active ? premium.bonusVotes : 0);
   let used = 0;
   if (user) {
     const byUser = await db.select({ c: cnt }).from(serverVotes).where(and(eq(serverVotes.userId, user.id), eq(serverVotes.votedDay, votedDay)));

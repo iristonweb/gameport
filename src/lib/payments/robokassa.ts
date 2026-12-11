@@ -21,7 +21,7 @@ export const robokassa: PaymentProvider = {
   async createPayment({ serverId, userId, items, returnUrl, failUrl }: CreatePaymentArgs): Promise<CreatePaymentResult> {
     const total = items.reduce((a, i) => a + i.price * i.quantity, 0);
     const externalId = "gp" + Date.now() + Math.floor(Math.random() * 1000);
-    const isPro = items[0]?.productId.startsWith("pro-");
+    const isPro = /^(premium|pro|max)-/.test(items[0]?.productId ?? "");
     const [pay] = await db.insert(payments).values({
       externalId, provider: "robokassa", serverId, userId, amount: total, currency: "RUB", status: "pending",
       rawPayload: isPro ? { plan: items[0].productId } : null,
