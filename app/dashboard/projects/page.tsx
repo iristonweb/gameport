@@ -17,7 +17,7 @@ export default async function ProjectsPage() {
       <SectionCard
         title="Проекты"
         sub="Серверные сети, привязанные к твоему аккаунту"
-        action={<Link href="/dashboard/projects" className="flex items-center gap-1.5 rounded-md bg-[#0E2A1F] px-4 py-2 text-sm font-bold text-[#F2F1EA] hover:bg-[#143828]"><Plus className="h-4 w-4" /> Добавить</Link>}
+        action={<Link href="/dashboard/add-server" className="flex items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black hover:bg-[#FF8A3D]"><Plus className="h-4 w-4" /> Добавить</Link>}
       >
         {list.length === 0 ? (
           <EmptyState title="Проектов пока нет" text="Добавь первый сервер — заявка на модерации до 24 часов" />
