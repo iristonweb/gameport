@@ -106,7 +106,19 @@ export const users = pgTable('users', {
   role: text('role').default('user').notNull(),
   proExpiresAt: timestamp('pro_expires_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+});export const serverBoosts = pgTable('server_boosts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id, { onDelete: 'cascade' }).notNull(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  startsAt: timestamp('starts_at').defaultNow().notNull(),
+  endsAt: timestamp('ends_at').notNull(),
+  status: text('status').default('active').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({
+  serverIdx: index('server_boosts_server_idx').on(t.serverId),
+  userIdx: index('server_boosts_user_idx').on(t.userId),
+  statusEndsIdx: index('server_boosts_status_ends_idx').on(t.status, t.endsAt),
+}));
 export const accounts = pgTable('accounts', {
   userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
   type: text('type').notNull(),
