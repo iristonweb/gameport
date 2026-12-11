@@ -102,7 +102,7 @@ export default function ShopPage() {
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-[#161A17]/10 bg-[#F2F1EA] p-3">
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="text-xs text-[#6B7268]">{p.price} ₽ · {p.category}</p>
+                      <p className="text-xs text-[#6B7268]">{(p.price / 100).toFixed(0)} {"\u20BD"} · {p.category}</p>
                     </div>
                     <button onClick={() => deleteProduct(p.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Удалить</button>
                   </div>
@@ -142,7 +142,7 @@ export default function ShopPage() {
                 {minePayments.map((p) => (
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-[#161A17]/10 bg-[#F2F1EA] p-3">
                     <div>
-                      <p className="font-semibold">{p.amount} ₽</p>
+                      <p className="font-semibold">{(p.amount / 100).toFixed(0)} {"\u20BD"}</p>
                       <p className="text-xs text-[#6B7268]">{p.status} · {p.paidAt ? new Date(p.paidAt).toLocaleString("ru-RU") : "-"}</p>
                     </div>
                   </div>

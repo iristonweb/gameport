@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
+const RUB = "\u20BD";
+const MUL = "\u00D7";
 type Product = { id: string; name: string; description: string | null; price: number; category: string | null };
 export default function PublicShop({ serverId, products }: { serverId: string; products: Product[] }) {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -28,7 +30,7 @@ export default function PublicShop({ serverId, products }: { serverId: string; p
               <div key={p.id} className="lift rounded-lg border border-white/10 bg-[#121214] p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div><h3 className="font-display text-lg font-bold text-white">{p.name}</h3>{p.description && <p className="mt-1 text-sm text-[#9AA3AF]">{p.description}</p>}</div>
-                  <p className="font-display text-2xl font-black text-[#FF6A00]">{(p.price / 100).toFixed(0)} ₽</p>
+                  <p className="font-display text-2xl font-black text-[#FF6A00]">{(p.price / 100).toFixed(0)} {RUB}</p>
                 </div>
                 <button onClick={() => add(p.id)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black hover:bg-[#FF8A3D]"><ShoppingBag className="h-4 w-4" />В корзину</button>
               </div>
@@ -41,11 +43,11 @@ export default function PublicShop({ serverId, products }: { serverId: string; p
           <p className="label text-[#FF6A00]">Корзина</p>
           <div className="mt-4 space-y-2">
             {Object.entries(cart).map(([id, q]) => { const p = products.find((x) => x.id === id); if (!p) return null; return (
-              <div key={id} className="flex items-center justify-between text-sm text-white"><span>{p.name} × {q}</span><span className="flex items-center gap-3"><span className="text-[#9AA3AF]">{((p.price * q) / 100).toFixed(0)} ₽</span><button onClick={() => remove(id)} className="text-xs text-[#FF4D4D]">убрать</button></span></div>
+              <div key={id} className="flex items-center justify-between text-sm text-white"><span>{p.name} {MUL} {q}</span><span className="flex items-center gap-3"><span className="text-[#9AA3AF]">{((p.price * q) / 100).toFixed(0)} {RUB}</span><button onClick={() => remove(id)} className="text-xs text-[#FF4D4D]">убрать</button></span></div>
             ); })}
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
-            <p className="font-display text-2xl font-black text-white">{(total / 100).toFixed(0)} ₽</p>
+            <p className="font-display text-2xl font-black text-white">{(total / 100).toFixed(0)} {RUB}</p>
             <button onClick={checkout} disabled={busy} className="shine rounded-md bg-[#FF6A00] px-6 py-3 text-sm font-bold text-black disabled:opacity-40">{busy ? "Переход к оплате..." : "Оплатить"}</button>
           </div>
         </div>

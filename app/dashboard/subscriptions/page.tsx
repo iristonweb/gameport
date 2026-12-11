@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Crown, Check } from "lucide-react";
-
+import { Check } from "lucide-react";
+const RUB = "\u20BD";
 export default function SubscriptionsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const buy = async (plan: "month" | "year") => {
@@ -19,7 +19,7 @@ export default function SubscriptionsPage() {
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="lift rounded-lg border border-white/10 bg-[#121214] p-6">
           <p className="label mb-2">Месяц</p>
-          <p className="font-display text-4xl font-black text-white">299 ₽</p>
+          <p className="font-display text-4xl font-black text-white">299 {RUB}</p>
           <ul className="mt-4 space-y-2 text-sm text-[#9AA3AF]">
             <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Без рекламы</li>
             <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Приоритет в мониторинге</li>
@@ -29,7 +29,7 @@ export default function SubscriptionsPage() {
         </div>
         <div className="lift rounded-lg border border-[#FF6A00]/40 bg-[#FF6A00]/10 p-6">
           <p className="label mb-2 text-[#FF6A00]">Год · выгодно</p>
-          <p className="font-display text-4xl font-black text-white">2 390 ₽</p>
+          <p className="font-display text-4xl font-black text-white">2 390 {RUB}</p>
           <ul className="mt-4 space-y-2 text-sm text-[#9AA3AF]">
             <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Всё из месяца</li>
             <li className="flex gap-2"><Check className="h-4 w-4 text-[#34D399]" />Скидка 10% в автодонате</li>
