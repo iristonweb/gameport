@@ -1,54 +1,47 @@
-import { Check, Crown, Zap } from "lucide-react";
-import { SectionCard } from "@/components/dashboard/StatCard";
-import { getSessionUser } from "@/lib/auth/session";
-import { getProfile } from "@/lib/dashboard/data";
-export const metadata = { title: "Подписки - GAMEPORT" };
-const PLANS = [
-  {
-    name: "SURVIVOR", price: "0 ₽", period: "всегда", icon: Zap,
-    features: ["Участие в розыгрышах", "Голоса за серверы", "Базовые тикеты"],
-    cta: "Текущий план", active: true,
-  },
-  {
-    name: "PRO", price: "299 ₽", period: "в месяц", icon: Crown,
-    features: ["Без рекламы навсегда", "Приоритет в мониторинге", "Значок PRO в профиле", "Скидка 10% в автодонате", "Ранний доступ к розыгрышам"],
-    cta: "Оформить PRO", active: false,
-  },
-];
-export default async function SubscriptionsPage() {
-  const user = (await getSessionUser())!;
-  const profile = await getProfile(user.id);
+"use client";
+import { useState } from "react";
+export default function SubscriptionsPage() {
+  const [checking, setChecking] = useState(false);
+  const subscribe = async () => {
+    setChecking(true);
+    const res = await fetch("/api/v1.1/pro/subscribe", { method: "POST" });
+    const d = await res.json();
+    if (d.paymentUrl) window.location.href = d.paymentUrl;
+    setChecking(false);
+  };
   return (
-    <div className="space-y-6">
-      <SectionCard title="Тариф" sub={profile?.isPro ? `PRO активен до ${profile.proExpiresAt ? new Date(profile.proExpiresAt).toLocaleDateString("ru-RU") : "—"}` : "Сейчас у тебя тариф SURVIVOR"}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {PLANS.map((p) => (
-            <div key={p.name} className={`rounded-xl border p-6 ${p.active ? "border-[#161A17]/15 bg-white" : "border-[#0E2A1F] bg-[#0E2A1F] text-[#F2F1EA]"}`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <p.icon className={`h-5 w-5 ${p.active ? "text-[#6B7268]" : "text-[#C9F24D]"}`} />
-                  <h3 className="font-display text-2xl font-bold">{p.name}</h3>
-                </div>
-                <div className="text-right">
-                  <p className={`font-display text-3xl font-bold ${p.active ? "" : "text-[#C9F24D]"}`}>{p.price}</p>
-                  <p className="label">{p.period}</p>
-                </div>
-              </div>
-              <ul className="mt-5 space-y-2">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm">
-                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${p.active ? "text-[#0E2A1F]" : "text-[#C9F24D]"}`} /> {f}
-                  </li>
-                ))}
-              </ul>
-              <button className={`mt-6 w-full rounded-md px-4 py-3 text-sm font-bold ${p.active ? "cursor-default bg-[#F2F1EA] text-[#6B7268]" : "bg-[#C9F24D] text-[#0E2A1F] hover:bg-[#F2F1EA]"}`}>
-                {p.cta}
-              </button>
-            </div>
-          ))}
+    <div className="mx-auto max-w-[800px] px-6 py-12">
+      <p className="label mb-2">Премиум</p>
+      <h1 className="font-display text-5xl font-bold">GAMEPORT PRO</h1>
+      <p className="mt-3 text-sm text-[#6B7268]">Без рекламы, приоритет в мониторинге, значок владельца и скидки в автодонате.</p>
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="rounded-lg border border-[#161A17]/10 bg-white p-6">
+          <p className="label mb-2">Месяц</p>
+          <p className="font-display text-4xl font-bold">299 ₽</p>
+          <ul className="mt-4 space-y-2 text-sm text-[#6B7268]">
+            <li>✓ Без рекламы</li>
+            <li>✓ Приоритет в мониторинге</li>
+            <li>✓ Значок PRO</li>
+            <li>✓ 5% скидка в автодонате</li>
+          </ul>
+          <button onClick={subscribe} disabled={checking} className="mt-6 w-full rounded-md bg-[#0E2A1F] px-4 py-3 text-sm font-bold text-[#F2F1EA] disabled:opacity-40">
+            {checking ? "..." : "Оформить"}
+          </button>
         </div>
-        <p className="label mt-4">Оплата картой или Steam-скинами · отмена в любой момент · оплата подключается в блоке биллинга</p>
-      </SectionCard>
+        <div className="rounded-lg border border-[#C9F24D] bg-[#C9F24D]/10 p-6">
+          <p className="label mb-2 text-[#C9F24D]">Год (экономия 33%)</p>
+          <p className="font-display text-4xl font-bold">2 390 ₽</p>
+          <ul className="mt-4 space-y-2 text-sm text-[#6B7268]">
+            <li>✓ Всё из месячного плана</li>
+            <li>✓ 10% скидка в автодонате</li>
+            <li>✓ Приоритетная поддержка</li>
+            <li>✓ Ранний доступ к фичам</li>
+          </ul>
+          <button onClick={subscribe} disabled={checking} className="mt-6 w-full rounded-md bg-[#C9F24D] px-4 py-3 text-sm font-bold text-[#0E2A1F] disabled:opacity-40">
+            {checking ? "..." : "Оформить"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
