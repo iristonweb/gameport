@@ -27,7 +27,7 @@ export default async function PremiumStatusPage() {
     .where(and(eq(payments.userId, user.id), isNull(payments.serverId)))
     .orderBy(desc(payments.createdAt))
     .limit(20);
-  const fmt = (d: Date | null | undefined) => d ? new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "-";
+  const fmt = (d: Date | null | undefined) => d ? new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "бессрочно";
   const planName = (raw: unknown) => {
     const p = (raw as { plan?: string } | null)?.plan ?? "";
     return p || "premium";

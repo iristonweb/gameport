@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
-import { Shield, Server, Users, CreditCard, Trophy, Gift, FileText, RefreshCw, Trash2, Rocket, Check } from "lucide-react";
+import { Shield, Server, Users, CreditCard, Trophy, Gift, FileText, RefreshCw, Trash2, Rocket, Check, Search, Download, Settings, History, Plus, Pencil } from "lucide-react";
 type Row = Record<string, any>;
 const TABS = [
   { id: "overview", label: "Обзор", icon: Shield },
@@ -10,37 +10,61 @@ const TABS = [
   { id: "votes", label: "Голоса", icon: Trophy },
   { id: "giveaways", label: "Розыгрыши", icon: Gift },
   { id: "blog", label: "Блог", icon: FileText },
+  { id: "audit", label: "Аудит", icon: History },
+  { id: "settings", label: "Настройки", icon: Settings },
 ] as const;
 type TabId = typeof TABS[number]["id"];
 export default function AdminClient() {
   const [tab, setTab] = useState<TabId>("overview");
   const [rows, setRows] = useState<Row[]>([]);
   const [stats, setStats] = useState<Row | null>(null);
+  const [env, setEnv] = useState<Row | null>(null);
+  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [gw, setGw] = useState({ title: "", prize: "", days: 7 });
+  const [post, setPost] = useState({ title: "", slug: "", category: "news", content: "" });
   const load = useCallback(async (t: TabId) => {
     setLoading(true); setMsg(null);
+    if (t === "settings") { const r = await fetch("/api/admin/settings"); const d = await r.json(); setEnv(d.env ?? null); setLoading(false); return; }
     const r = await fetch("/api/admin/" + t);
     if (r.status === 403) { setMsg("Нет доступа"); setRows([]); setStats(null); setLoading(false); return; }
     const d = await r.json(); setRows(d.rows ?? []); setStats(d.stats ?? null); setLoading(false);
   }, []);
   useEffect(() => { load(tab); }, [tab, load]);
-  const act = async (method: string, body: Row) => {
+  const act = async (method: string, body: Row, reload = true) => {
     const r = await fetch("/api/admin/" + tab, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json(); setMsg(d.ok ? "Готово" + (d.winner ? " · победитель: " + d.winner : "") : (d.error ?? "Ошибка")); load(tab);
+    const d = await r.json(); setMsg(d.ok ? "Готово" + (d.winner ? " · победитель: " + d.winner : "") : (d.error ?? "Ошибка"));
+    if (reload) load(tab);
   };
-  const cell = (r: Row, k: string) => { const v = r[k]; if (v == null) return "-"; if (typeof v === "boolean") return v ? "да" : "нет"; if (k.endsWith("At") || k === "timestamp") return new Date(v).toLocaleString("ru-RU"); if (k === "amount") return (v / 100).toFixed(0) + " ₽"; return String(v); };
-  const cols: Record<TabId, string[]> = { overview: [], servers: ["name","address","port","status","currentPlayers","votes","isVip"], users: ["name","steamId","role","premiumTier","boosters","createdAt"], payments: ["id","amount","status","provider","createdAt"], votes: ["serverId","userId","ipHash","votedDay"], giveaways: ["title","prize","status","participants","endDate"], blog: ["title","slug","published","publishedAt"] };
+  const del = (id: string) => { if (confirm("Удалить запись " + id + "?")) act("DELETE", { id }); };
+  const editServer = (r: Row) => {
+    const name = prompt("Название сервера", r.name); if (name === null) return;
+    const address = prompt("Адрес", r.address); if (address === null) return;
+    const port = Number(prompt("Порт", String(r.port)) ?? r.port);
+    act("PATCH", { id: r.id, name, address, port });
+  };
+  const grant = (id: string, tier: string, lifetime: boolean) => act("PATCH", { id, premiumTier: tier, lifetime });
+  const addBoosters = (id: string, cur: number) => { const n = Number(prompt("Бустеров всего", String(cur)) ?? cur); act("PATCH", { id, boosters: n }); };
+  const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
+  const cell = (r: Row, k: string) => { const v = r[k]; if (v == null) return k === "premiumExpiresAt" ? "бессрочно" : "-"; if (typeof v === "boolean") return v ? "да" : "нет"; if (k.endsWith("At") || k === "timestamp") return new Date(v).toLocaleString("ru-RU"); if (k === "amount") return (v / 100).toFixed(0) + " ₽"; return String(v); };
+  const cols: Record<TabId, string[]> = { overview: [], servers: ["name","address","port","status","currentPlayers","votes","isVip"], users: ["name","steamId","role","premiumTier","premiumExpiresAt","boosters"], payments: ["id","amount","status","provider","createdAt"], votes: ["serverId","userId","votedDay"], giveaways: ["title","prize","status","participants","endDate"], blog: ["title","slug","published","publishedAt"], audit: ["adminId","action","target","createdAt"], settings: [] };
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-10">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="label mb-1 text-[#FF6A00]">Панель управления</p><h1 className="font-display text-4xl font-black text-white">Админка GAMEPORT</h1></div>
-        <button onClick={() => load(tab)} className="inline-flex items-center gap-2 rounded-md bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/15"><RefreshCw className="h-4 w-4" />Обновить</button>
+        <div className="flex gap-2">
+          {["servers","users","payments","votes"].includes(tab) && <button onClick={() => window.open("/api/admin/export?resource=" + tab)} className="inline-flex items-center gap-2 rounded-md bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/15"><Download className="h-4 w-4" />CSV</button>}
+          <button onClick={() => load(tab)} className="inline-flex items-center gap-2 rounded-md bg-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/15"><RefreshCw className="h-4 w-4" />Обновить</button>
+        </div>
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        {TABS.map((t) => (<button key={t.id} onClick={() => setTab(t.id)} className={"inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-bold " + (tab === t.id ? "bg-[#FF6A00] text-black" : "bg-white/5 text-[#9AA3AF] hover:bg-white/10 hover:text-white")}><t.icon className="h-4 w-4" />{t.label}</button>))}
+        {TABS.map((t) => (<button key={t.id} onClick={() => { setTab(t.id); setQ(""); }} className={"inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold " + (tab === t.id ? "bg-[#FF6A00] text-black" : "bg-white/5 text-[#9AA3AF] hover:bg-white/10 hover:text-white")}><t.icon className="h-4 w-4" />{t.label}</button>))}
       </div>
       {msg && <p className="label mt-4 text-[#FF6A00]">{msg}</p>}
+      {tab !== "overview" && tab !== "settings" && (
+        <div className="mt-4 flex items-center gap-2 rounded-md border border-white/10 bg-[#121214] px-3 py-2"><Search className="h-4 w-4 text-[#9AA3AF]" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по таблице…" className="w-full bg-transparent text-sm text-white outline-none" /></div>
+      )}
       {loading && <p className="label mt-6">Загрузка…</p>}
       {tab === "overview" && stats && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -49,24 +73,65 @@ export default function AdminClient() {
           ))}
         </div>
       )}
-      {tab !== "overview" && !loading && (
-        <div className="mt-6 overflow-x-auto rounded-lg border border-white/10 bg-[#121214]">
+      {tab === "settings" && env && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(env).map(([k, v]) => (
+            <div key={k} className="rounded-lg border border-white/10 bg-[#121214] p-4"><p className="label mb-1">{k}</p><p className={"font-bold " + (v ? "text-[#34D399]" : "text-[#FF4D4D]")}>{v ? "configured" : "missing"}</p></div>
+          ))}
+          <button onClick={async () => { const r = await fetch("/api/admin/notify-test", { method: "POST" }); setMsg(r.ok ? "Тест отправлен" : "Ошибка"); }} className="rounded-lg border border-[#FF6A00]/40 bg-[#FF6A00]/10 p-4 text-sm font-bold text-[#FF6A00]">Тест уведомления</button>
+        </div>
+      )}
+      {tab === "giveaways" && (
+        <div className="mt-4 flex flex-wrap gap-2 rounded-lg border border-white/10 bg-[#121214] p-4">
+          <input value={gw.title} onChange={(e) => setGw({ ...gw, title: e.target.value })} placeholder="Название" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          <input value={gw.prize} onChange={(e) => setGw({ ...gw, prize: e.target.value })} placeholder="Приз" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          <input type="number" value={gw.days} onChange={(e) => setGw({ ...gw, days: Number(e.target.value) })} className="w-20 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          <button onClick={() => act("POST", gw)} className="inline-flex items-center gap-1 rounded-md bg-[#FF6A00] px-3 py-2 text-sm font-bold text-black"><Plus className="h-4 w-4" />Создать</button>
+        </div>
+      )}
+      {tab === "blog" && (
+        <div className="mt-4 grid gap-2 rounded-lg border border-white/10 bg-[#121214] p-4">
+          <div className="flex flex-wrap gap-2">
+            <input value={post.title} onChange={(e) => setPost({ ...post, title: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") })} placeholder="Заголовок" className="flex-1 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+            <input value={post.slug} onChange={(e) => setPost({ ...post, slug: e.target.value })} placeholder="slug" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+            <input value={post.category} onChange={(e) => setPost({ ...post, category: e.target.value })} placeholder="категория" className="w-28 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          </div>
+          <textarea value={post.content} onChange={(e) => setPost({ ...post, content: e.target.value })} placeholder="HTML/текст статьи" rows={4} className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          <button onClick={() => act("POST", post)} className="inline-flex w-fit items-center gap-1 rounded-md bg-[#FF6A00] px-3 py-2 text-sm font-bold text-black"><Plus className="h-4 w-4" />Создать статью</button>
+        </div>
+      )}
+      {tab !== "overview" && tab !== "settings" && !loading && (
+        <div className="mt-4 overflow-x-auto rounded-lg border border-white/10 bg-[#121214]">
           <table className="w-full text-sm">
             <thead><tr className="border-b border-white/10">{cols[tab].map((c) => <th key={c} className="px-3 py-2 text-left label">{c}</th>)}<th className="px-3 py-2 text-left label">Действия</th></tr></thead>
             <tbody>
-              {rows.map((r) => (
+              {filtered.map((r) => (
                 <tr key={r.id} className="border-b border-white/5 hover:bg-white/5">
                   {cols[tab].map((c) => <td key={c} className="px-3 py-2 text-[#C7CDD6]">{cell(r, c)}</td>)}
-                  <td className="px-3 py-2"><div className="flex gap-1">
-                    {tab === "servers" && <><button title="VIP" onClick={() => act("PATCH", { id: r.id, action: r.isVip ? "unvip" : "vip" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Rocket className="h-3.5 w-3.5" /></button><button title="Удалить" onClick={() => act("DELETE", { id: r.id })} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button></>}
-                    {tab === "users" && <><button title="admin" onClick={() => act("PATCH", { id: r.id, role: "admin" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Shield className="h-3.5 w-3.5" /></button><button title="+5 бустеров" onClick={() => act("PATCH", { id: r.id, boosters: (r.boosters ?? 0) + 5 })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Rocket className="h-3.5 w-3.5" /></button></>}
+                  <td className="px-3 py-2"><div className="flex flex-wrap gap-1">
+                    {tab === "servers" && <>
+                      <button title="Редактировать" onClick={() => editServer(r)} className="rounded bg-white/10 p-1.5 text-white"><Pencil className="h-3.5 w-3.5" /></button>
+                      <button title="VIP" onClick={() => act("PATCH", { id: r.id, action: r.isVip ? "unvip" : "vip" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Rocket className="h-3.5 w-3.5" /></button>
+                      <button title="status" onClick={() => act("PATCH", { id: r.id, action: r.status === "online" ? "offline" : "online" })} className="rounded bg-white/10 p-1.5 text-white"><RefreshCw className="h-3.5 w-3.5" /></button>
+                      <button title="Удалить" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
+                    </>}
+                    {tab === "users" && <>
+                      <select value={r.role} onChange={(e) => act("PATCH", { id: r.id, role: e.target.value })} className="rounded bg-[#17171A] px-1 py-1 text-xs text-white">
+                        {["user","owner","moderator","admin"].map((x) => <option key={x} value={x}>{x}</option>)}
+                      </select>
+                      <select value={r.premiumTier} onChange={(e) => grant(r.id, e.target.value, false)} className="rounded bg-[#17171A] px-1 py-1 text-xs text-white">
+                        {["free","premium","pro","max"].map((x) => <option key={x} value={x}>{x}</option>)}
+                      </select>
+                      <button title="MAX навсегда" onClick={() => grant(r.id, "max", true)} className="rounded bg-[#FF6A00]/20 px-1.5 py-1 text-xs font-bold text-[#FF6A00]">MAX∞</button>
+                      <button title="бустеры" onClick={() => addBoosters(r.id, r.boosters ?? 0)} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Rocket className="h-3.5 w-3.5" /></button>
+                    </>}
                     {tab === "giveaways" && r.status === "active" && <button title="draw" onClick={() => act("PATCH", { id: r.id, action: "draw" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Gift className="h-3.5 w-3.5" /></button>}
                     {tab === "blog" && !r.published && <button title="publish" onClick={() => act("PATCH", { id: r.id, action: "publish" })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>}
-                    {tab === "blog" && <button title="del" onClick={() => act("DELETE", { id: r.id })} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>}
+                    {(tab === "blog" || tab === "servers") && <button title="del" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>}
                   </div></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={cols[tab].length + 1} className="px-3 py-6 text-center text-[#9AA3AF]">Пусто</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={cols[tab].length + 1} className="px-3 py-6 text-center text-[#9AA3AF]">Пусто</td></tr>}
             </tbody>
           </table>
         </div>

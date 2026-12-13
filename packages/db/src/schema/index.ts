@@ -287,3 +287,14 @@ export const createServerSchema = z.object({
   gameId: z.string().uuid(),
 });
 export const voteSchema = z.object({ serverId: z.string().uuid() });
+export const adminAudit = pgTable('admin_audit', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  adminId: text('admin_id').notNull(),
+  action: text('action').notNull(),
+  target: text('target'),
+  detail: jsonb('detail'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({
+  adminIdx: index('admin_audit_admin_idx').on(t.adminId),
+  createdIdx: index('admin_audit_created_idx').on(t.createdAt),
+}));
