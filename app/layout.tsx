@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PwaRegister from "@/components/PwaRegister";
 import { Inter, Oswald, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={`${inter.variable} ${oswald.variable} ${mono.variable} font-sans antialiased`}>
         <SiteHeader user={user} />
         <main>{children}</main>
+        <PwaRegister />
         <SiteFooter />
       </body>
     </html>
