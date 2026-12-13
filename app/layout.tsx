@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import { Inter, Oswald, JetBrains_Mono } from "next/font/google";
@@ -12,6 +12,11 @@ const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-
 export const metadata: Metadata = {
   title: "GAMEPORT - Найди свою точку сбора",
   description: "Мониторинг игровых серверов: DayZ, Rust, CS2, STALKER 2. Проверенные сообщества, live-онлайн, автодонат.",
+};
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0A0A0B",
 };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getSessionUser();

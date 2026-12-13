@@ -190,4 +190,21 @@ summary,
     font-size: clamp(2rem, 9vw, 3.5rem) !important;
     line-height: 1 !important;
   }
+}/* GAMEPORT-MOBILE-NAV-v1 */
+.gp-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.gp-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.gp-drawer {
+  padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.gp-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.gp-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }

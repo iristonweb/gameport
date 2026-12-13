@@ -20,49 +20,58 @@ export default async function LoginPage({
   const error = sp.error ? ERRORS[sp.error] || "Неизвестная ошибка входа." : null;
   const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/dashboard";
   return (
-    <div className="mx-auto min-h-[calc(100vh-8rem)] max-w-[1400px] px-6 py-14">
-      <Link href="/" className="label mb-8 inline-flex items-center gap-2 text-[#9AA3AF] transition hover:text-[#FF6A00]">
-        <ArrowLeft className="h-4 w-4" /> На главную
+    <div className="mx-auto min-h-[calc(100dvh-8rem)] max-w-[1400px] px-4 py-10 sm:px-6 lg:py-14">
+      <Link
+        href="/"
+        className="label mb-6 inline-flex min-h-[44px] items-center gap-2 text-[#9AA3AF] transition hover:text-[#FF6A00] sm:mb-8"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        На главную
       </Link>
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_.95fr]">
-        <div>
+      <div className="grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
+        <div className="order-2 lg:order-1">
           <p className="label mb-3 text-[#C9F24D]">Идентификация</p>
-          <h1 className="font-display text-6xl font-black leading-[0.95] text-white md:text-7xl">
+          <h1 className="font-display text-5xl font-black leading-[0.95] text-white sm:text-6xl lg:text-7xl">
             Вход
             <br />
             <span className="text-[#FF6A00]">в убежище</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-[#9AA3AF]">
+          <p className="mt-5 max-w-xl text-base text-[#9AA3AF] sm:mt-6 sm:text-lg">
             Основной вход - через Steam. Если OpenID не загружается (белая страница steamcommunity),
-            используй локальный вход по email/логину и паролю справа - аккаунт тот же, Steam привяжешь позже.
+            используй локальный вход по email/логину и паролю - аккаунт тот же, Steam привяжешь позже.
           </p>
-          {error && (
+          {error ? (
             <div className="mt-6 rounded-xl border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-4 text-sm text-[#FFB3B3]">
               {error}
             </div>
-          )}
-          <div className="mt-8 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4">
+          ) : null}
+          <div className="mt-6 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4">
             <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#F59E0B]">
               <Network className="h-4 w-4" />
               Steam не открывается?
             </div>
             <p className="text-sm text-[#FCE7B0]">
               Если после кнопки «Войти через Steam» появилась белая страница steamcommunity - твой сетевой профиль
-              (обход/запрет для Discord/YouTube) режет Valve. Это не поломка портала. Войди по email/паролю справа,
+              (обход/запрет для Discord/YouTube) режет Valve. Это не поломка портала. Войди по email/паролю,
               а Steam привяжи в кабинете: <span className="font-mono text-white">/dashboard/profile</span>.
             </p>
           </div>
-          <div className="mt-8">
-            <LoginButton next={next} label="Войти через Steam" />
+          <div className="mt-6 sm:mt-8">
+            <LoginButton next={next} label="Войти через Steam" className="w-full sm:w-auto" />
           </div>
-          <p className="label mt-8 text-[#6B7268]">
+          <p className="label mt-6 text-[#6B7268] sm:mt-8">
             Продолжая, ты принимаешь{" "}
-            <Link href="/terms" className="text-[#9AA3AF] transition hover:text-[#FF6A00]">правила</Link>{" "}
+            <Link href="/terms" className="text-[#9AA3AF] transition hover:text-[#FF6A00]">
+              правила
+            </Link>{" "}
             и{" "}
-            <Link href="/privacy" className="text-[#9AA3AF] transition hover:text-[#FF6A00]">политику конфиденциальности</Link>.
+            <Link href="/privacy" className="text-[#9AA3AF] transition hover:text-[#FF6A00]">
+              политику конфиденциальности
+            </Link>
+            .
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="order-1 space-y-4 lg:order-2">
           <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/5 p-3 text-sm font-bold text-[#34D399]">
             <LifeBuoy className="mr-2 inline h-4 w-4" />
             Локальный вход - работает без Steam
