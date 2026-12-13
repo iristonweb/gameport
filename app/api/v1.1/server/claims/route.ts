@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getSessionUser } from "@/lib/auth/session";
+import { requireRealSteam } from "@/lib/auth/guard";
 import { db } from "../../../../../packages/db/src/client";
 import { serverClaims } from "../../../../../packages/db/src/schema";
 export async function GET() {
-  const user = await getSessionUser();
-  if (!user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
-  const claims = await db.select().from(serverClaims).where(eq(serverClaims.userId, user.id));
-  return NextResponse.json({ claims });
+  const guard = await requireRealSteam();
+  if (!guard.ok) return guard.response;
+  const user = guard.user;
+  const rows = await db.select().from(serverClaims).where(eq(serverClaims.userId, user.id));
+  return NextResponse.json({ claims: rows });
 }
