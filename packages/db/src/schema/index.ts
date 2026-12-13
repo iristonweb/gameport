@@ -105,6 +105,11 @@ export const users = pgTable('users', {
   autoVote: boolean('auto_vote').default(false).notNull(),
   role: text('role').default('user').notNull(),
         passwordChangedAt: timestamp('password_changed_at'),
+        discordUsername: text('discord_username'),
+        discordVerifiedAt: timestamp('discord_verified_at'),
+        telegramId: text('telegram_id'),
+        telegramUsername: text('telegram_username'),
+        telegramVerifiedAt: timestamp('telegram_verified_at'),
         customImage: text('custom_image'),
   proExpiresAt: timestamp('pro_expires_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -323,3 +328,18 @@ export const adminAudit = pgTable('admin_audit', {
   emailIdx: index('local_accounts_email_idx').on(t.email),
   usernameIdx: index('local_accounts_username_idx').on(t.username),
 }));
+export const socialBonusGrants = pgTable(
+  "social_bonus_grants",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    rewardType: text("reward_type").notNull().default("bonus_votes"),
+    amount: integer("amount").notNull().default(1),
+    periodStart: timestamp("period_start").notNull(),
+    periodEnd: timestamp("period_end").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("social_bonus_grants_idempotency_key_idx").on(t.idempotencyKey)]
+);

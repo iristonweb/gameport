@@ -8,10 +8,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
+import { getSocialBonusVotes, socialBonusCap } from "@/lib/social-bonus";
 import Avatar from "@/components/dashboard/Avatar";
 import ProfileEmailForm from "@/components/profile/ProfileEmailForm";
 import ProfileNameForm from "@/components/profile/ProfileNameForm";
 import ProfilePasswordForm from "@/components/profile/ProfilePasswordForm";
+import ProfileSocialPanel from "@/components/profile/ProfileSocialPanel";
 import { db } from "../../../packages/db/src/client";
 import { localAccounts, users } from "../../../packages/db/src/schema";
 export const metadata = { title: "Профиль - GAMEPORT" };
@@ -21,11 +23,18 @@ const ERRORS: Record<string, string> = {
   state_mismatch: "Сессия привязки устарела. Начни привязку заново.",
   steam_unreachable: "Steam временно недоступен. Повтори через минуту.",
   db_unavailable: "База данных недоступна. Повтори через минуту.",
+  discord_already_bound: "Этот Discord уже привязан к другому аккаунту.",
+  telegram_already_bound: "Этот Telegram уже привязан к другому аккаунту.",
+  discord_oauth: "Discord не подтвердил вход. Попробуй ещё раз.",
+  telegram_hash: "Telegram не подтвердил подпись. Попробуй ещё раз.",
+  telegram_stale: "Срок Telegram-подписи истёк. Начни привязку заново.",
+  social_config: "Социальные провайдеры не настроены на сервере.",
+  discord_unreachable: "Discord временно недоступен.",
 };
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ bound?: string; error?: string }>;
+  searchParams: Promise<{ bound?: string; error?: string; discord?: string; telegram?: string }>;
 }) {
   const session = await getCheckedSessionUser();
   if (!session) redirect("/login?next=/dashboard/profile");
@@ -45,8 +54,31 @@ export default async function ProfilePage({
   const role = String(row?.role ?? "user");
   const ring: "none" | "pro" | "vip" | "admin" =
     role === "admin" || role === "owner" ? "admin" : steamBound ? "pro" : "none";
-  const error = sp.error ? ERRORS[sp.error] ?? "Неизвестная ошибка привязки Steam." : null;
+  const storageConfigured = false;
+  const discordConfigured = !!(
+    process.env.DISCORD_CLIENT_ID &&
+    process.env.DISCORD_CLIENT_SECRET &&
+    process.env.DISCORD_REDIRECT_URI &&
+    process.env.DISCORD_BOT_TOKEN &&
+    process.env.DISCORD_GUILD_IDS
+  );
+  const telegramConfigured = !!(
+    process.env.TELEGRAM_BOT_TOKEN &&
+    process.env.TELEGRAM_BOT_USERNAME &&
+    process.env.TELEGRAM_CHANNEL_IDS
+  );
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gameport-brown.vercel.app";
+  const discordInviteUrl = process.env.DISCORD_INVITE_URL ?? null;
+  const telegramBotUsername = process.env.TELEGRAM_BOT_USERNAME ?? null;
+  let socialBonusVotes = 0;
+  try {
+    socialBonusVotes = await getSocialBonusVotes(session.id);
+  } catch {}
+  const errorKey = sp.error;
+  const error = errorKey ? ERRORS[errorKey] ?? "Неизвестная ошибка." : null;
   const boundOk = sp.bound === "1";
+  const discordOk = sp.discord === "1";
+  const telegramOk = sp.telegram === "1";
   const bindHref = "/api/auth/steam/login?next=" + encodeURIComponent("/dashboard/profile");
   return (
     <div className="space-y-6">
@@ -54,6 +86,18 @@ export default async function ProfilePage({
         <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
           <CheckCircle2 className="mr-2 inline h-4 w-4" />
           Steam успешно привязан к аккаунту.
+        </div>
+      )}
+      {discordOk && (
+        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
+          <CheckCircle2 className="mr-2 inline h-4 w-4" />
+          Discord привязан. Нажми «Проверить бонус» после вступления на сервер.
+        </div>
+      )}
+      {telegramOk && (
+        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
+          <CheckCircle2 className="mr-2 inline h-4 w-4" />
+          Telegram привязан. Нажми «Проверить бонус» после подписки на канал.
         </div>
       )}
       {error && (
@@ -148,6 +192,21 @@ export default async function ProfilePage({
       <ProfileNameForm initialName={displayName} />
       <ProfileEmailForm initialEmail={local?.email ?? row?.email ?? null} hasLocalAccount={!!local} />
       <ProfilePasswordForm hasLocalAccount={!!local} />
+      <ProfileSocialPanel
+        steamBound={steamBound}
+        discordBound={!!row?.discordId}
+        discordId={row?.discordId ?? null}
+        discordUsername={row?.discordUsername ?? null}
+        discordConfigured={discordConfigured}
+        discordInviteUrl={discordInviteUrl}
+        telegramBound={!!row?.telegramId}
+        telegramUsername={row?.telegramUsername ?? null}
+        telegramConfigured={telegramConfigured}
+        telegramBotUsername={telegramBotUsername}
+        siteUrl={siteUrl}
+        socialBonusVotes={socialBonusVotes}
+        socialBonusCap={socialBonusCap()}
+      />
     </div>
   );
 }
