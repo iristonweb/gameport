@@ -1,5 +1,6 @@
 import { Wallet, Plus } from "lucide-react";
-import StatCard, { SectionCard, EmptyState } from "@/components/dashboard/Card";
+import StatCard from "@/components/dashboard/StatCard";
+import { SectionCard, EmptyState } from "@/components/dashboard/Card";
 import { getSessionUser } from "@/lib/auth/session";
 import { getOrders, getProfile } from "@/lib/dashboard/data";
 export const metadata = { title: "Биллинг - GAMEPORT" };
@@ -19,8 +20,8 @@ export default async function BillingPage() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
-        <StatCard icon={Wallet} label="Баланс" value={`${((profile?.balance ?? 0) / 100).toLocaleString("ru-RU")} ₽`} hint="доступен к покупкам" />
-        <StatCard icon={Wallet} label="Потрачено" value={`${(spent / 100).toLocaleString("ru-RU")} ₽`} hint={`${list.length} операций`} />
+        <StatCard iconName="wallet" label="Баланс" value={`${((profile?.balance ?? 0) / 100).toLocaleString("ru-RU")} ₽`} hint="доступен к покупкам" />
+        <StatCard iconName="wallet" label="Потрачено" value={`${(spent / 100).toLocaleString("ru-RU")} ₽`} hint={`${list.length} операций`} />
       </div>
       <SectionCard title="История операций" sub="Покупки, пополнения и возвраты" action={<button className="flex items-center gap-1.5 rounded-md bg-[#0E2A1F] px-4 py-2 text-sm font-bold text-[#F2F1EA] hover:bg-[#143828]"><Plus className="h-4 w-4" /> Пополнить</button>}>
         {list.length === 0 ? (
