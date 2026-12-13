@@ -1,3 +1,4 @@
+import AdminNavLink from "@/components/dashboard/AdminNavLink";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { User, Server, ShoppingBag, CreditCard, Gift, FileText } from "lucide-react";
@@ -36,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </Link>
             ))}
           </nav>
+          <div className="mt-2"><AdminNavLink /></div>
         </aside>
         <section className="min-w-0">{children}</section>
       </div>
