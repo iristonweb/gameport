@@ -16,7 +16,7 @@
 - The task changes more than ~5-7 files, OR changes DB schema, OR changes auth/session, OR changes payment, OR changes API contracts.
 - The chat already contains 1-2 large logs (pnpm build / typecheck / Vercel logs / multi-hundred-line file dumps).
 - The agent starts guessing prop names, column names, or function signatures instead of dumping them.
-- A secret would need to be typed (password, DATABASE_URL with creds, SESSION_SECRET, payment keys, RCON password, HMAC key, SMTP password). Secrets go via env / Read-Host -AsSecureString, never into chat.
+- A secret would need to be typed (password, DATABASE_URL with creds, session signing secret, payment keys, RCON password, HMAC key, SMTP password). Secrets go via env / Read-Host -AsSecureString, never into chat.
 - You are moving to a different phase in section 8.
 ### Stay in the SAME chat when
 - A single-file hotfix, one string replacement, one HTTP-code check, or a clarification about work already done in this chat.
@@ -49,7 +49,7 @@
 ## 3. UNVERIFIED / PENDING (yellow - DO THESE FIRST, in order)
 - P0-1 Manual admin login: open /login, sign in as iristonweb (+ the admin password), confirm /dashboard renders with NO error boundary, role badge ADMIN, steamId 76561199160535017 visible, and /dashboard/billing, /dashboard/projects, /dashboard/tickets also render. This is the only test that distinguishes "table exists" from "the iristonweb row exists in the SAME DB prod uses". If it fails with INVALID_CREDENTIALS on a correct password -> prod DB != local binding DB -> re-bind via scripts/grant-admin-local.mjs against the prod DATABASE_URL (paste the URL into env yourself, never into chat). NEW CHAT only if a server-render digest must be debugged.
 - P0-2 Rotate the admin password NOW in /dashboard/profile. The password appeared earlier in chat = compromised channel. Hash is salt+scrypt, but rotation is mandatory. Do NOT type the new password into any chat. NO new chat (browser action).
-- P0-3 Real-Steam gate on game APIs (Block G) is PREPARED but its deployment is NOT confirmed in this lineage. Required end-state: anonymous -> 401 UNAUTHORIZED; local session (steamId starts with local:) -> 403 STEAM_BINDING_REQUIRED; only real SteamID64 (^7656119\d{10}$) allowed. Routes that must call requireRealSteam(): /api/v1/server/vote, /api/v1/premium/autovote, /api/v1.1/server/boost, /api/v1.1/server/claim/start, /api/v1.1/server/claim/check, /api/v1.1/server/claims. Side effect to accept: anonymous IP voting is DISABLED (games require Steam). NEW CHAT: yes (auth/API, large logs).
+- P0-3 Real-Steam gate on game APIs (Block G) is COMMITTED in c6ef098; prod deployment and smoke must still be verified. Required end-state: anonymous -> 401 UNAUTHORIZED; local session (steamId starts with local:) -> 403 STEAM_BINDING_REQUIRED; only real SteamID64 (^7656119\d{10}$) allowed. Routes that must call requireRealSteam(): /api/v1/server/vote, /api/v1/premium/autovote, /api/v1.1/server/boost, /api/v1.1/server/claim/start, /api/v1.1/server/claim/check, /api/v1.1/server/claims. Side effect to accept: anonymous IP voting is DISABLED (games require Steam). NEW CHAT: yes (auth/API, large logs).
 - P0-4 Frontend binding interceptor: map API errors in UI - 401 -> redirect /login?next=...; 403 STEAM_BINDING_REQUIRED -> modal/banner "Привязать Steam" -> /dashboard/profile. Vote/Boost/Claim/AutoDonate/RCON buttons for unbound local accounts must be consciously locked with explanation, not silently failing. NEW CHAT: yes (UI + API contract).
 - P1-5 Production DB host match: confirm Vercel DATABASE_URL host equals the Neon host above. If different, all "verified" binding facts apply only to the local DB, and P0-1/P0-3 must be redone against prod. (Manual check in Vercel UI; do not paste the URL into chat.)
 ---
@@ -59,7 +59,7 @@
 3. PowerShell: paths containing brackets ([id], [resource]) MUST use -LiteralPath; otherwise they are treated as wildcards and edits silently miss. Long interactive here-strings can corrupt the terminal - keep blocks short, prefer read-only dumps first, and split if/else into two standalone if statements under PowerShell 5.1.
 4. Order of operations: read-only audit -> exact patch -> pnpm typecheck -> pnpm build (with VERCEL=1) -> git commit -> git push -> smoke. NEVER push on a red typecheck/build.
 5. Commits must be SEPARATE per concern. Do not git add -A when unrelated work is dirty in the tree; stage exact paths. (Mixing a broken component rewrite with an auth fix produced a red CI and a stuck prod once.)
-6. No secrets in chat or logs: passwords, full DATABASE_URL, SESSION_SECRET, payment keys, RCON passwords, HMAC keys, SMTP passwords. Use env vars or Read-Host -AsSecureString; never echo the value.
+6. No secrets in chat or logs: passwords, full DATABASE_URL, session signing secret, payment keys, RCON passwords, HMAC keys, SMTP passwords. Use env vars or Read-Host -AsSecureString; never echo the value.
 7. No templates/stubs/demo data in prod UI. If a feature has no real backend yet, show an honest empty state, not fabricated numbers/graphs. "Live data every 5 minutes" must be backed by a real poller before it is claimed.
 8. Exclude .archive/** (replit-legacy / riftbase) from every audit and grep. It contains a LIGHT-theme shadcn CSS (Manrope/Oswald/DM Mono, hsl tokens) that pollutes CSS scans and is NOT part of the app. Next does not build it, but it confuses tooling and reviewers.
 9. drizzle-kit push is for local iteration only. Production schema changes go through generate + migrate + reviewed PR (phase H1).
@@ -88,7 +88,7 @@ Boosts / notify
 - src/lib/http/origin.ts: getRequestOrigin(req).
 - src/lib/admin.ts: contains bootstrap SteamID(s); regex-extractable as 7656119\d{10} (currently 76561199160535017).
 DB access pattern (monorepo): import { db } from "<rel>/packages/db/src/client"; import { <tables> } from "<rel>/packages/db/src/schema"; tables seen: users, localAccounts, servers, serverVotes, serverClaims. users columns seen: id, steamId, name, image, email, role, isPro, premiumTier, premiumExpiresAt, bonusVotes, boosters, autoVote. localAccounts columns: userId, email, username, passwordHash.
-Routes that currently LACK a real-Steam reference (must be gated in P0-3): app/api/v1/premium/autovote/route.ts, app/api/v1/server/vote/route.ts, app/api/v1.1/server/boost/route.ts, app/api/v1.1/server/claim/check/route.ts, app/api/v1.1/server/claim/start/route.ts, app/api/v1.1/server/claims/route.ts.
+Routes gated by requireRealSteam in c6ef098 (verify via smoke): app/api/v1/premium/autovote/route.ts, app/api/v1/server/vote/route.ts, app/api/v1.1/server/boost/route.ts, app/api/v1.1/server/claim/check/route.ts, app/api/v1.1/server/claim/start/route.ts, app/api/v1.1/server/claims/route.ts.
 Pages present (app router): / , /games , /servers , /giveaways , /wipes , /blog , /projects , /tools , /promocodes , /offer , /terms , /privacy , /rules , /login , /docs/api , /docs/widgets , /docs/plugins , /dashboard (+ /profile, /projects, /shop, /billing, /subscriptions, /tickets, /premium, /claim, /referrals, /analytics, /add-server), /admin. Error boundaries: app/error.tsx, app/global-error.tsx, app/not-found.tsx (dark survival styling, digest shown).
 Components present: layout/SiteHeader.tsx (in use, dark), layout/Header.tsx (LEGACY shadcn/Dialog light-theme - NOT used by root layout; cleanup candidate), layout/SiteFooter.tsx, auth/LoginButton.tsx (client; accepts next/label/className; builds /api/auth/steam/login?next=...), auth/LocalAuthForm.tsx (client), dashboard/StatCard.tsx (client, iconName), dashboard/Card.tsx (server, SectionCard/EmptyState with sub/text), dashboard/DashboardNav.tsx (client, NavItem[]), dashboard/Avatar.tsx (ring: none|pro|vip|admin), dashboard/AdminNavLink.tsx, cmdk/CommandMenu.tsx, ui/dialog.tsx, ui/command.tsx (shadcn). PWA: components/PwaRegister.tsx, components/PwaInstallPrompt.tsx; public/sw.js.
 Config / assets: next.config.ts has images.remotePatterns including images.unsplash.com (external host - see debt). public/: hero-survival.png, hero.jpg, logo.jpg, icon.svg, sw.js, icons/icon-192.svg, icons/icon-512.svg, manifest.webmanifest. middleware.ts matcher = ["/dashboard/:path*"] ONLY.
@@ -151,7 +151,7 @@ Per-phase one-liners to append after the bootstrap:
 ## 10. Release checklist (gate, not afterthought)
 Security
 - [ ] admin password rotated (was leaked in chat); new value never in chat/logs
-- [ ] no secrets in repo (.env* ignored); SESSION_SECRET rotated; HMAC keys issued & rotatable
+- [ ] no secrets in repo (.env* ignored); session signing secret rotated; HMAC keys issued & rotatable
 - [ ] cookies HttpOnly + Secure + SameSite; logout truly ends session; password change invalidates old sessions
 - [ ] persistent rate limiter on auth + vote + boost + claim + api
 - [ ] requireRealSteam on ALL game/server mutating routes; local: rejected with 403
@@ -196,7 +196,7 @@ Docs
 ## 12. Immediate next actions (this week, in order)
 1. (browser, no chat) P0-1 manual admin login -> confirm /dashboard + billing/projects/tickets render with no error boundary.
 2. (browser, no chat) P0-2 rotate admin password in /dashboard/profile.
-3. (NEW chat, phase B) P0-3 land/confirm the real-Steam gate on the 6 routes + smoke 401/403/allow.
+3. (THIS/NEW chat, phase B) P0-3 verify deployed real-Steam gate on the 6 routes + smoke 401/403/allow.
 4. (NEW chat, phase P0-4) frontend binding interceptor (401->login, 403->"Привязать Steam" modal).
 5. (NEW chat, phase C/D start) P1 schema audit + remove the projects DEMO stub + confirm prod DB host match.
 After 1-5 are green, proceed through phases A..N one chat at a time, running section 8.0 verification at the top of each.
