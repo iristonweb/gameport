@@ -1,54 +1,85 @@
 import Link from "next/link";
-import { Wallet, Crown, Server, ShoppingBag, ArrowUpRight } from "lucide-react";
-import StatCard, { SectionCard } from "@/components/dashboard/StatCard";
+import { redirect } from "next/navigation";
+import { Crown, Zap, Rocket, Trophy, ShieldCheck, Wallet, LifeBuoy, Server } from "lucide-react";
 import { getSessionUser } from "@/lib/auth/session";
-import { getProfile, getProjects, getOrders } from "@/lib/dashboard/data";
-export default async function DashboardPage() {
-  const user = (await getSessionUser())!;
-  const [profile, projects, orders] = await Promise.all([
-    getProfile(user.id), getProjects(user.id), getOrders(user.id),
-  ]);
-  const balance = profile ? (profile.balance / 100).toLocaleString("ru-RU") : "0";
+import { db } from "../../packages/db/src/client";
+import { users } from "../../packages/db/src/schema";
+import { eq } from "drizzle-orm";
+import StatCard from "@/components/dashboard/StatCard";
+import Avatar from "@/components/dashboard/Avatar";
+
+const QUICK = [
+  { href: "/dashboard/premium", label: "Оформить Premium", icon: Crown, accent: "#F59E0B" },
+  { href: "/dashboard/projects", label: "Мои серверы", icon: Server, accent: "#10B981" },
+  { href: "/dashboard/shop", label: "Автодонат / бустеры", icon: Zap, accent: "#FF6A00" },
+  { href: "/dashboard/billing", label: "История платежей", icon: Wallet, accent: "#9AA3AF" },
+  { href: "/dashboard/tickets", label: "Поддержка", icon: LifeBuoy, accent: "#10B981" },
+];
+
+export default async function DashboardHome() {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=/dashboard");
+
+  let row: any = null;
+  try {
+    const [r] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
+    row = r ?? null;
+  } catch {}
+
+  const tier = row?.premiumTier ?? "free";
+  const expiresAt = row?.premiumExpiresAt ?? null;
+  const bonusVotes = row?.bonusVotes ?? 0;
+  const boosters = row?.boosters ?? 0;
+  const autoVote = row?.autoVote ?? false;
+  const role = row?.role ?? "user";
+
+  const active = tier !== "free" && (expiresAt == null || new Date(expiresAt) > new Date());
+  const perDay = 1 + (active ? bonusVotes : 0);
+  const expLabel = expiresAt ? new Date(expiresAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "бессрочно";
+  const ring = role === "admin" || role === "owner" ? "admin" : (tier !== "free" ? "pro" : "none");
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={Wallet} label="Баланс" value={`${balance} ₽`} hint="пополнение в биллинге" />
-        <StatCard icon={Crown} label="PRO" value={profile?.isPro ? "Активен" : "Нет"} hint={profile?.proExpiresAt ? `до ${new Date(profile.proExpiresAt).toLocaleDateString("ru-RU")}` : "оформить от 299 ₽/мес"} />
-        <StatCard icon={Server} label="Проекты" value={String(projects?.length ?? 0)} hint={`${projects?.reduce((a, p) => a + p.servers, 0) ?? 0} серверов`} />
-        <StatCard icon={ShoppingBag} label="Покупок" value={String(orders?.length ?? 0)} hint="за всё время" />
+    <div className="space-y-8">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0E2A1F] via-[#121214] to-[#17171A] p-6 md:p-8">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#10B981]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-[#FF6A00]/15 blur-3xl" />
+        <div className="relative flex flex-wrap items-center gap-5">
+          <Avatar src={user.avatar} name={user.name} size={72} ring={ring as any} />
+          <div className="min-w-0">
+            <p className="label mb-1 text-[#C9F24D]">С возвращением</p>
+            <h2 className="font-display text-3xl font-black text-white md:text-4xl">{user.name}</h2>
+            <p className="mt-1 text-sm text-[#9AA3AF]">
+              {active ? <>Тариф <span className="font-bold text-[#F59E0B]">{tier.toUpperCase()}</span> · до {expLabel}</> : "Базовый аккаунт · оформи Premium для бонусов"}
+            </p>
+          </div>
+          <div className="ml-auto flex flex-wrap gap-2">
+            <Link href="/dashboard/premium" className="rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-[1.03]">Прокачать аккаунт</Link>
+            <Link href="/servers" className="rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-white transition-colors hover:border-[#10B981]/50">К мониторингу</Link>
+          </div>
+        </div>
       </div>
-      <SectionCard title="Быстрые действия" sub="Частые сценарии владельца">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            { title: "Добавить сервер", text: "Новый сервер в мониторинг", href: "/dashboard/projects" },
-            { title: "Создать тикет", text: "Вопрос к команде GAMEPORT", href: "/dashboard/tickets" },
-            { title: "API-ключи", text: "Интеграции и виджеты", href: "/docs/api" },
-          ].map((a) => (
-            <Link key={a.title} href={a.href} className="group rounded-lg border border-[#161A17]/10 p-4 transition-colors hover:border-[#0E2A1F] hover:bg-[#F2F1EA]/60">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold">{a.title}</h3>
-                <ArrowUpRight className="h-4 w-4 text-[#6B7268] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-              <p className="label mt-1">{a.text}</p>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Trophy} label="Голосов в сутки" value={perDay} hint={autoVote ? "автоголос включён" : "вручную"} accent="#F59E0B" />
+        <StatCard icon={Rocket} label="Бустеры" value={boosters} hint="для продвижения серверов" accent="#10B981" />
+        <StatCard icon={Crown} label="Тариф" value={tier === "free" ? "FREE" : tier.toUpperCase()} hint={active ? "активен" : "не активен"} accent="#FF6A00" />
+        <StatCard icon={ShieldCheck} label="Роль" value={role.toUpperCase()} hint={role === "admin" || role === "owner" ? "доступ к админке" : "игрок портала"} accent={role === "admin" || role === "owner" ? "#FF6A00" : "#9AA3AF"} />
+      </div>
+
+      <div>
+        <p className="label mb-3 text-[#9AA3AF]">Быстрые действия</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {QUICK.map((q) => (
+            <Link key={q.href} href={q.href}
+              className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-4 transition-colors hover:border-white/25">
+              <span className="inline-grid h-10 w-10 place-items-center rounded-lg transition-transform group-hover:scale-110" style={{ background: q.accent + "22", color: q.accent }}>
+                <q.icon className="h-5 w-5" />
+              </span>
+              <span className="text-sm font-bold text-white">{q.label}</span>
             </Link>
           ))}
         </div>
-      </SectionCard>
-      <SectionCard title="Аккаунт" sub="Идентификация и статус">
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {[
-            ["Ник", user.name],
-            ["SteamID", user.steamId],
-            ["Аккаунт создан", profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString("ru-RU") : "—"],
-            ["Вход", "Steam OpenID · сессия 7 дней"],
-          ].map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between border-b border-[#161A17]/8 pb-2">
-              <dt className="label">{k}</dt>
-              <dd className="font-mono text-sm font-semibold">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </SectionCard>
+      </div>
     </div>
   );
 }
