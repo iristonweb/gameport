@@ -10,6 +10,9 @@ const TABS = [
   { id: "votes", label: "Голоса", icon: Trophy },
   { id: "giveaways", label: "Розыгрыши", icon: Gift },
   { id: "blog", label: "Блог", icon: FileText },
+  { id: "promo", label: "Промокоды", icon: Gift },
+  { id: "tickets", label: "Тикеты", icon: FileText },
+  { id: "moderation", label: "Модерация", icon: Shield },
   { id: "audit", label: "Аудит", icon: History },
   { id: "settings", label: "Настройки", icon: Settings },
 ] as const;
@@ -48,7 +51,20 @@ export default function AdminClient() {
   const addBoosters = (id: string, cur: number) => { const n = Number(prompt("Бустеров всего", String(cur)) ?? cur); act("PATCH", { id, boosters: n }); };
   const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
   const cell = (r: Row, k: string) => { const v = r[k]; if (v == null) return k === "premiumExpiresAt" ? "бессрочно" : "-"; if (typeof v === "boolean") return v ? "да" : "нет"; if (k.endsWith("At") || k === "timestamp") return new Date(v).toLocaleString("ru-RU"); if (k === "amount") return (v / 100).toFixed(0) + " ₽"; return String(v); };
-  const cols: Record<TabId, string[]> = { overview: [], servers: ["name","address","port","status","currentPlayers","votes","isVip"], users: ["name","steamId","role","premiumTier","premiumExpiresAt","boosters"], payments: ["id","amount","status","provider","createdAt"], votes: ["serverId","userId","votedDay"], giveaways: ["title","prize","status","participants","endDate"], blog: ["title","slug","published","publishedAt"], audit: ["adminId","action","target","createdAt"], settings: [] };
+  const cols: Record<TabId, string[]> = { 
+    overview: [], 
+    servers: ["name","address","port","status","currentPlayers","votes","isVip"], 
+    users: ["name","steamId","role","premiumTier","premiumExpiresAt","boosters"], 
+    payments: ["id","amount","status","provider","createdAt"], 
+    votes: ["serverId","userId","votedDay"], 
+    giveaways: ["title","prize","status","participants","endDate"], 
+    blog: ["title","slug","published","publishedAt"],
+    promo: ["code","discount","type","currentUses","maxUses","isActive","expiresAt"],
+    tickets: ["subject","status","priority","response","createdAt"],
+    moderation: ["serverName","serverAddress","serverPort","status","createdAt"],
+    audit: ["adminId","action","target","createdAt"], 
+    settings: [] 
+  };
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -100,6 +116,18 @@ export default function AdminClient() {
           <button onClick={() => act("POST", post)} className="inline-flex w-fit items-center gap-1 rounded-md bg-[#FF6A00] px-3 py-2 text-sm font-bold text-black"><Plus className="h-4 w-4" />Создать статью</button>
         </div>
       )}
+      {tab === "promo" && (
+        <div className="mt-4 grid gap-2 rounded-lg border border-white/10 bg-[#121214] p-4">
+          <div className="flex flex-wrap gap-2">
+            <input id="promo-code" placeholder="Код (WINTER2026)" className="flex-1 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+            <input id="promo-discount" type="number" placeholder="скидка" className="w-24 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+            <select id="promo-type" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white"><option value="percentage">% от суммы</option><option value="fixed">фикс ₽</option></select>
+            <input id="promo-max" type="number" placeholder="макс. исп." className="w-28 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+            <input id="promo-exp" type="date" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white" />
+          </div>
+          <button onClick={() => { const c = (document.getElementById("promo-code") as HTMLInputElement).value; const d = Number((document.getElementById("promo-discount") as HTMLInputElement).value); const t = (document.getElementById("promo-type") as HTMLSelectElement).value; const m = Number((document.getElementById("promo-max") as HTMLInputElement).value); const e = (document.getElementById("promo-exp") as HTMLInputElement).value; if (!c || !d) { setMsg("Код и скидка обязательны"); return; } act("POST", { code: c, discount: d, type: t, maxUses: m > 0 ? m : null, expiresAt: e || null }); }} className="inline-flex w-fit items-center gap-1 rounded-md bg-[#FF6A00] px-3 py-2 text-sm font-bold text-black"><Plus className="h-4 w-4" />Создать промокод</button>
+        </div>
+      )}
       {tab !== "overview" && tab !== "settings" && !loading && (
         <div className="mt-4 overflow-x-auto rounded-lg border border-white/10 bg-[#121214]">
           <table className="w-full text-sm">
@@ -127,6 +155,18 @@ export default function AdminClient() {
                     </>}
                     {tab === "giveaways" && r.status === "active" && <button title="draw" onClick={() => act("PATCH", { id: r.id, action: "draw" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Gift className="h-3.5 w-3.5" /></button>}
                     {tab === "blog" && !r.published && <button title="publish" onClick={() => act("PATCH", { id: r.id, action: "publish" })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>}
+                    {tab === "promo" && <>
+                      <button title={r.isActive ? "deactivate" : "activate"} onClick={() => act("PATCH", { id: r.id, action: r.isActive ? "deactivate" : "activate" })} className={"rounded p-1.5 " + (r.isActive ? "bg-[#FFB020]/20 text-[#FFB020]" : "bg-[#34D399]/20 text-[#34D399]")}><Rocket className="h-3.5 w-3.5" /></button>
+                      <button title="del" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
+                    </>}
+                    {tab === "tickets" && r.status !== "closed" && <>
+                      <button title="answer" onClick={() => { const a = prompt("Ответ пользователю", r.response ?? ""); if (a !== null) act("PATCH", { action: "respond", id: r.id, response: a }); }} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>
+                      <button title="close" onClick={() => act("PATCH", { action: "close", id: r.id })} className="rounded bg-[#9AA3AF]/20 p-1.5 text-[#9AA3AF]"><Trash2 className="h-3.5 w-3.5" /></button>
+                    </>}
+                    {tab === "moderation" && r.status === "pending" && <>
+                      <button title="approve" onClick={() => act("PATCH", { action: "approve", id: r.id })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>
+                      <button title="reject" onClick={() => { const n = prompt("Причина отклонения (опц.)", ""); act("PATCH", { action: "reject", id: r.id, note: n }); }} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
+                    </>}
                     {(tab === "blog" || tab === "servers") && <button title="del" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>}
                   </div></td>
                 </tr>

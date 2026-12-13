@@ -297,4 +297,16 @@ export const adminAudit = pgTable('admin_audit', {
 }, (t) => ({
   adminIdx: index('admin_audit_admin_idx').on(t.adminId),
   createdIdx: index('admin_audit_created_idx').on(t.createdAt),
+}));export const serverModeration = pgTable('server_moderation', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  serverId: uuid('server_id').references(() => servers.id, { onDelete: 'cascade' }).notNull().unique(),
+  submitterId: text('submitter_id').references(() => users.id).notNull(),
+  status: text('status').default('pending').notNull(),
+  note: text('note'),
+  decidedBy: text('decided_by'),
+  decidedAt: timestamp('decided_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({
+  statusIdx: index('server_mod_status_idx').on(t.status),
+  submitterIdx: index('server_mod_submitter_idx').on(t.submitterId),
 }));

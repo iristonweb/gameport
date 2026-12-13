@@ -1,0 +1,55 @@
+﻿import { NextRequest, NextResponse } from "next/server";
+import { eq, and, sql, count } from "drizzle-orm";
+import { db } from "../../../../../packages/db/src/client";
+import { servers, serverVotes } from "../../../../../packages/db/src/schema";
+import { getSessionUser } from "@/lib/auth/session";
+import { getActivePremium } from "@/lib/premium";
+import { isOwnerOfServer } from "@/lib/claims";
+import { rateLimit, sha256 } from "@/lib/security/rate-limit";
+export async function POST(req: NextRequest) {
+  const user = await getSessionUser();
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!(await rateLimit("vote:" + sha256(ip), 10, 60000))) {
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
+  const { serverId } = await req.json();
+  if (!serverId) return NextResponse.json({ error: "SERVER_ID_REQUIRED" }, { status: 400 });
+  if (user && (await isOwnerOfServer(user.id, serverId))) {
+    return NextResponse.json({ error: "SELF_VOTE" }, { status: 403 });
+  }
+  const [server] = await db.select().from(servers).where(eq(servers.id, serverId)).limit(1);
+  if (!server) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  const premium = user ? await getActivePremium(user.id) : null;
+  const baseVotes = 1;
+  const bonusVotes = premium?.active ? premium.bonusVotes : 0;
+  const totalVotes = baseVotes + bonusVotes;
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  const votedDay = startOfDay.toISOString().split('T')[0];
+  const ipHash = sha256(ip);
+  let used = 0;
+  if (user) {
+    const byUser = await db.select({ c: count() }).from(serverVotes)
+      .where(and(eq(serverVotes.userId, user.id), eq(serverVotes.votedDay, votedDay)));
+    used = byUser[0]?.c || 0;
+  } else {
+    const byIp = await db.select({ c: count() }).from(serverVotes)
+      .where(and(eq(serverVotes.ipHash, ipHash), eq(serverVotes.votedDay, votedDay)));
+    used = byIp[0]?.c || 0;
+  }
+  if (used >= totalVotes) {
+    return NextResponse.json({ error: "DAILY_LIMIT", used, total: totalVotes }, { status: 429 });
+  }
+  try {
+    await db.insert(serverVotes).values({
+      serverId,
+      userId: user?.id ?? null,
+      ipHash,
+      votedDay
+    });
+  } catch {
+    return NextResponse.json({ error: "ALREADY_VOTED_TODAY" }, { status: 409 });
+  }
+  await db.update(servers).set({ votes: sql`${servers.votes} + 1` }).where(eq(servers.id, serverId));
+  return NextResponse.json({ ok: true, votes: (server.votes ?? 0) + 1, used: used + 1, total: totalVotes });
+}

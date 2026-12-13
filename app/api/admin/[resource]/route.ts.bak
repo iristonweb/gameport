@@ -1,0 +1,123 @@
+import { NextRequest, NextResponse } from "next/server";
+import { eq, and, desc } from "drizzle-orm";
+import { db } from "../../../../packages/db/src/client";
+import { users, payments, servers, tickets, promoCodes, serverModeration, adminAudit } from "../../../../packages/db/src/schema";
+import { getSessionUser } from "@/lib/auth/session";
+async function requireAdmin(user: any) {
+  if (!user) return false;
+  const [u] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
+  return u?.role === "admin";
+}
+async function logAudit(adminId: string, action: string, target: string | null, detail: any) {
+  try {
+    await db.insert(adminAudit).values({ adminId, action, target, detail });
+  } catch {}
+}
+export async function GET(req: NextRequest, { params }: { params: Promise<{ resource: string }> }) {
+  const user = await getSessionUser();
+  if (!(await requireAdmin(user))) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  const { resource } = await params;
+  if (resource === "overview") {
+    const [serverCount] = await db.select({ count: { value: number } }).from(servers).execute();
+    const [userCount] = await db.select({ count: { value: number } }).from(users).execute();
+    const [paymentCount] = await db.select({ count: { value: number } }).from(payments).where(eq(payments.status, "fulfilled")).execute();
+    return NextResponse.json({ stats: { servers: serverCount?.count || 0, users: userCount?.count || 0, payments: paymentCount?.count || 0 } });
+  }
+  if (resource === "servers") return NextResponse.json({ rows: await db.select().from(servers).orderBy(desc(servers.createdAt)).limit(100) });
+  if (resource === "users") return NextResponse.json({ rows: await db.select().from(users).orderBy(desc(users.createdAt)).limit(100) });
+  if (resource === "payments") return NextResponse.json({ rows: await db.select().from(payments).orderBy(desc(payments.createdAt)).limit(100) });
+  if (resource === "tickets") return NextResponse.json({ rows: await db.select().from(tickets).orderBy(desc(tickets.createdAt)).limit(100) });
+  if (resource === "promo") return NextResponse.json({ rows: await db.select().from(promoCodes).orderBy(desc(promoCodes.createdAt)).limit(100) });
+  if (resource === "moderation") return NextResponse.json({ rows: await db.select().from(serverModeration).orderBy(desc(serverModeration.createdAt)).limit(100) });
+  if (resource === "audit") return NextResponse.json({ rows: await db.select().from(adminAudit).orderBy(desc(adminAudit.createdAt)).limit(100) });
+  return NextResponse.json({ error: "UNKNOWN_RESOURCE" }, { status: 404 });
+}
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ resource: string }> }) {
+  const user = await getSessionUser();
+  if (!(await requireAdmin(user))) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  const { resource } = await params;
+  const b = await req.json().catch(() => null);
+  if (!b?.id) return NextResponse.json({ error: "ID_REQUIRED" }, { status: 400 });
+  if (resource === "servers") {
+    if (b.action === "vip") await db.update(servers).set({ isVip: true }).where(eq(servers.id, b.id));
+    else if (b.action === "unvip") await db.update(servers).set({ isVip: false }).where(eq(servers.id, b.id));
+    else return NextResponse.json({ error: "BAD_ACTION" }, { status: 400 });
+    await logAudit(user.id, "server." + b.action, b.id, null);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "users") {
+    if (b.role) await db.update(users).set({ role: b.role }).where(eq(users.id, b.id));
+    if (b.premiumTier) {
+      await db.update(users).set({ premiumTier: b.premiumTier, isPro: b.premiumTier !== "free", premiumExpiresAt: b.lifetime ? null : new Date(Date.now() + 30 * 86400000) }).where(eq(users.id, b.id));
+    }
+    if (typeof b.boosters === "number") await db.update(users).set({ boosters: b.boosters }).where(eq(users.id, b.id));
+    await logAudit(user.id, "user.update", b.id, b);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "tickets" && b.action === "respond") {
+    await db.update(tickets).set({ response: b.response, status: "answered" }).where(eq(tickets.id, b.id));
+    await logAudit(user.id, "ticket.respond", b.id, null);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "tickets" && b.action === "close") {
+    await db.update(tickets).set({ status: "closed" }).where(eq(tickets.id, b.id));
+    await logAudit(user.id, "ticket.close", b.id, null);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "promo") {
+    if (b.action === "activate" || b.action === "deactivate") {
+      await db.update(promoCodes).set({ isActive: b.action === "activate" }).where(eq(promoCodes.id, b.id));
+      await logAudit(user.id, "promo." + b.action, b.id, null);
+      return NextResponse.json({ ok: true });
+    }
+    if (b.action === "update") {
+      const set: any = {};
+      if (typeof b.discount === "number") set.discount = b.discount;
+      if (typeof b.maxUses === "number") set.maxUses = b.maxUses;
+      if (b.expiresAt !== undefined) set.expiresAt = b.expiresAt ? new Date(b.expiresAt) : null;
+      await db.update(promoCodes).set(set).where(eq(promoCodes.id, b.id));
+      await logAudit(user.id, "promo.update", b.id, set);
+      return NextResponse.json({ ok: true });
+    }
+  }
+  if (resource === "moderation" && (b.action === "approve" || b.action === "reject")) {
+    const [mod] = await db.select().from(serverModeration).where(eq(serverModeration.id, b.id)).limit(1);
+    if (!mod) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+    await db.update(serverModeration).set({ status: b.action === "approve" ? "approved" : "rejected", decidedBy: user.id, decidedAt: new Date() }).where(eq(serverModeration.id, b.id));
+    if (b.action === "approve") await db.update(servers).set({ status: "online" }).where(eq(servers.id, mod.serverId));
+    await logAudit(user.id, "moderation." + b.action, b.id, { serverId: mod.serverId });
+    return NextResponse.json({ ok: true });
+  }
+  return NextResponse.json({ error: "UNKNOWN_RESOURCE" }, { status: 404 });
+}
+export async function POST(req: NextRequest, { params }: { params: Promise<{ resource: string }> }) {
+  const user = await getSessionUser();
+  if (!(await requireAdmin(user))) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  const { resource } = await params;
+  const b = await req.json().catch(() => null);
+  if (resource === "promo") {
+    if (!b?.code || typeof b.discount !== "number") return NextResponse.json({ error: "CODE_DISCOUNT_REQUIRED" }, { status: 400 });
+    const [row] = await db.insert(promoCodes).values({ code: b.code.toUpperCase(), discount: b.discount, type: b.type || "percentage", maxUses: b.maxUses || null, expiresAt: b.expiresAt ? new Date(b.expiresAt) : null, isActive: true }).returning();
+    if (row && user) await logAudit(user.id, "promo.create", row.id, { code: row.code });
+    return NextResponse.json({ ok: true, id: row.id });
+  }
+  return NextResponse.json({ error: "UNKNOWN_RESOURCE" }, { status: 404 });
+}
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ resource: string }> }) {
+  const user = await getSessionUser();
+  if (!(await requireAdmin(user))) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  const { resource } = await params;
+  const b = await req.json().catch(() => null);
+  if (!b?.id) return NextResponse.json({ error: "ID_REQUIRED" }, { status: 400 });
+  if (resource === "servers") {
+    await db.delete(servers).where(eq(servers.id, b.id));
+    if (user) await logAudit(user.id, "server.delete", b.id, null);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "blog") {
+    await db.delete(blogPosts).where(eq(blogPosts.id, b.id));
+    if (user) await logAudit(user.id, "blog.delete", b.id, null);
+    return NextResponse.json({ ok: true });
+  }
+  return NextResponse.json({ error: "UNKNOWN_RESOURCE" }, { status: 404 });
+}

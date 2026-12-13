@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
 import { getActivePremium, TIERS, type TierId } from "@/lib/premium";
@@ -39,7 +39,7 @@ export default async function PremiumStatusPage() {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <div className="lift rounded-lg border border-white/10 bg-[#121214] p-5">
           <p className="label mb-1">Тариф</p>
-          <p className="font-display text-2xl font-black text-white">{cfg.title}</p>
+          <p className="font-display text-2xl font-black text-white">{String(cfg.title)}</p>
           <p className="mt-1 text-sm text-[#9AA3AF]">{prem?.active ? "активен" : "не активен"}</p>
         </div>
         <div className="lift rounded-lg border border-white/10 bg-[#121214] p-5">

@@ -1,0 +1,33 @@
+import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { getSessionUser } from "@/lib/auth/session";
+import { rateLimit, sha256 } from "@/lib/security/rate-limit";
+import { db } from "../../../../../packages/db/src/client";
+import { giveaways, giveawayEntries } from "../../../../../packages/db/src/schema";
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!(await rateLimit("gw:" + sha256(user.id + ":" + ip), 10, 3600000))) {
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
+  const { id } = await params;
+  const [gw] = await db.select().from(giveaways).where(eq(giveaways.id, id)).limit(1);
+  if (!gw) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  if (gw.status !== "active") return NextResponse.json({ error: "NOT_ACTIVE" }, { status: 410 });
+  if (gw.endDate && new Date(gw.endDate) < new Date()) {
+    return NextResponse.json({ error: "EXPIRED" }, { status: 410 });
+  }
+  const [existing] = await db.select().from(giveawayEntries)
+    .where(eq(giveawayEntries.userId, user.id))
+    .limit(1);
+  if (existing) return NextResponse.json({ error: "ALREADY_ENTERED" }, { status: 409 });
+  await db.insert(giveawayEntries).values({ giveawayId: id, userId: user.id });
+  await db.update(giveaways)
+    .set({ participants: (gw.participants ?? 0) + 1 })
+    .where(eq(giveaways.id, id));
+  return NextResponse.json({ ok: true });
+}
