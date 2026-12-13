@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Shield, Server as ServerIcon, Trophy } from "lucide-react";
-import { SectionCard, EmptyState } from "@/components/dashboard/StatCard";
+import { SectionCard, EmptyState } from "@/components/dashboard/Card";
 import { getSessionUser } from "@/lib/auth/session";
 import { getProjects } from "@/lib/dashboard/data";
 export const metadata = { title: "Проекты - GAMEPORT" };

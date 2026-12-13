@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth/session";
 import { getTickets } from "@/lib/dashboard/data";
-import { SectionCard } from "@/components/dashboard/StatCard";
+import { SectionCard } from "@/components/dashboard/Card";
 import TicketForm from "@/components/dashboard/TicketForm";
 export const metadata = { title: "Тикеты - GAMEPORT" };
 const STATUS: Record<string, string> = { open: "Открыт", in_progress: "В работе", answered: "Отвечен", closed: "Закрыт" };

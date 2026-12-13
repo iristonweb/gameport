@@ -1,5 +1,5 @@
 import { Wallet, Plus } from "lucide-react";
-import StatCard, { SectionCard, EmptyState } from "@/components/dashboard/StatCard";
+import StatCard, { SectionCard, EmptyState } from "@/components/dashboard/Card";
 import { getSessionUser } from "@/lib/auth/session";
 import { getOrders, getProfile } from "@/lib/dashboard/data";
 export const metadata = { title: "Биллинг - GAMEPORT" };
