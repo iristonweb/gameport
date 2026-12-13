@@ -5,7 +5,7 @@ import { Inter, Oswald, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import { getSessionUser } from "@/lib/auth/session";
+import { getCheckedSessionUser } from "@/lib/auth/session-server";
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-sans", display: "swap" });
 const oswald = Oswald({ subsets: ["latin", "cyrillic"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-mono", display: "swap" });
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   themeColor: "#0A0A0B",
 };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getSessionUser();
+  const user = await getCheckedSessionUser();
   return (
     <html lang="ru" suppressHydrationWarning>
       <body className={`${inter.variable} ${oswald.variable} ${mono.variable} font-sans antialiased`}>

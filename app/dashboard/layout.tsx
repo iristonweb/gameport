@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth/session";
+import { getCheckedSessionUser } from "@/lib/auth/session-server";
 import { db } from "../../packages/db/src/client";
 import { users } from "../../packages/db/src/schema";
 import { eq } from "drizzle-orm";
@@ -16,7 +16,7 @@ const ITEMS: NavItem[] = [
   { href: "/dashboard/tickets", label: "Тикеты", iconName: "file-text" },
 ];
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await getSessionUser();
+  const user = await getCheckedSessionUser();
   if (!user) redirect("/login?next=/dashboard");
   let role = "user";
   let tier = "free";

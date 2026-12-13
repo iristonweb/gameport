@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "./session";
-type User = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
+import { getCheckedSessionUser } from "./session-server";
+type User = NonNullable<Awaited<ReturnType<typeof getCheckedSessionUser>>>;
 export type GuardResult =
   | { ok: true; user: User }
   | { ok: false; response: NextResponse };
@@ -8,18 +8,14 @@ export function isRealSteamId(steamId?: string | null): boolean {
   const s = String(steamId ?? "").trim();
   if (!s) return false;
   if (s.startsWith("local:")) return false;
-  // SteamID64: 7656119 + 10 digits.
   return /^7656119\d{10}$/.test(s);
 }
 export async function requireRealSteam(): Promise<GuardResult> {
-  const user = await getSessionUser();
+  const user = await getCheckedSessionUser();
   if (!user) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { error: "UNAUTHORIZED" },
-        { status: 401 }
-      ),
+      response: NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 }),
     };
   }
   if (!isRealSteamId(user.steamId)) {

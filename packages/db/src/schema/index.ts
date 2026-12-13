@@ -104,6 +104,8 @@ export const users = pgTable('users', {
   boosters: integer('boosters').default(0).notNull(),
   autoVote: boolean('auto_vote').default(false).notNull(),
   role: text('role').default('user').notNull(),
+        passwordChangedAt: timestamp('password_changed_at'),
+        customImage: text('custom_image'),
   proExpiresAt: timestamp('pro_expires_at'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });export const serverBoosts = pgTable('server_boosts', {

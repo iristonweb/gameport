@@ -3,7 +3,12 @@ import { cookies } from "next/headers";
 export const SESSION_COOKIE = "gp_session";
 const SESSION_DAYS = 7;
 export type SessionUser = {
-  id: string; steamId: string; name: string; avatar: string | null; isPro: boolean;
+  id: string;
+  steamId: string;
+  name: string;
+  avatar: string | null;
+  isPro: boolean;
+  iat?: number;
 };
 function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
@@ -30,15 +35,21 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       name: String(payload.name ?? "Игрок"),
       avatar: (payload.avatar as string | null) ?? null,
       isPro: Boolean(payload.isPro),
+      iat: Number(payload.iat ?? 0),
     };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 export async function setSessionCookie(user: SessionUser) {
   const token = await createSessionToken(user);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_DAYS * 24 * 60 * 60, path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_DAYS * 24 * 60 * 60,
+    path: "/",
   });
 }
 export async function clearSessionCookie() {
