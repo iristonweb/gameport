@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
+import { resolveAdmin } from "@/lib/admin";
 import { db } from "../../../../packages/db/src/client";
 import { servers, users, payments, serverVotes, giveaways, giveawayEntries, blogPosts } from "../../../../packages/db/src/schema";
 async function requireAdmin() {
   const u = await getSessionUser();
   if (!u) return null;
-  const [row] = await db.select({ role: users.role, steamId: users.steamId }).from(users).where(eq(users.id, u.id)).limit(1);
-  const adminSteam = process.env.ADMIN_STEAM_ID ?? "";
-  const ok = row?.role === "admin" || (!!adminSteam && row?.steamId === adminSteam);
-  return ok ? u : null;
+  return (await resolveAdmin(u)) ? u : null;
 }
 export async function GET(req: NextRequest, { params }: { params: Promise<{ resource: string }> }) {
   const admin = await requireAdmin();
