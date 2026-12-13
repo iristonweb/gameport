@@ -1,48 +1,70 @@
-import { Wallet, Plus } from "lucide-react";
+import { redirect } from "next/navigation";
+import { getCheckedSessionUser } from "@/lib/auth/session-server";
+import { getWalletSummary, getTransactions } from "@/lib/wallet";
 import StatCard from "@/components/dashboard/StatCard";
-import { SectionCard, EmptyState } from "@/components/dashboard/Card";
-import { getSessionUser } from "@/lib/auth/session";
-import { getOrders, getProfile } from "@/lib/dashboard/data";
-export const metadata = { title: "Биллинг - GAMEPORT" };
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Ожидает", paid: "Оплачен", fulfilled: "Выдан", cancelled: "Отменён", refunded: "Возврат",
-};
-const DEMO = [
-  { id: "o1", product: "VIP на 30 дней", amount: 49900, status: "fulfilled", date: new Date(Date.now() - 3 * 86400000) },
-  { id: "o2", product: "Starter Kit", amount: 19900, status: "fulfilled", date: new Date(Date.now() - 9 * 86400000) },
-  { id: "o3", product: "Пополнение баланса", amount: 100000, status: "paid", date: new Date(Date.now() - 12 * 86400000) },
-];
+export const metadata = { title: "Кошелёк - GAMEPORT" };
+export const dynamic = "force-dynamic";
 export default async function BillingPage() {
-  const user = (await getSessionUser())!;
-  const [orders, profile] = await Promise.all([getOrders(user.id), getProfile(user.id)]);
-  const list = orders && orders.length > 0 ? orders : (orders ?? DEMO)!;
-  const spent = list.filter((o) => o.status === "fulfilled" || o.status === "paid").reduce((a, o) => a + o.amount, 0);
+  const session = await getCheckedSessionUser();
+  if (!session) redirect("/login?next=/dashboard/billing");
+  let summary = null;
+  let txns = [];
+  try {
+    summary = await getWalletSummary(session.id);
+    txns = await getTransactions(session.id, 30);
+  } catch {
+    // wallet tables not yet migrated - degrade gracefully
+  }
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4">
-        <StatCard iconName="wallet" label="Баланс" value={`${((profile?.balance ?? 0) / 100).toLocaleString("ru-RU")} ₽`} hint="доступен к покупкам" />
-        <StatCard iconName="wallet" label="Потрачено" value={`${(spent / 100).toLocaleString("ru-RU")} ₽`} hint={`${list.length} операций`} />
+      <div>
+        <p className="label mb-1 text-[#9AA3AF]">Финансы</p>
+        <h1 className="font-display text-3xl font-black text-white">Кошелёк</h1>
       </div>
-      <SectionCard title="История операций" sub="Покупки, пополнения и возвраты" action={<button className="flex items-center gap-1.5 rounded-md bg-[#0E2A1F] px-4 py-2 text-sm font-bold text-[#F2F1EA] hover:bg-[#143828]"><Plus className="h-4 w-4" /> Пополнить</button>}>
-        {list.length === 0 ? (
-          <EmptyState title="Операций нет" text="История появится после первой покупки" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard iconName="wallet" label="Баланс"
+          value={summary ? `${summary.balance.toLocaleString("ru-RU")} ₢` : "-"}
+          hint="кредиты для автодоната" />
+        <StatCard iconName="zap" label="Заработано"
+          value={summary ? `${summary.totalEarned.toLocaleString("ru-RU")} ₢` : "-"}
+          hint="за всё время" />
+        <StatCard iconName="gift" label="Потрачено"
+          value={summary ? `${summary.totalSpent.toLocaleString("ru-RU")} ₢` : "-"}
+          hint="покупки + услуги" />
+        <StatCard iconName="server" label="Голосов / нед."
+          value={summary ? String(summary.votesThisWeek) : "-"}
+          hint={summary ? `×${summary.multiplier} множитель` : ""} />
+      </div>
+      {summary && summary.streak > 0 && (
+        <div className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4">
+          <p className="text-sm font-bold text-[#F59E0B]">
+            🔥 Серия голосов: {summary.streak} дней подряд. Множитель ×{summary.multiplier}
+          </p>
+        </div>
+      )}
+      <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
+        <h2 className="font-display text-lg font-black text-white mb-4">История операций</h2>
+        {txns.length === 0 ? (
+          <p className="text-sm text-[#6B7268]">Операций пока нет. Голосуй за серверы и получай кредиты.</p>
         ) : (
           <div className="space-y-2">
-            {list.map((o) => (
-              <div key={o.id} className="flex items-center justify-between rounded-lg border border-[#161A17]/10 px-4 py-3">
+            {txns.map((t) => (
+              <div key={t.id} className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-3">
                 <div>
-                  <p className="text-sm font-semibold">{o.product}</p>
-                  <p className="label mt-0.5">{new Date(o.date).toLocaleString("ru-RU")}</p>
+                  <p className="text-sm font-bold text-white">{t.reason}</p>
+                  <p className="text-xs text-[#6B7268]">{new Date(t.createdAt).toLocaleString("ru-RU")}</p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="label">{STATUS_LABEL[o.status] ?? o.status}</span>
-                  <span className="font-mono text-sm font-bold">{(o.amount / 100).toLocaleString("ru-RU")} ₽</span>
-                </div>
+                <span className={
+                  "font-mono text-sm font-black " +
+                  (t.amount >= 0 ? "text-[#34D399]" : "text-[#FFB3B3]")
+                }>
+                  {t.amount >= 0 ? "+" : ""}{t.amount} ₢
+                </span>
               </div>
             ))}
           </div>
         )}
-      </SectionCard>
+      </div>
     </div>
   );
 }
