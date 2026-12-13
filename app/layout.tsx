@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PwaRegister from "@/components/PwaRegister";
+import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import { Inter, Oswald, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -20,6 +21,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteHeader user={user} />
         <main>{children}</main>
         <PwaRegister />
+        <PwaInstallPrompt />
         <SiteFooter />
       </body>
     </html>
