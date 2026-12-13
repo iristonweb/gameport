@@ -3,8 +3,10 @@ import { eq } from "drizzle-orm";
 import { getProvider } from "@/lib/payments";
 import { deliverPayment } from "@/lib/delivery";
 import { applyPremiumFromPayment } from "@/lib/premium";
+import { notify } from "@/lib/notify";
+import { sendEmail } from "@/lib/email";
 import { db } from "../../../../../packages/db/src/client";
-import { payments } from "../../../../../packages/db/src/schema";
+import { payments, users } from "../../../../../packages/db/src/schema";
 export const maxDuration = 30;
 export async function POST(req: NextRequest) {
   const raw = await req.text();
@@ -17,7 +19,13 @@ export async function POST(req: NextRequest) {
     try {
       if (pay && !pay.serverId) await applyPremiumFromPayment(r.paymentId);
       else await deliverPayment(r.paymentId, 1);
-    } catch { /* retry via cron/worker */ }
+      const amount = pay ? (pay.amount / 100).toFixed(0) : "?";
+      await notify("💳 Оплата получена: " + amount + " ₽ (payment " + r.paymentId + ")");
+      if (pay?.userId) {
+        const [u] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, pay.userId)).limit(1);
+        if (u?.email) await sendEmail(u.email, "GAMEPORT: оплата получена", "<p>Спасибо! Платёж на " + amount + " ₽ обработан.</p>");
+      }
+    } catch { /* retry via cron */ }
   }
   return new NextResponse("OK" + (r.paymentId ? ":" + r.paymentId : ""));
 }

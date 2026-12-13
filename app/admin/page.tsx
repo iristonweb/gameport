@@ -1,101 +1,107 @@
-import { redirect } from "next/navigation";
-import { count, desc, eq, gte, sql } from "drizzle-orm";
-import { getSessionUser } from "@/lib/auth/session";
-import { db } from "../../packages/db/src/client";
-import { servers, users, payments, serverVotes } from "../../packages/db/src/schema";
-export const metadata = { title: "Админ - GAMEPORT", robots: { index: false } };
-export default async function AdminPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login?next=/admin");
-  const [dbUser] = await db
-    .select({ role: users.role, steamId: users.steamId })
-    .from(users)
-    .where(eq(users.id, user.id))
-    .limit(1);
-  const role = dbUser?.role ?? "user";
-  const steamId = dbUser?.steamId ?? "";
-  const adminSteam = process.env.ADMIN_STEAM_ID ?? "";
-  const isAdmin = role === "admin" || (!!adminSteam && steamId === adminSteam);
-  if (!isAdmin) redirect("/dashboard");
-  const today = new Date().toISOString().slice(0, 10);
-  const [srvTotal, srvOnline, usrTotal, premActive, payTotal, payRevenue, votesToday, recentServers, recentPayments, recentUsers] = await Promise.all([
-    db.select({ c: count() }).from(servers),
-    db.select({ c: count() }).from(servers).where(eq(servers.status, "online")),
-    db.select({ c: count() }).from(users),
-    db.select({ c: count() }).from(users).where(gte(users.premiumExpiresAt, new Date())),
-    db.select({ c: count() }).from(payments).where(eq(payments.status, "fulfilled")),
-    db.select({ s: sql<number>`COALESCE(SUM(${payments.amount}), 0)::int` }).from(payments).where(eq(payments.status, "fulfilled")),
-    db.select({ c: count() }).from(serverVotes).where(eq(serverVotes.votedDay, today)),
-    db.select({ id: servers.id, name: servers.name, address: servers.address, port: servers.port, status: servers.status, votes: servers.votes, players: servers.currentPlayers, createdAt: servers.createdAt }).from(servers).orderBy(desc(servers.createdAt)).limit(20),
-    db.select({ id: payments.id, userId: payments.userId, amount: payments.amount, status: payments.status, createdAt: payments.createdAt }).from(payments).orderBy(desc(payments.createdAt)).limit(20),
-    db.select({ id: users.id, name: users.name, steamId: users.steamId, role: users.role, premiumTier: users.premiumTier, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)).limit(20),
-  ]);
-  const RUB = "\u20BD";
-  const stat = (label: string, value: string | number, accent = false) => (
-    <div className="lift rounded-lg border border-white/10 bg-[#121214] p-5">
-      <p className="label mb-1">{label}</p>
-      <p className={"font-display text-3xl font-black " + (accent ? "text-[#FF6A00]" : "text-white")}>{value}</p>
-    </div>
-  );
+"use client";
+import { useEffect, useState, useCallback } from "react";
+import { Shield, Server, Users, CreditCard, Trophy, Gift, FileText, RefreshCw, Trash2, Rocket, Check } from "lucide-react";
+type Row = Record<string, any>;
+const TABS = [
+  { id: "overview", label: "Обзор", icon: Shield },
+  { id: "servers", label: "Серверы", icon: Server },
+  { id: "users", label: "Пользователи", icon: Users },
+  { id: "payments", label: "Платежи", icon: CreditCard },
+  { id: "votes", label: "Голоса", icon: Trophy },
+  { id: "giveaways", label: "Розыгрыши", icon: Gift },
+  { id: "blog", label: "Блог", icon: FileText },
+] as const;
+type TabId = typeof TABS[number]["id"];
+export default function AdminPage() {
+  const [tab, setTab] = useState<TabId>("overview");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [stats, setStats] = useState<Row | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(async (t: TabId) => {
+    setLoading(true); setMsg(null);
+    const r = await fetch("/api/admin/" + t);
+    if (r.status === 403) { setMsg("Нет доступа: роль не admin"); setRows([]); setStats(null); setLoading(false); return; }
+    const d = await r.json();
+    setRows(d.rows ?? []); setStats(d.stats ?? null);
+    setLoading(false);
+  }, []);
+  useEffect(() => { load(tab); }, [tab, load]);
+  const act = async (method: string, body: Row) => {
+    const r = await fetch("/api/admin/" + tab, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    setMsg(d.ok ? "Готово" + (d.winner ? " · победитель: " + d.winner : "") : (d.error ?? "Ошибка"));
+    load(tab);
+  };
+  const cell = (r: Row, k: string) => {
+    const v = r[k];
+    if (v == null) return "-";
+    if (typeof v === "boolean") return v ? "да" : "нет";
+    if (k.endsWith("At") || k === "timestamp") return new Date(v).toLocaleString("ru-RU");
+    if (k === "amount") return (v / 100).toFixed(0) + " ₽";
+    return String(v);
+  };
+  const cols: Record<TabId, string[]> = {
+    overview: [],
+    servers: ["name", "address", "port", "status", "currentPlayers", "votes", "isVip"],
+    users: ["name", "steamId", "role", "premiumTier", "boosters", "createdAt"],
+    payments: ["id", "amount", "status", "provider", "createdAt"],
+    votes: ["serverId", "userId", "ipHash", "votedDay"],
+    giveaways: ["title", "prize", "status", "participants", "endDate"],
+    blog: ["title", "slug", "published", "publishedAt"],
+  };
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-12">
-      <p className="label mb-2 text-[#FF6A00]">Только для администраторов</p>
-      <h1 className="font-display text-5xl font-black text-white">Админ-панель</h1>
-      <p className="mt-2 text-sm text-[#9AA3AF]">SteamID: {steamId || "-"} | Роль: {role}</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stat("Серверов всего", srvTotal[0].c)}
-        {stat("Онлайн сейчас", srvOnline[0].c, true)}
-        {stat("Пользователей", usrTotal[0].c)}
-        {stat("Premium активных", premActive[0].c, true)}
-        {stat("Платежей выполнено", payTotal[0].c)}
-        {stat("Выручка", (payRevenue[0].s / 100).toFixed(0) + " " + RUB, true)}
-        {stat("Голосов сегодня", votesToday[0].c)}
-        {stat("Серверов/игрок", srvOnline[0].c > 0 ? (usrTotal[0].c / srvOnline[0].c).toFixed(1) : "-")}
+    <div className="mx-auto max-w-[1400px] px-6 py-10">
+      <div className="flex items-center justify-between">
+        <div><p className="label mb-1 text-[#FF6A00]">Панель управления</p><h1 className="font-display text-4xl font-black text-white">Админка GAMEPORT</h1></div>
+        <button onClick={() => load(tab)} className="inline-flex items-center gap-2 rounded-md bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/15"><RefreshCw className="h-4 w-4" />Обновить</button>
       </div>
-      <div className="mt-10 grid gap-8 lg:grid-cols-2">
-        <div>
-          <p className="label mb-3">Последние серверы</p>
-          <div className="space-y-2">
-            {recentServers.map((s) => (
-              <div key={s.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#121214] p-3">
-                <div className="min-w-0"><p className="truncate text-sm font-semibold text-white">{s.name}</p><p className="label mt-0.5">{s.address}:{s.port}</p></div>
-                <div className="text-right"><p className={"text-xs font-bold " + (s.status === "online" ? "text-[#34D399]" : "text-[#9AA3AF]")}>{s.status}</p><p className="label">{s.votes ?? 0} голосов</p></div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="label mb-3">Последние платежи</p>
-          <div className="space-y-2">
-            {recentPayments.map((p) => (
-              <div key={p.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#121214] p-3">
-                <div><p className="text-sm font-semibold text-white">{(p.amount / 100).toFixed(0)} {RUB}</p><p className="label mt-0.5">{new Date(p.createdAt).toLocaleString("ru-RU")}</p></div>
-                <p className={"text-xs font-bold " + (p.status === "fulfilled" ? "text-[#34D399]" : p.status === "paid" ? "text-[#FFB020]" : "text-[#9AA3AF]")}>{p.status}</p>
-              </div>
-            ))}
-            {recentPayments.length === 0 && <p className="text-sm text-[#9AA3AF]">Пока нет платежей</p>}
-          </div>
-        </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button key={t.id} onClick={() => setTab(t.id)} className={"inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-bold " + (tab === t.id ? "bg-[#FF6A00] text-black" : "bg-white/5 text-[#9AA3AF] hover:bg-white/10 hover:text-white")}>
+            <t.icon className="h-4 w-4" />{t.label}
+          </button>
+        ))}
       </div>
-      <div className="mt-10">
-        <p className="label mb-3">Последние пользователи</p>
-        <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#121214]">
+      {msg && <p className="label mt-4 text-[#FF6A00]">{msg}</p>}
+      {loading && <p className="label mt-6">Загрузка…</p>}
+      {tab === "overview" && stats && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[["Серверов", stats.servers], ["Онлайн", stats.online], ["Пользователей", stats.users], ["Premium", stats.premium], ["Платежей", stats.payments], ["Выручка", (stats.revenue / 100).toFixed(0) + " ₽"], ["Голосов сегодня", stats.votesToday]].map(([l, v]) => (
+            <div key={String(l)} className="lift rounded-lg border border-white/10 bg-[#121214] p-5"><p className="label mb-1">{l}</p><p className="font-display text-3xl font-black text-[#FF6A00]">{v}</p></div>
+          ))}
+        </div>
+      )}
+      {tab !== "overview" && !loading && (
+        <div className="mt-6 overflow-x-auto rounded-lg border border-white/10 bg-[#121214]">
           <table className="w-full text-sm">
-            <thead><tr className="border-b border-white/10"><th className="px-4 py-3 text-left label">Имя</th><th className="px-4 py-3 text-left label">SteamID</th><th className="px-4 py-3 text-left label">Роль</th><th className="px-4 py-3 text-left label">Тариф</th><th className="px-4 py-3 text-left label">Регистрация</th></tr></thead>
+            <thead><tr className="border-b border-white/10">{cols[tab].map((c) => <th key={c} className="px-3 py-2 text-left label">{c}</th>)}<th className="px-3 py-2 text-left label">Действия</th></tr></thead>
             <tbody>
-              {recentUsers.map((u) => (
-                <tr key={u.id} className="border-b border-white/5">
-                  <td className="px-4 py-2 text-white">{u.name ?? "-"}</td>
-                  <td className="px-4 py-2 font-mono text-[#9AA3AF]">{u.steamId ?? "-"}</td>
-                  <td className="px-4 py-2"><span className={"rounded px-2 py-0.5 text-xs font-bold " + (u.role === "admin" ? "bg-[#FF6A00]/20 text-[#FF6A00]" : u.role === "owner" ? "bg-[#34D399]/20 text-[#34D399]" : "bg-white/10 text-[#9AA3AF]")}>{u.role}</span></td>
-                  <td className="px-4 py-2 text-[#9AA3AF]">{u.premiumTier}</td>
-                  <td className="px-4 py-2 text-[#9AA3AF]">{new Date(u.createdAt).toLocaleDateString("ru-RU")}</td>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-b border-white/5 hover:bg-white/5">
+                  {cols[tab].map((c) => <td key={c} className="px-3 py-2 text-[#C7CDD6]">{cell(r, c)}</td>)}
+                  <td className="px-3 py-2">
+                    <div className="flex gap-1">
+                      {tab === "servers" && <>
+                        <button title="VIP" onClick={() => act("PATCH", { id: r.id, action: r.isVip ? "unvip" : "vip" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Rocket className="h-3.5 w-3.5" /></button>
+                        <button title="Удалить" onClick={() => act("DELETE", { id: r.id })} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
+                      </>}
+                      {tab === "users" && <>
+                        <button title="Сделать admin" onClick={() => act("PATCH", { id: r.id, role: "admin" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Shield className="h-3.5 w-3.5" /></button>
+                        <button title="+5 бустеров" onClick={() => act("PATCH", { id: r.id, boosters: (r.boosters ?? 0) + 5 })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Rocket className="h-3.5 w-3.5" /></button>
+                      </>}
+                      {tab === "giveaways" && r.status === "active" && <button title="Розыгрыш" onClick={() => act("PATCH", { id: r.id, action: "draw" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Gift className="h-3.5 w-3.5" /></button>}
+                      {tab === "blog" && !r.published && <button title="Опубликовать" onClick={() => act("PATCH", { id: r.id, action: "publish" })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>}
+                      {tab === "blog" && <button title="Удалить" onClick={() => act("DELETE", { id: r.id })} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>}
+                    </div>
+                  </td>
                 </tr>
               ))}
+              {rows.length === 0 && <tr><td colSpan={cols[tab].length + 1} className="px-3 py-6 text-center text-[#9AA3AF]">Пусто</td></tr>}
             </tbody>
           </table>
         </div>
-      </div>
+      )}
     </div>
   );
 }
