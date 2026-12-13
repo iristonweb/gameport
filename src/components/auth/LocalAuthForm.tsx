@@ -74,7 +74,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
     }
   }
   return (
-    <div className="rounded-xl border border-white/10 bg-[#121214] p-4 sm:p-5 md:p-6">
+    <div data-gp-local-auth="1" className="rounded-xl border border-white/10 bg-[#121214] p-4 sm:p-5 md:p-6">
       <div className="mb-5 grid grid-cols-2 gap-2">
         <button
           type="button"
