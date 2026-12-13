@@ -20,7 +20,6 @@ export async function getCheckedSessionUser(): Promise<SessionUser | null> {
       steamId: users.steamId,
       name: users.name,
       image: users.image,
-      customImage: users.customImage,
       isPro: users.isPro,
       passwordChangedAt: users.passwordChangedAt,
     })
@@ -37,7 +36,7 @@ export async function getCheckedSessionUser(): Promise<SessionUser | null> {
     id: row.id,
     steamId: row.steamId ?? token.steamId,
     name: row.name ?? token.name,
-    avatar: row.customImage ?? row.image ?? token.avatar,
+    avatar: row.image ?? token.avatar,
     isPro: Boolean(row.isPro),
     iat: token.iat,
   };

@@ -1,8 +1,14 @@
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { AlertTriangle, CheckCircle2, Gamepad2, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Gamepad2,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
-import ProfileAvatarUploader from "@/components/profile/ProfileAvatarUploader";
+import Avatar from "@/components/dashboard/Avatar";
 import ProfileEmailForm from "@/components/profile/ProfileEmailForm";
 import ProfileNameForm from "@/components/profile/ProfileNameForm";
 import ProfilePasswordForm from "@/components/profile/ProfilePasswordForm";
@@ -35,11 +41,10 @@ export default async function ProfilePage({
   const steamId = row?.steamId ? String(row.steamId) : session.steamId;
   const steamBound = !!steamId && !steamId.startsWith("local:");
   const displayName = String(row?.name ?? session.name ?? "Игрок");
-  const avatar = String(row?.customImage ?? row?.image ?? session.avatar ?? "") || null;
+  const avatar = row?.image ?? session.avatar ?? null;
   const role = String(row?.role ?? "user");
   const ring: "none" | "pro" | "vip" | "admin" =
     role === "admin" || role === "owner" ? "admin" : steamBound ? "pro" : "none";
-  const storageConfigured = !!process.env.BLOB_READ_WRITE_TOKEN;
   const error = sp.error ? ERRORS[sp.error] ?? "Неизвестная ошибка привязки Steam." : null;
   const boundOk = sp.bound === "1";
   const bindHref = "/api/auth/steam/login?next=" + encodeURIComponent("/dashboard/profile");
@@ -59,11 +64,15 @@ export default async function ProfilePage({
       )}
       <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
         <div className="flex flex-wrap items-center gap-4">
+          <Avatar src={avatar} name={displayName} size={64} ring={ring} />
           <div className="min-w-0">
             <p className="label mb-1 text-[#9AA3AF]">Профиль аккаунта</p>
             <h1 className="font-display text-3xl font-black text-white">{displayName}</h1>
             <p className="mt-1 text-sm text-[#9AA3AF]">
               {steamBound ? "Steam привязан" : "Steam не привязан - часть функций портала недоступна"}
+            </p>
+            <p className="mt-1 text-xs text-[#6B7268]">
+              Аватар синхронизируется из Steam. Чтобы обновить аватар, измени его в Steam и нажми «Обновить данные Steam».
             </p>
           </div>
           <div className="ml-auto">
@@ -109,7 +118,33 @@ export default async function ProfilePage({
           </div>
         </div>
       )}
-      <ProfileAvatarUploader initialUrl={avatar} name={displayName} ring={ring} storageConfigured={storageConfigured} />
+      {steamBound && (
+        <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
+          <div className="mb-4 flex items-center gap-2">
+            <Gamepad2 className="h-5 w-5 text-[#10B981]" />
+            <h2 className="font-display text-xl font-black text-white">Steam-идентификация</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
+              <p className="label mb-1 text-[#9AA3AF]">SteamID</p>
+              <p className="font-mono text-sm font-bold text-white">{steamId}</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
+              <p className="label mb-1 text-[#9AA3AF]">Статус</p>
+              <p className="text-sm font-bold text-[#34D399]">Привязан и активен</p>
+            </div>
+          </div>
+          <div className="mt-5">
+            <a
+              href={bindHref}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#10B981]/50"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Обновить данные Steam
+            </a>
+          </div>
+        </div>
+      )}
       <ProfileNameForm initialName={displayName} />
       <ProfileEmailForm initialEmail={local?.email ?? row?.email ?? null} hasLocalAccount={!!local} />
       <ProfilePasswordForm hasLocalAccount={!!local} />

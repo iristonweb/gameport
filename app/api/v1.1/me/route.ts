@@ -7,6 +7,7 @@ import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { db } from "../../../../packages/db/src/client";
 import { localAccounts, users } from "../../../../packages/db/src/schema";
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 const PatchBody = z.object({
   name: z.string().trim().min(2).max(32),
 });
@@ -25,7 +26,7 @@ export async function GET() {
     steamId: u.steamId,
     steamBound: !!u.steamId && !String(u.steamId).startsWith("local:"),
     name: u.name ?? session.name,
-    avatar: u.customImage ?? u.image ?? session.avatar,
+    avatar: u.image ?? session.avatar,
     email: l?.email ?? u.email ?? null,
     username: l?.username ?? null,
     role: u.role,
@@ -54,7 +55,6 @@ export async function PATCH(req: NextRequest) {
       steamId: users.steamId,
       name: users.name,
       image: users.image,
-      customImage: users.customImage,
       isPro: users.isPro,
     })
     .from(users)
@@ -65,7 +65,7 @@ export async function PATCH(req: NextRequest) {
     id: u.id,
     steamId: u.steamId ?? session.steamId,
     name: u.name ?? name,
-    avatar: u.customImage ?? u.image ?? null,
+    avatar: u.image ?? null,
     isPro: Boolean(u.isPro),
   });
   return NextResponse.json({ ok: true, name: u.name ?? name });
