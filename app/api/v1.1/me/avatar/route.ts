@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { put } from "@vercel/blob";
 import { eq } from "drizzle-orm";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
 import { setSessionCookie } from "@/lib/auth/session";
@@ -68,6 +67,7 @@ export async function POST(req: NextRequest) {
   if (!ext) {
     return NextResponse.json({ error: "UNSUPPORTED_IMAGE", message: "Допустимы только JPG, PNG, WEBP." }, { status: 415 });
   }
+  const { put } = await import("@vercel/blob");
   const pathname = `avatars/${safeId(session.id)}/${randomUUID()}.${ext}`;
   const uploaded = await put(pathname, blob, { access: "public" });
   await db.update(users).set({ customImage: uploaded.url }).where(eq(users.id, session.id));
