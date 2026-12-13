@@ -134,7 +134,7 @@ export default function ProfileSocialPanel(props: Props) {
           </div>
           {!props.discordConfigured && (
             <p className="mt-3 text-xs text-[#6B7268]">
-              Нужны DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_BOT_TOKEN, DISCORD_GUILD_IDS.
+              Discord-вход и интеграции временно недоступны. Используй Steam или email/пароль.
             </p>
           )}
         </div>

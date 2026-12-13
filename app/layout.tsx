@@ -1,3 +1,4 @@
+import PublicAuthNotice from "@/components/auth/PublicAuthNotice"; // GAMEPORT-AUTH-NOTICE-v1
 import type { Metadata, Viewport } from "next";
 import PwaRegister from "@/components/PwaRegister";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
@@ -25,7 +26,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="ru" suppressHydrationWarning>
       <body className={`${inter.variable} ${oswald.variable} ${mono.variable} font-sans antialiased`}>
         <SiteHeader user={user} />
-        <main>{children}</main>
+        <PublicAuthNotice />{/* GAMEPORT-AUTH-NOTICE-v1 */}
+          <main>{children}</main>
         <PwaRegister />
         <PwaInstallPrompt />
         <SiteFooter />
