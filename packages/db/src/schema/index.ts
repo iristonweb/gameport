@@ -309,4 +309,15 @@ export const adminAudit = pgTable('admin_audit', {
 }, (t) => ({
   statusIdx: index('server_mod_status_idx').on(t.status),
   submitterIdx: index('server_mod_submitter_idx').on(t.submitterId),
+}));export const localAccounts = pgTable('local_accounts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull().unique(),
+  email: text('email').notNull().unique(),
+  username: text('username').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  emailVerifiedAt: timestamp('email_verified_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => ({
+  emailIdx: index('local_accounts_email_idx').on(t.email),
+  usernameIdx: index('local_accounts_username_idx').on(t.username),
 }));
