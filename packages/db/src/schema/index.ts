@@ -1,7 +1,6 @@
 import {
   pgTable, text, timestamp, integer, boolean, jsonb, uuid, date,
-  index, uniqueIndex, pgEnum, real
-} from 'drizzle-orm/pg-core';
+  index, uniqueIndex, pgEnum, real, numeric} from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { z } from 'zod';
 export const gameGenreEnum = pgEnum('game_genre', ['survival','fps','mmo','sandbox','strategy','rpg']);
@@ -104,10 +103,17 @@ export const users = pgTable('users', {
   boosters: integer('boosters').default(0).notNull(),
   autoVote: boolean('auto_vote').default(false).notNull(),
   role: text('role').default('user').notNull(),
+        credits: integer('credits').default(0).notNull(),
+        votesToday: integer('votes_today').default(0).notNull(),
+        lastVoteAt: timestamp('last_vote_at'),
+        voteStreak: integer('vote_streak').default(0).notNull(),
+        bonusMultiplier: numeric('bonus_multiplier', { precision: 4, scale: 2 }).default('1.00').notNull(),
+        discordLinked: boolean('discord_linked').default(false).notNull(),
+        telegramLinked: boolean('telegram_linked').default(false).notNull(),
+        telegramId: text('telegram_id'),
         passwordChangedAt: timestamp('password_changed_at'),
         discordUsername: text('discord_username'),
         discordVerifiedAt: timestamp('discord_verified_at'),
-        telegramId: text('telegram_id'),
         telegramUsername: text('telegram_username'),
         telegramVerifiedAt: timestamp('telegram_verified_at'),
         customImage: text('custom_image'),
@@ -342,4 +348,76 @@ export const socialBonusGrants = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [uniqueIndex("social_bonus_grants_idempotency_key_idx").on(t.idempotencyKey)]
-);
+);// ─── VOTE ECONOMY TABLES ───────────────────────────────────────────
+export const voteHistory = pgTable('vote_history', {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    serverId: uuid('server_id').notNull().references(() => servers.id, { onDelete: 'cascade' }),
+    creditsEarned: integer('credits_earned').notNull(),
+    multiplierApplied: numeric('multiplier_applied', { precision: 4, scale: 2 }).notNull(),
+    source: text('source').default('manual').notNull(), // manual | autovote | premium
+    votedAt: timestamp('voted_at').defaultNow().notNull(),
+}, (t) => [
+    index('vote_history_user_idx').on(t.userId),
+    index('vote_history_server_idx').on(t.serverId),
+    index('vote_history_time_idx').on(t.votedAt),
+    uniqueIndex('vote_history_unique_vote').on(t.userId, t.serverId, t.votedAt),
+]);
+export const transactions = pgTable('transactions', {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(), // credit | debit | refund | admin_adjust
+    amount: integer('amount').notNull(),
+    balanceAfter: integer('balance_after').notNull(),
+    reason: text('reason').notNull(),
+    referenceId: uuid('reference_id'), // order_id or vote_id
+    serverId: uuid('server_id'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => [
+    index('transactions_user_idx').on(t.userId),
+    index('transactions_type_idx').on(t.type),
+    index('transactions_time_idx').on(t.createdAt),
+]);
+export const shopProducts = pgTable('shop_products', {
+    id: uuid('id').defaultRandom().primaryKey(),
+    serverId: uuid('server_id').notNull().references(() => servers.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    category: text('category').notNull().default('item'), // vip | resource | service | cosmetic | bundle
+    priceCredits: integer('price_credits').notNull(),
+    priceRub: integer('price_rub'), // optional fiat price
+    rconCommand: text('rcon_command'), // template: give vip {steamId} 30
+    rconDelayMs: integer('rcon_delay_ms').default(500).notNull(),
+    stock: integer('stock'), // null = unlimited
+    maxPerUser: integer('max_per_user'), // null = unlimited
+    image: text('image'),
+    isActive: boolean('is_active').default(true).notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => [
+    index('shop_products_server_idx').on(t.serverId),
+    index('shop_products_category_idx').on(t.category),
+    index('shop_products_active_idx').on(t.isActive),
+]);
+export const shopOrders = pgTable('shop_orders', {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    serverId: uuid('server_id').notNull().references(() => servers.id, { onDelete: 'cascade' }),
+    productId: uuid('product_id').notNull().references(() => shopProducts.id, { onDelete: 'restrict' }),
+    quantity: integer('quantity').default(1).notNull(),
+    totalCredits: integer('total_credits').notNull(),
+    totalRub: integer('total_rub'),
+    paymentMethod: text('payment_method').default('credits').notNull(), // credits | rub | mixed
+    status: text('status').default('pending').notNull(), // pending | processing | delivered | failed | refunded
+    rconOutput: text('rcon_output'),
+    errorMessage: text('error_message'),
+    deliveredAt: timestamp('delivered_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => [
+    index('shop_orders_user_idx').on(t.userId),
+    index('shop_orders_server_idx').on(t.serverId),
+    index('shop_orders_status_idx').on(t.status),
+    index('shop_orders_time_idx').on(t.createdAt),
+]);
