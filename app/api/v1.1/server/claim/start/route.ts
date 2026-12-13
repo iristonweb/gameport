@@ -6,6 +6,7 @@ import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { createClaim } from "@/lib/claims";
 import { db } from "../../../../../../packages/db/src/client";
 import { servers } from "../../../../../../packages/db/src/schema";
+export const runtime = "nodejs";
 const Body = z.object({ serverId: z.uuid() });
 export async function POST(req: NextRequest) {
   const guard = await requireRealSteam();

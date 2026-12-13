@@ -7,6 +7,7 @@ import { isOwnerOfServer } from "@/lib/claims";
 import { getActivePremium } from "@/lib/premium";
 import { db } from "../../../../../packages/db/src/client";
 import { servers, serverVotes } from "../../../../../packages/db/src/schema";
+export const runtime = "nodejs";
 const Body = z.object({
   serverId: z.string().uuid(),
 });

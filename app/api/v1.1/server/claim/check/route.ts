@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRealSteam } from "@/lib/auth/guard";
 import { verifyChallenge } from "@/lib/claims";
+export const runtime = "nodejs";
 const Body = z.object({ serverId: z.uuid() });
 export async function POST(req: NextRequest) {
   const guard = await requireRealSteam();

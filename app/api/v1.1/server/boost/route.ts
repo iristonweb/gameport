@@ -4,6 +4,7 @@ import { requireRealSteam } from "@/lib/auth/guard";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { activateBooster } from "@/lib/boosts";
 import { notify } from "@/lib/notify";
+export const runtime = "nodejs";
 const Body = z.object({ serverId: z.uuid() });
 export async function POST(req: NextRequest) {
   const guard = await requireRealSteam();

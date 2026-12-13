@@ -5,6 +5,7 @@ import { requireRealSteam } from "@/lib/auth/guard";
 import { getActivePremium } from "@/lib/premium";
 import { db } from "../../../../../packages/db/src/client";
 import { users } from "../../../../../packages/db/src/schema";
+export const runtime = "nodejs";
 const Body = z.object({ enabled: z.boolean() });
 export async function PATCH(req: NextRequest) {
   const guard = await requireRealSteam();
@@ -13,7 +14,7 @@ export async function PATCH(req: NextRequest) {
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "INVALID" }, { status: 400 });
   const prem = await getActivePremium(user.id);
-  if (body.data.enabled && (!prem || !prem.active || prem.autoVote === undefined)) {
+  if (body.data.enabled) {
     if (!prem || !prem.active) {
       return NextResponse.json({ error: "PREMIUM_REQUIRED" }, { status: 403 });
     }

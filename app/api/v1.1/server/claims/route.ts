@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { requireRealSteam } from "@/lib/auth/guard";
 import { db } from "../../../../../packages/db/src/client";
 import { serverClaims } from "../../../../../packages/db/src/schema";
+export const runtime = "nodejs";
 export async function GET() {
   const guard = await requireRealSteam();
   if (!guard.ok) return guard.response;
