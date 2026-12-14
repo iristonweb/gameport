@@ -1,20 +1,23 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, flexRender, type ColumnDef, type SortingState, type CellContext } from "@tanstack/react-table";
-import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown } from "lucide-react";
+import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown, RefreshCw, AlertTriangle } from "lucide-react";
 export type ServerRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
   online: boolean; vip: boolean; wipe: string; ping: number | null;
   logo?: string | null; banner?: string | null;
 };
-export default function ServersClient({ rows }: { rows: ServerRow[] }) {
+export default function ServersClient({ rows, loadError = false }: { rows: ServerRow[]; loadError?: boolean }) {
+  const router = useRouter();
   const [sorting, setSorting] = useState<SortingState>([{ id: "players", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
   const showcase = useMemo(() => rows.filter((r) => r.vip || r.banner).slice(0, 3), [rows]);
+  const state = loadError ? "error" : rows.length === 0 ? "empty" : "ok";
   const columns = useMemo<ColumnDef<ServerRow>[]>(() => [
     {
       accessorKey: "name", header: "Сервер",
@@ -91,7 +94,7 @@ export default function ServersClient({ rows }: { rows: ServerRow[] }) {
   });
   const filtered = table.getFilteredRowModel().rows;
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-catalog-state={state}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <p className="label mb-2 flex items-center gap-2 text-[#9AA3AF]">
@@ -102,6 +105,17 @@ export default function ServersClient({ rows }: { rows: ServerRow[] }) {
         </div>
         <p className="label hidden text-[#6B7268] md:block">Проверки каждые 5 минут · сортировка по активности</p>
       </div>
+      {state === "error" && (
+        <div className="mb-8 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-6">
+          <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#F59E0B]">
+            <AlertTriangle className="h-4 w-4" /> Каталог временно недоступен
+          </div>
+          <p className="text-sm text-[#FCE7B0]">База мониторинга не ответила. Это не значит, что серверов нет - попробуй обновить.</p>
+          <button type="button" onClick={() => router.refresh()} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#F59E0B] px-5 py-2.5 text-base font-black text-black transition hover:bg-[#FBBF24]">
+            <RefreshCw className="h-4 w-4" /> Обновить каталог
+          </button>
+        </div>
+      )}
       {showcase.length > 0 && (
         <div className="mb-8 grid gap-4 md:grid-cols-3">
           {showcase.map((s, i) => (
@@ -154,11 +168,14 @@ export default function ServersClient({ rows }: { rows: ServerRow[] }) {
         <p className="label text-[#9AA3AF]">Найдено: {filtered.length} / {rows.length}</p>
         <p className="label text-[#6B7268]">Нет ответа - нет данных (без подмены)</p>
       </div>
-      {rows.length === 0 && (
+      {state === "empty" && (
         <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
-          <p className="font-display text-2xl font-black text-white">Каталог наполняется</p>
-          <p className="label mt-2 text-[#6B7268]">Добавь первый сервер - реальные сигналы появятся здесь</p>
-          <Link href="/dashboard/add-server" className="mt-6 inline-flex min-h-[44px] items-center rounded-md bg-[#FF6A00] px-5 py-2.5 text-base font-black text-black hover:bg-[#FF8A3D]">Добавить сервер</Link>
+          <p className="font-display text-2xl font-black text-white">В каталоге пока нет серверов</p>
+          <p className="label mt-2 text-[#6B7268]">Мониторинг ещё не наполнен. Игроки могут смотреть игры, владельцы - добавить сервер.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/games" className="inline-flex min-h-[44px] items-center rounded-md bg-[#10B981] px-5 py-2.5 text-base font-black text-black hover:bg-[#34D399]">Смотреть игры</Link>
+            <Link href="/dashboard/add-server" className="inline-flex min-h-[44px] items-center rounded-md border border-white/15 bg-white/5 px-5 py-2.5 text-base font-bold text-white hover:border-[#FF6A00]/50">Я владелец: добавить сервер</Link>
+          </div>
         </div>
       )}
       {rows.length > 0 && (
@@ -190,20 +207,23 @@ export default function ServersClient({ rows }: { rows: ServerRow[] }) {
   );
 }
 function RowActions({ server }: { server: ServerRow }) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const [voteState, setVoteState] = useState<"idle" | "voted" | "dup" | "limit" | "error">("idle");
+  const [voteState, setVoteState] = useState<"idle" | "voted" | "dup" | "limit" | "bind" | "error">("idle");
   const copy = async () => { await navigator.clipboard.writeText(`${server.address}:${server.port}`); setCopied(true); setTimeout(() => setCopied(false), 1500); };
   const vote = async () => {
     if (voteState === "voted") return;
     try {
       const res = await fetch("/api/v1/server/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ serverId: server.id }) });
       if (res.ok) setVoteState("voted");
+      else if (res.status === 401) router.push(`/login?next=/servers/${server.id}`);
+      else if (res.status === 403) setVoteState("bind");
       else if (res.status === 409) setVoteState("dup");
       else if (res.status === 429) setVoteState("limit");
       else setVoteState("error");
     } catch { setVoteState("error"); }
   };
-  const label = voteState === "voted" ? "Принято" : voteState === "dup" ? "Уже голосовал" : voteState === "limit" ? "Лимит" : voteState === "error" ? "Ошибка" : "Голос";
+  const label = voteState === "voted" ? "Принято" : voteState === "dup" ? "Уже голосовал" : voteState === "limit" ? "Лимит" : voteState === "bind" ? "Нужен Steam" : voteState === "error" ? "Ошибка" : "Голос";
   return (
     <div className="flex items-center justify-end gap-2">
       <button onClick={copy} className="grid h-9 w-9 place-items-center rounded-md border border-white/10 transition hover:bg-white/5" title="Скопировать IP">
@@ -212,9 +232,15 @@ function RowActions({ server }: { server: ServerRow }) {
       <a href={`steam://connect/${server.address}:${server.port}`} className="grid h-9 w-9 place-items-center rounded-md border border-white/10 transition hover:bg-white/5" title="Подключиться через Steam">
         <Play className="h-4 w-4 text-[#9AA3AF]" />
       </a>
-      <button onClick={vote} className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-bold uppercase tracking-wide transition ${voteState === "voted" ? "bg-[#10B981]/20 text-[#34D399] ring-1 ring-[#10B981]/40" : "bg-[#10B981] text-black hover:bg-[#34D399]"}`}>
-        {label}
-      </button>
+      {voteState === "bind" ? (
+        <Link href="/dashboard/profile" className="flex h-9 items-center gap-1.5 rounded-md bg-[#F59E0B] px-3 text-xs font-bold uppercase tracking-wide text-black transition hover:bg-[#FBBF24]">
+          Привязать Steam
+        </Link>
+      ) : (
+        <button onClick={vote} className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-bold uppercase tracking-wide transition ${voteState === "voted" ? "bg-[#10B981]/20 text-[#34D399] ring-1 ring-[#10B981]/40" : "bg-[#10B981] text-black hover:bg-[#34D399]"}`}>
+          {label}
+        </button>
+      )}
     </div>
   );
 }
