@@ -1,65 +1,79 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Shield, Server as ServerIcon, Trophy } from "lucide-react";
-import { SectionCard, EmptyState } from "@/components/dashboard/Card";
-import { getSessionUser } from "@/lib/auth/session";
+import { getCheckedSessionUser } from "@/lib/auth/session-server";
 import { getProjects } from "@/lib/dashboard/data";
 export const metadata = { title: "Проекты - GAMEPORT" };
-const DEMO: Awaited<ReturnType<typeof getProjects>> = [
-  { id: "demo-1", name: "Территория", verified: true, servers: 3, votes: 2590 },
-  { id: "demo-2", name: "BLACKOUT", verified: true, servers: 2, votes: 1990 },
-];
 export default async function ProjectsPage() {
-  const user = (await getSessionUser())!;
-  const projects = await getProjects(user.id);
-  const list = projects && projects.length > 0 ? projects : (projects ?? DEMO)!;
+  const user = await getCheckedSessionUser();
+  if (!user) redirect("/login?next=/dashboard/projects");
+  let list: Awaited<ReturnType<typeof getProjects>> = [];
+  try { list = (await getProjects(user.id)) ?? []; } catch {}
   return (
     <div className="space-y-6">
-      <SectionCard
-        title="Проекты"
-        sub="Серверные сети, привязанные к твоему аккаунту"
-        action={<Link href="/dashboard/add-server" className="flex items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black hover:bg-[#FF8A3D]"><Plus className="h-4 w-4" /> Добавить</Link>}
-      >
+      <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="label mb-1 text-[#9AA3AF]">Владельцу</p>
+            <h2 className="font-display text-2xl font-black text-white">Проекты</h2>
+            <p className="mt-1 text-sm text-[#9AA3AF]">Серверные сети, привязанные к твоему аккаунту</p>
+          </div>
+          <Link href="/dashboard/add-server" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]">
+            <Plus className="h-4 w-4" /> Добавить
+          </Link>
+        </div>
         {list.length === 0 ? (
-          <EmptyState title="Проектов пока нет" text="Добавь первый сервер — заявка на модерации до 24 часов" />
+          <div className="rounded-lg border border-dashed border-white/15 p-10 text-center">
+            <p className="font-display text-xl font-black text-white">Проектов пока нет</p>
+            <p className="mt-2 text-sm text-[#9AA3AF]">Добавь первый сервер - заявка на модерации до 24 часов</p>
+          </div>
         ) : (
           <div className="space-y-3">
             {list.map((p) => (
-              <Link key={p.id} href="/servers" className="flex items-center gap-4 rounded-lg border border-[#161A17]/10 p-4 transition-colors hover:bg-[#F2F1EA]/60">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#0E2A1F] font-display text-lg font-bold text-[#C9F24D]">
+              <Link key={p.id} href="/servers" className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#17171A] p-4 transition hover:border-[#10B981]/40 hover:bg-white/[0.04]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#C9F24D] ring-1 ring-white/10">
                   {p.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-display truncate text-lg font-bold">{p.name}</h3>
-                    {p.verified && <Shield className="h-4 w-4 text-[#0E2A1F]" />}
+                    <h3 className="font-display truncate text-lg font-bold text-white">{p.name}</h3>
+                    {p.verified && <Shield className="h-4 w-4 shrink-0 text-[#10B981]" />}
                   </div>
-                  <p className="label mt-0.5">{p.verified ? "проверенный проект" : "на модерации"}</p>
+                  <p className="label mt-0.5 text-[#6B7268]">{p.verified ? "проверенный проект" : "на модерации"}</p>
                 </div>
                 <div className="hidden items-center gap-6 sm:flex">
-                  <div className="text-right"><p className="font-mono text-sm font-bold">{p.servers}</p><p className="label">серверов</p></div>
-                  <div className="text-right"><p className="font-mono text-sm font-bold flex items-center gap-1"><Trophy className="h-3 w-3 text-[#B45309]" />{p.votes}</p><p className="label">голосов</p></div>
+                  <div className="text-right">
+                    <p className="font-mono text-sm font-bold text-white">{p.servers}</p>
+                    <p className="label text-[#6B7268]">серверов</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="flex items-center gap-1 font-mono text-sm font-bold text-white"><Trophy className="h-3 w-3 text-[#F59E0B]" />{p.votes}</p>
+                    <p className="label text-[#6B7268]">голосов</p>
+                  </div>
                 </div>
-                <ServerIcon className="h-4 w-4 text-[#6B7268]" />
+                <ServerIcon className="h-4 w-4 shrink-0 text-[#6B7268]" />
               </Link>
             ))}
           </div>
         )}
-      </SectionCard>
-      <SectionCard title="Как добавить сервер" sub="Три шага до места в мониторинге">
+      </div>
+      <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
+        <p className="label mb-1 text-[#9AA3AF]">Инструкция</p>
+        <h2 className="font-display mb-4 text-2xl font-black text-white">Как добавить сервер</h2>
         <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             ["01", "Укажи адрес", "IP, query-порт и игра. Мы сами определим параметры сервера."],
             ["02", "Пройди проверку", "Модератор убеждается, что проект живой и правила честные."],
             ["03", "Получай игроков", "Сервер попадает в мониторинг с автодонатом и API."],
           ].map(([n, t, d]) => (
-            <li key={n} className="rounded-lg border border-[#161A17]/10 p-4">
-              <p className="font-display text-2xl font-bold text-[#C9F24D]">{n}</p>
-              <h3 className="font-display mt-2 text-lg font-bold">{t}</h3>
-              <p className="mt-1 text-sm text-[#6B7268]">{d}</p>
+            <li key={n} className="rounded-lg border border-white/10 bg-[#17171A] p-4">
+              <p className="font-display text-2xl font-black text-[#C9F24D]">{n}</p>
+              <h3 className="font-display mt-2 text-lg font-bold text-white">{t}</h3>
+              <p className="mt-1 text-sm text-[#9AA3AF]">{d}</p>
             </li>
           ))}
         </ol>
-      </SectionCard>
+      </div>
     </div>
   );
 }

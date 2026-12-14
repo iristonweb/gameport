@@ -1,37 +1,189 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, flexRender, type ColumnDef, type SortingState, type CellContext } from "@tanstack/react-table";
-import { Search, ArrowUpDown, Check, Copy, Play, Trophy } from "lucide-react";
-export type ServerRow = { id: string; name: string; game: string; address: string; port: number; players: number; maxPlayers: number; map: string; mode: string; votes: number; online: boolean; vip: boolean; wipe: string; ping: number | null };
+import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown } from "lucide-react";
+export type ServerRow = {
+  id: string; name: string; game: string; address: string; port: number;
+  players: number; maxPlayers: number; map: string; mode: string; votes: number;
+  online: boolean; vip: boolean; wipe: string; ping: number | null;
+  logo?: string | null; banner?: string | null;
+};
 export default function ServersClient({ rows }: { rows: ServerRow[] }) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "players", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
+  const showcase = useMemo(() => rows.filter((r) => r.vip || r.banner).slice(0, 3), [rows]);
   const columns = useMemo<ColumnDef<ServerRow>[]>(() => [
-    { accessorKey: "name", header: "Сервер", cell: (info: CellContext<ServerRow, unknown>) => { const s = info.row.original; return (<div className="flex items-center gap-3"><span className={`h-2 w-2 shrink-0 rounded-full ${s.online ? "bg-[#C9F24D]" : "bg-[#6B7268]/40"}`} /><div className="min-w-0"><Link href={`/servers/${s.id}`} className="font-display block truncate text-base font-bold hover:text-[#0E2A1F]/70">{s.name}</Link><p className="label mt-0.5">{s.game} · {s.map}</p></div></div>); } },
-    { accessorKey: "players", header: "Онлайн", cell: (info: CellContext<ServerRow, unknown>) => { const s = info.row.original; const pct = s.maxPlayers ? Math.min(100, (s.players / s.maxPlayers) * 100) : 0; return (<div className="w-32"><p className="mb-1 font-mono text-xs">{s.players}<span className="text-[#6B7268]">/{s.maxPlayers}</span></p><div className="h-1 w-full rounded-full bg-[#161A17]/10"><div className="h-full rounded-full bg-[#0E2A1F]" style={{ width: `${pct}%` }} /></div></div>); } },
-    { accessorKey: "mode", header: "Режим", cell: (info: CellContext<ServerRow, unknown>) => <span className="text-sm">{String(info.getValue())}</span> },
-    { accessorKey: "ping", header: "Пинг", cell: (info: CellContext<ServerRow, unknown>) => { const v = info.row.original.ping; if (v == null) return <span className="font-mono text-sm text-[#6B7268]">-</span>; return <span className={`font-mono text-sm ${v < 30 ? "text-[#0E2A1F]" : v < 50 ? "text-[#6B7268]" : "text-[#B45309]"}`}>{v} мс</span>; } },
-    { accessorKey: "votes", header: "Голоса", cell: (info: CellContext<ServerRow, unknown>) => (<span className="flex items-center gap-1.5 font-mono text-sm font-semibold"><Trophy className="h-3.5 w-3.5 text-[#B45309]" />{info.row.original.votes}</span>) },
+    {
+      accessorKey: "name", header: "Сервер",
+      cell: (info: CellContext<ServerRow, unknown>) => {
+        const s = info.row.original;
+        return (
+          <div className="flex min-w-0 items-center gap-3">
+            {s.logo ? (
+              <img src={s.logo} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
+            ) : (
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-base font-black text-[#C9F24D] ring-1 ring-white/10">
+                {s.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              <Link href={`/servers/${s.id}`} className="font-display block truncate text-base font-bold text-white transition hover:text-[#10B981]">
+                {s.name}
+              </Link>
+              <p className="label mt-0.5 truncate text-[#6B7268]">{s.game} · {s.map}</p>
+            </div>
+            {s.vip && <Crown className="h-4 w-4 shrink-0 text-[#F59E0B]" />}
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "players", header: "Онлайн",
+      cell: (info: CellContext<ServerRow, unknown>) => {
+        const s = info.row.original;
+        const pct = s.maxPlayers ? Math.min(100, (s.players / s.maxPlayers) * 100) : 0;
+        return (
+          <div className="w-32">
+            <p className="mb-1 font-mono text-xs text-white">
+              <span className={s.online ? "text-[#34D399]" : "text-[#6B7268]"}>{s.players}</span>
+              <span className="text-[#6B7268]">/{s.maxPlayers}</span>
+            </p>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#C9F24D] transition-all" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        );
+      },
+    },
+    { accessorKey: "mode", header: "Режим", cell: (info: CellContext<ServerRow, unknown>) => <span className="text-sm text-[#9AA3AF]">{String(info.getValue())}</span> },
+    {
+      accessorKey: "ping", header: "Пинг",
+      cell: (info: CellContext<ServerRow, unknown>) => {
+        const v = info.row.original.ping;
+        if (v == null) return <span className="font-mono text-sm text-[#6B7268]">-</span>;
+        const cls = v < 40 ? "text-[#34D399]" : v < 80 ? "text-[#F59E0B]" : "text-[#FF6A00]";
+        return <span className={`font-mono text-sm ${cls}`}>{v} мс</span>;
+      },
+    },
+    {
+      accessorKey: "votes", header: "Голоса",
+      cell: (info: CellContext<ServerRow, unknown>) => (
+        <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-white">
+          <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" />{info.row.original.votes}
+        </span>
+      ),
+    },
     { id: "actions", header: "", cell: (info: CellContext<ServerRow, unknown>) => <RowActions server={info.row.original} /> },
   ], []);
-  const table = useReactTable({ data: rows, columns, state: { sorting, globalFilter }, onSortingChange: setSorting, onGlobalFilterChange: setGlobalFilter, globalFilterFn: (row, _id, value) => { const v = String(value).toLowerCase(); const s = row.original; return s.name.toLowerCase().includes(v) || s.game.toLowerCase().includes(v) || s.map.toLowerCase().includes(v); }, getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel() });
+  const table = useReactTable({
+    data: rows, columns,
+    state: { sorting, globalFilter },
+    onSortingChange: setSorting, onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: (row, _id, value) => {
+      const v = String(value).toLowerCase();
+      const s = row.original;
+      return s.name.toLowerCase().includes(v) || s.game.toLowerCase().includes(v) || s.map.toLowerCase().includes(v);
+    },
+    getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(),
+  });
   const filtered = table.getFilteredRowModel().rows;
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-12">
-      <div className="hairline mb-8 flex items-end justify-between pb-4"><div><p className="label mb-2">Мониторинг / RU</p><h1 className="font-display text-5xl font-bold md:text-6xl">Проверенные<br />сигналы</h1></div><p className="label hidden md:block">Проверки каждые 5 минут · сортировка по активности</p></div>
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-[#161A17]/10 bg-white p-3">
-        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#F2F1EA] px-3 py-2"><Search className="h-4 w-4 text-[#6B7268]" /><input value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Игра, название, карта…" className="w-full bg-transparent text-sm outline-none placeholder:text-[#6B7268]" /></div>
-        <div className="flex flex-wrap gap-2">{games.map((g) => (<button key={g} onClick={() => setGlobalFilter(g === "ALL" ? "" : g)} className={`rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide ${globalFilter === g || (g === "ALL" && !globalFilter) ? "border-[#0E2A1F] bg-[#0E2A1F] text-[#F2F1EA]" : "border-[#161A17]/10 text-[#6B7268] hover:bg-[#F2F1EA]"}`}>{g === "ALL" ? "Все игры" : g}</button>))}</div>
+    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div>
+          <p className="label mb-2 flex items-center gap-2 text-[#9AA3AF]">
+            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" /></span>
+            Мониторинг / RU
+          </p>
+          <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Проверенные<br /><span className="text-[#10B981]">сигналы</span></h1>
+        </div>
+        <p className="label hidden text-[#6B7268] md:block">Проверки каждые 5 минут · сортировка по активности</p>
       </div>
-      <div className="mb-4 flex items-center justify-between"><p className="label">Найдено: {filtered.length} / {rows.length}</p><p className="label">Нет ответа - нет данных (без подмены)</p></div>
-      {rows.length === 0 && <div className="rounded-lg border border-dashed border-[#161A17]/20 p-16 text-center"><p className="font-display text-2xl font-bold">Каталог наполняется</p><p className="label mt-2">Запусти pnpm db:import - реальные серверы появятся здесь</p></div>}
+      {showcase.length > 0 && (
+        <div className="mb-8 grid gap-4 md:grid-cols-3">
+          {showcase.map((s, i) => (
+            <motion.div
+              key={s.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.08, duration: 0.35 }}
+              className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#121214]"
+            >
+              {s.banner ? (
+                <img src={s.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-500 group-hover:scale-105 group-hover:opacity-55" />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-[#0E2A1F] via-[#121214] to-[#0D1110]" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/60 to-transparent" />
+              <div className="relative flex h-full flex-col justify-end gap-3 p-5">
+                <div className="flex items-center gap-3">
+                  {s.logo ? <img src={s.logo} alt="" className="h-12 w-12 rounded-lg object-cover ring-1 ring-white/20" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#C9F24D] ring-1 ring-white/20">{s.name.slice(0, 1).toUpperCase()}</span>}
+                  <div className="min-w-0">
+                    <Link href={`/servers/${s.id}`} className="font-display block truncate text-lg font-black text-white hover:text-[#10B981]">{s.name}</Link>
+                    <p className="label truncate text-[#9AA3AF]">{s.game} · {s.map}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-sm text-[#34D399]">{s.players}/{s.maxPlayers} онлайн</span>
+                  <a href={`steam://connect/${s.address}:${s.port}`} className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#10B981] px-4 py-2 text-sm font-black text-black transition hover:bg-[#34D399]">
+                    <Play className="h-4 w-4" /> Играть
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-3">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#10B981]/60">
+          <Search className="h-4 w-4 text-[#6B7268]" />
+          <input value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Игра, название, карта…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#6B7268]" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {games.map((g) => (
+            <button key={g} onClick={() => setGlobalFilter(g === "ALL" ? "" : g)} className={`min-h-[40px] rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${globalFilter === g || (g === "ALL" && !globalFilter) ? "border-[#10B981] bg-[#10B981]/15 text-[#34D399]" : "border-white/10 text-[#9AA3AF] hover:bg-white/5 hover:text-white"}`}>
+              {g === "ALL" ? "Все игры" : g}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="label text-[#9AA3AF]">Найдено: {filtered.length} / {rows.length}</p>
+        <p className="label text-[#6B7268]">Нет ответа - нет данных (без подмены)</p>
+      </div>
+      {rows.length === 0 && (
+        <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
+          <p className="font-display text-2xl font-black text-white">Каталог наполняется</p>
+          <p className="label mt-2 text-[#6B7268]">Добавь первый сервер - реальные сигналы появятся здесь</p>
+          <Link href="/dashboard/add-server" className="mt-6 inline-flex min-h-[44px] items-center rounded-md bg-[#FF6A00] px-5 py-2.5 text-base font-black text-black hover:bg-[#FF8A3D]">Добавить сервер</Link>
+        </div>
+      )}
       {rows.length > 0 && (
-        <div className="overflow-hidden rounded-lg border border-[#161A17]/10 bg-white">
-          <div className="hairline grid grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_140px] items-center gap-4 px-5 py-3">{table.getHeaderGroups()[0].headers.map((h) => (<button key={h.id} onClick={h.column.getToggleSortingHandler()} className="label flex items-center gap-1 text-left hover:text-[#0E2A1F]">{flexRender(h.column.columnDef.header, h.getContext())}{h.column.getIsSorted() === "asc" && "↑"}{h.column.getIsSorted() === "desc" && "↓"}{!h.column.getIsSorted() && h.column.getCanSort() && <ArrowUpDown className="h-3 w-3 opacity-40" />}</button>))}</div>
-          {filtered.map((row, i) => (<div key={row.id} className={`grid grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_140px] items-center gap-4 px-5 py-4 hover:bg-[#F2F1EA]/60 ${i !== filtered.length - 1 ? "border-b border-[#161A17]/8" : ""}`}>{row.getVisibleCells().map((cell) => (<div key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>))}</div>))}
-          {filtered.length === 0 && <div className="px-5 py-16 text-center"><p className="font-display text-2xl font-bold">Сигнал не найден</p><p className="label mt-2">Измени параметры поиска</p></div>}
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#121214]">
+          <div className="grid min-w-[900px] grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_150px] items-center gap-4 border-b border-white/10 px-5 py-3">
+            {table.getHeaderGroups()[0].headers.map((h) => (
+              <button key={h.id} onClick={h.column.getToggleSortingHandler()} className="label flex items-center gap-1 text-left text-[#9AA3AF] transition hover:text-white">
+                {flexRender(h.column.columnDef.header, h.getContext())}
+                {h.column.getIsSorted() === "asc" && "↑"}
+                {h.column.getIsSorted() === "desc" && "↓"}
+                {!h.column.getIsSorted() && h.column.getCanSort() && <ArrowUpDown className="h-3 w-3 opacity-40" />}
+              </button>
+            ))}
+          </div>
+          {filtered.map((row, i) => (
+            <div key={row.id} className={`grid min-w-[900px] grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_150px] items-center gap-4 px-5 py-4 transition hover:bg-white/[0.04] ${i !== filtered.length - 1 ? "border-b border-white/5" : ""}`}>
+              {row.getVisibleCells().map((cell) => (<div key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>))}
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <div className="px-5 py-16 text-center">
+              <p className="font-display text-2xl font-black text-white">Сигнал не найден</p>
+              <p className="label mt-2 text-[#6B7268]">Измени параметры поиска</p>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -54,9 +206,15 @@ function RowActions({ server }: { server: ServerRow }) {
   const label = voteState === "voted" ? "Принято" : voteState === "dup" ? "Уже голосовал" : voteState === "limit" ? "Лимит" : voteState === "error" ? "Ошибка" : "Голос";
   return (
     <div className="flex items-center justify-end gap-2">
-      <button onClick={copy} className="grid h-8 w-8 place-items-center rounded-md border border-[#161A17]/10 hover:bg-[#F2F1EA]" title="Скопировать IP">{copied ? <Check className="h-4 w-4 text-[#0E2A1F]" /> : <Copy className="h-4 w-4 text-[#6B7268]" />}</button>
-      <a href={`steam://connect/${server.address}:${server.port}`} className="grid h-8 w-8 place-items-center rounded-md border border-[#161A17]/10 hover:bg-[#F2F1EA]" title="Подключиться через Steam"><Play className="h-4 w-4 text-[#6B7268]" /></a>
-      <button onClick={vote} className={`flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-bold uppercase tracking-wide ${voteState === "voted" ? "bg-[#C9F24D] text-[#0E2A1F]" : "bg-[#0E2A1F] text-[#F2F1EA] hover:bg-[#143828]"}`}>{label}</button>
+      <button onClick={copy} className="grid h-9 w-9 place-items-center rounded-md border border-white/10 transition hover:bg-white/5" title="Скопировать IP">
+        {copied ? <Check className="h-4 w-4 text-[#34D399]" /> : <Copy className="h-4 w-4 text-[#9AA3AF]" />}
+      </button>
+      <a href={`steam://connect/${server.address}:${server.port}`} className="grid h-9 w-9 place-items-center rounded-md border border-white/10 transition hover:bg-white/5" title="Подключиться через Steam">
+        <Play className="h-4 w-4 text-[#9AA3AF]" />
+      </a>
+      <button onClick={vote} className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-bold uppercase tracking-wide transition ${voteState === "voted" ? "bg-[#10B981]/20 text-[#34D399] ring-1 ring-[#10B981]/40" : "bg-[#10B981] text-black hover:bg-[#34D399]"}`}>
+        {label}
+      </button>
     </div>
   );
 }

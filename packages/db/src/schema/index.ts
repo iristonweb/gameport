@@ -53,6 +53,7 @@ export const servers = pgTable('servers', {
   nextWipeDate: timestamp('next_wipe_date'),
   description: text('description'),
   logo: text('logo'),
+  banner: text('banner'),
   votes: integer('votes').default(0),
   pingMs: integer('ping_ms'),
   activityScore: real('activity_score').default(0),
