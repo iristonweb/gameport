@@ -1,36 +1,33 @@
-import { db } from "../../../packages/db/src/client";
-import { servers, games, serverStatusSnapshots } from "../../../packages/db/src/schema";
-import { eq, desc, gte, and } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { and, desc, eq, gte } from "drizzle-orm";
+import { ArrowLeft, Trophy, Map, Clock, Shield, Activity, ShoppingBag } from "lucide-react";
 import OnlineChart, { type Point } from "@/components/servers/OnlineChart";
 import ServerActions from "@/components/servers/ServerActions";
 import ServerVoteButton from "@/components/servers/ServerVoteButton";
-import { ArrowLeft, Trophy, Map, Clock, Shield, Activity, ShoppingBag } from "lucide-react";
-import Link from "next/link";
+import { loadServerSafe } from "@/lib/catalog";
+import { db } from "../../../packages/db/src/client";
+import { serverStatusSnapshots } from "../../../packages/db/src/schema";
 export const metadata = { title: "Сервер - GAMEPORT" };
-export const revalidate = 60;
-async function getServer(id: string) {
-  const rows = await db.select({ s: servers, g: games }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(eq(servers.id, id)).limit(1);
-  if (rows.length === 0) return null;
-  const snaps = await db.select({ timestamp: serverStatusSnapshots.timestamp, players: serverStatusSnapshots.players }).from(serverStatusSnapshots)
-    .where(and(eq(serverStatusSnapshots.serverId, id), gte(serverStatusSnapshots.timestamp, new Date(Date.now() - 24 * 3600000))))
-    .orderBy(desc(serverStatusSnapshots.timestamp)).limit(288);
-  const points: Point[] = snaps.reverse().map((p) => ({ t: new Date(p.timestamp).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }), players: p.players }));
-  const { s, g } = rows[0];
-  return {
-    id: s.id, name: s.name, address: s.address, port: s.port, gameName: g?.name ?? "Игра",
-    map: s.map ?? "-", mode: s.gameMode ?? "-", players: s.currentPlayers ?? 0, maxPlayers: s.maxPlayers ?? 0,
-    votes: s.votes ?? 0, online: s.status === "online", vip: !!s.isVip, pingMs: s.pingMs ?? null,
-    logo: s.logo ?? null, banner: s.banner ?? null,
-    description: s.description ?? "Описание сервера пока не добавлено владельцем.",
-    checked: s.updatedAt ? s.updatedAt.toLocaleString("ru-RU") : "ещё не проверялся", points,
-  };
-}
+export const dynamic = "force-dynamic";
 export default async function ServerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = await getServer(id);
+  const { server: s } = await loadServerSafe(id);
   if (!s) notFound();
-  const peak = s.points.length ? Math.max(...s.points.map((p) => p.players)) : 0;
+  let points: Point[] = [];
+  try {
+    const snaps = await db
+      .select({ timestamp: serverStatusSnapshots.timestamp, players: serverStatusSnapshots.players })
+      .from(serverStatusSnapshots)
+      .where(and(eq(serverStatusSnapshots.serverId, id), gte(serverStatusSnapshots.timestamp, new Date(Date.now() - 24 * 3600000))))
+      .orderBy(desc(serverStatusSnapshots.timestamp))
+      .limit(288);
+    points = snaps.reverse().map((p) => ({
+      t: new Date(p.timestamp).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+      players: p.players,
+    }));
+  } catch {}
+  const peak = points.length ? Math.max(...points.map((p) => p.players)) : 0;
   const pct = s.maxPlayers ? Math.min(100, (s.players / s.maxPlayers) * 100) : 0;
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
@@ -75,7 +72,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             </div>
             <p className="label text-[#6B7268]">Пик: {peak} игроков</p>
           </div>
-          <OnlineChart points={s.points} />
+          <OnlineChart points={points} />
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <ServerVoteButton serverId={s.id} />
             <Link href={`/servers/${s.id}/credits-shop`} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-5 py-3 text-base font-black text-[#F59E0B] transition hover:bg-[#F59E0B]/20">
@@ -93,10 +90,8 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
               <Meta icon={<Activity className="h-4 w-4" />} k="Задержка" v={s.pingMs != null ? `${s.pingMs} мс` : "-"} />
               <Meta icon={<Shield className="h-4 w-4" />} k="Статус" v={s.vip ? "VIP · Проверен" : "Проверен"} />
             </div>
-            <div className="mt-4">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#C9F24D]" style={{ width: `${pct}%` }} />
-              </div>
+            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#C9F24D]" style={{ width: `${pct}%` }} />
             </div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#121214] p-6">
