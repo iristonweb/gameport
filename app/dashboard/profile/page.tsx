@@ -53,7 +53,7 @@ export default async function ProfilePage({
   const telegramConfigured = !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_USERNAME && process.env.TELEGRAM_CHANNEL_IDS);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gameport-brown.vercel.app";
   let socialBonusVotes = 0;
-  try { socialBonusVotes = await getSocialBonusVotes(session.id); } catch {}
+  try { socialBonusVotes = Number(await getSocialBonusVotes(session.id)) || 0; } catch {}
   const error = sp.error ? ERRORS[sp.error] ?? "Неизвестная ошибка." : null;
   const bindHref = "/api/auth/steam/login?next=" + encodeURIComponent("/dashboard/profile");
   return (
