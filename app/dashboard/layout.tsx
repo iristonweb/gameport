@@ -12,6 +12,7 @@ const ITEMS: NavItem[] = [
   { href: "/dashboard/projects", label: "Серверы", iconName: "server" },
   { href: "/dashboard/shop", label: "Магазин", iconName: "shopping-bag" },
   { href: "/dashboard/wallet", label: "Кошелёк", iconName: "credit-card" },
+  { href: "/dashboard/credits-shop", label: "Магазин кредитов", iconName: "shopping-bag" },
   { href: "/dashboard/billing", label: "Биллинг", iconName: "credit-card" },
   { href: "/dashboard/subscriptions", label: "Подписки", iconName: "gift" },
   { href: "/dashboard/tickets", label: "Тикеты", iconName: "file-text" },
