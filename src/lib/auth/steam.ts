@@ -7,7 +7,7 @@ const STATE_TTL_MS = 10 * 60 * 1000;
 
 function authSecret(): string {
   const s = process.env.AUTH_SECRET;
-  if (!s || s.length < 32) throw new Error("AUTH_SECRET missing or too short (32+ chars)");
+  if (!s || s.length < 32) throw new Error("Интеграция временно недоступна. Попробуй позже.");
   return s;
 }
 

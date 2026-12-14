@@ -137,10 +137,10 @@ async function rawSourceRconWithRow(row: any, command: string, delayMs: number):
   const rconPort = Number(row?.rconPort ?? (gamePort > 0 ? gamePort + 1 : 0));
   const password = String(row?.rconPassword ?? "");
   if (!host || !rconPort) {
-    return { success: false, error: "RCON_TARGET_MISSING" };
+    return { success: false, error: "Интеграция временно недоступна. Попробуй позже." };
   }
   if (!password) {
-    return { success: false, error: "RCON_NOT_CONFIGURED" };
+    return { success: false, error: "Интеграция временно недоступна. Попробуй позже." };
   }
   await sleep(delayMs);
   return new Promise<RconResult>((resolve) => {
@@ -150,7 +150,7 @@ async function rawSourceRconWithRow(row: any, command: string, delayMs: number):
     let loginSent = false;
     const requestId = 1;
     const socket = net.createConnection({ host, port: rconPort });
-    const timer = setTimeout(() => finish({ success: false, error: "RCON_TIMEOUT" }), 8000);
+    const timer = setTimeout(() => finish({ success: false, error: "Интеграция временно недоступна. Попробуй позже." }), 8000);
     function finish(result: RconResult) {
       if (settled) return;
       settled = true;
@@ -167,7 +167,7 @@ async function rawSourceRconWithRow(row: any, command: string, delayMs: number):
       while (buffer.length >= 4) {
         const size = buffer.readInt32LE(0);
         if (size < 10 || size > 1_048_576) {
-          finish({ success: false, error: "RCON_BAD_PACKET" });
+          finish({ success: false, error: "Интеграция временно недоступна. Попробуй позже." });
           return;
         }
         if (buffer.length < size + 4) return;
@@ -178,7 +178,7 @@ async function rawSourceRconWithRow(row: any, command: string, delayMs: number):
         const body = packet.subarray(8, Math.max(8, packet.length - 2)).toString("utf8");
         if (type === 2) {
           if (id === -1) {
-            finish({ success: false, error: "RCON_AUTH_FAILED" });
+            finish({ success: false, error: "Интеграция временно недоступна. Попробуй позже." });
             return;
           }
           if (!loginSent) {
@@ -206,7 +206,7 @@ async function rawSourceRconWithRow(row: any, command: string, delayMs: number):
       if (response.trim()) {
         finish({ success: true, output: response.trim() });
       } else {
-        finish({ success: false, error: "RCON_CLOSED" });
+        finish({ success: false, error: "Интеграция временно недоступна. Попробуй позже." });
       }
     });
   });

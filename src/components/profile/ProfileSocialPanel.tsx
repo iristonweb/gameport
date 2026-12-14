@@ -37,7 +37,6 @@ export default function ProfileSocialPanel(props: Props) {
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         message?: string;
-        member?: boolean;
         bonusVotesToday?: number;
         cap?: number;
       };
@@ -51,19 +50,15 @@ export default function ProfileSocialPanel(props: Props) {
       }
       if (!res.ok) {
         if (data.error === "NOT_MEMBER") {
-          setErr(
-            provider === "discord"
-              ? "Ты не состоишь в нужных Discord-серверах."
-              : "Ты не подписан на нужные Telegram-каналы."
-          );
+          setErr(provider === "discord"
+            ? "Ты не состоишь в нашем Discord-сервере. Вступи и проверь снова."
+            : "Ты не подписан на наш Telegram-канал. Подпишись и проверь снова.");
           return;
         }
-        setErr(data.message ?? data.error ?? "Не удалось проверить бонус");
+        setErr("Не удалось проверить бонус. Попробуй позже.");
         return;
       }
-      setMsg(
-        `Бонус активен: ${data.bonusVotesToday ?? 0} из ${data.cap ?? props.socialBonusCap} дополнительных голосов сегодня.`
-      );
+      setMsg(`Бонус активен: ${data.bonusVotesToday ?? 0} из ${data.cap ?? props.socialBonusCap} дополнительных голосов сегодня.`);
       router.refresh();
     } catch {
       setErr("Сетевая ошибка проверки");
@@ -78,12 +73,12 @@ export default function ProfileSocialPanel(props: Props) {
         <h2 className="font-display text-xl font-black text-white">Сообщество и бонусы</h2>
       </div>
       <p className="mb-5 text-sm text-[#9AA3AF]">
-        Привяжи Discord и Telegram, проверяй подписку/участие и получай дополнительные голоса.
-        Бонус влияет только на игровые действия при привязанном Steam.
+        Привяжи Discord и Telegram, вступи в наше сообщество и получай дополнительные голоса за серверы.
+        Бонус работает только при привязанном Steam.
       </p>
       {!props.steamBound && (
         <div className="mb-5 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3 text-sm font-bold text-[#F59E0B]">
-          Steam не привязан. Привязку можно пройти выше, бонусы будут начисляться после привязки.
+          Steam не привязан. Привяжи его выше - после этого бонусы начнут начисляться.
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -93,9 +88,7 @@ export default function ProfileSocialPanel(props: Props) {
             <h3 className="font-display text-lg font-black text-white">Discord</h3>
           </div>
           {props.discordBound ? (
-            <p className="text-sm text-[#34D399]">
-              Привязан: {props.discordUsername ?? props.discordId}
-            </p>
+            <p className="text-sm text-[#34D399]">Привязан: {props.discordUsername ?? props.discordId}</p>
           ) : (
             <p className="text-sm text-[#9AA3AF]">Не привязан.</p>
           )}
@@ -109,7 +102,7 @@ export default function ProfileSocialPanel(props: Props) {
               </a>
             ) : (
               <span className="inline-flex min-h-[44px] items-center rounded-md border border-white/10 bg-white/5 px-4 py-2.5 text-base font-bold text-[#9AA3AF]">
-                Discord не настроен
+                Скоро будет доступно
               </span>
             )}
             <button
@@ -132,11 +125,6 @@ export default function ProfileSocialPanel(props: Props) {
               </a>
             )}
           </div>
-          {!props.discordConfigured && (
-            <p className="mt-3 text-xs text-[#6B7268]">
-              Discord-вход и интеграции временно недоступны. Используй Steam или email/пароль.
-            </p>
-          )}
         </div>
         <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
           <div className="mb-3 flex items-center gap-2">
@@ -144,9 +132,7 @@ export default function ProfileSocialPanel(props: Props) {
             <h3 className="font-display text-lg font-black text-white">Telegram</h3>
           </div>
           {props.telegramBound ? (
-            <p className="text-sm text-[#34D399]">
-              Привязан: @{props.telegramUsername ?? "unknown"}
-            </p>
+            <p className="text-sm text-[#34D399]">Привязан: @{props.telegramUsername ?? "unknown"}</p>
           ) : (
             <p className="text-sm text-[#9AA3AF]">Не привязан.</p>
           )}
@@ -155,7 +141,7 @@ export default function ProfileSocialPanel(props: Props) {
               <TelegramLoginWidget botUsername={props.telegramBotUsername} siteUrl={props.siteUrl} />
             ) : (
               <span className="inline-flex min-h-[44px] items-center rounded-md border border-white/10 bg-white/5 px-4 py-2.5 text-base font-bold text-[#9AA3AF]">
-                Telegram не настроен
+                Скоро будет доступно
               </span>
             )}
           </div>
@@ -170,11 +156,6 @@ export default function ProfileSocialPanel(props: Props) {
               Проверить бонус
             </button>
           </div>
-          {!props.telegramConfigured && (
-            <p className="mt-3 text-xs text-[#6B7268]">
-              Нужны TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_CHANNEL_IDS. Бот должен быть админом в каналах.
-            </p>
-          )}
         </div>
       </div>
       <div className="mt-5 rounded-lg border border-white/10 bg-[#121214] p-4">
@@ -183,16 +164,10 @@ export default function ProfileSocialPanel(props: Props) {
           {props.socialBonusVotes} <span className="text-base text-[#9AA3AF]">/ {props.socialBonusCap}</span>
         </p>
         {msg && <p className="mt-2 text-sm font-bold text-[#34D399]">{msg}</p>}
-        {err && (
-          <p className="mt-2 text-sm font-bold text-[#FFB3B3]" role="alert">
-            {err}
-          </p>
-        )}
+        {err && <p className="mt-2 text-sm font-bold text-[#FFB3B3]" role="alert">{err}</p>}
         {!props.steamBound && (
           <p className="mt-2 text-sm text-[#9AA3AF]">
-            <Link href="/dashboard/profile" className="font-bold text-[#FF6A00] hover:underline">
-              Привязать Steam
-            </Link>
+            <Link href="/dashboard/profile" className="font-bold text-[#FF6A00] hover:underline">Привязать Steam</Link>
           </p>
         )}
       </div>

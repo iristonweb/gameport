@@ -21,7 +21,7 @@ async function isDiscordMember(discordId: string): Promise<{ member: boolean; er
   const botToken = process.env.DISCORD_BOT_TOKEN;
   const guilds = listEnv(process.env.DISCORD_GUILD_IDS);
   if (!botToken || guilds.length === 0) {
-    return { member: false, error: "DISCORD_CONFIG_MISSING" };
+    return { member: false, error: "Интеграция временно недоступна. Попробуй позже." };
   }
   for (const guild of guilds) {
     try {
@@ -31,10 +31,10 @@ async function isDiscordMember(discordId: string): Promise<{ member: boolean; er
       );
       if (res.status === 200) return { member: true };
       if (res.status === 401 || res.status === 403) {
-        return { member: false, error: "DISCORD_BOT_MISSING_ACCESS" };
+        return { member: false, error: "Интеграция временно недоступна. Попробуй позже." };
       }
     } catch {
-      return { member: false, error: "DISCORD_UNREACHABLE" };
+      return { member: false, error: "Интеграция временно недоступна. Попробуй позже." };
     }
   }
   return { member: false };
@@ -43,7 +43,7 @@ async function isTelegramMember(telegramId: string): Promise<{ member: boolean; 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const channels = listEnv(process.env.TELEGRAM_CHANNEL_IDS);
   if (!botToken || channels.length === 0) {
-    return { member: false, error: "TELEGRAM_CONFIG_MISSING" };
+    return { member: false, error: "Интеграция временно недоступна. Попробуй позже." };
   }
   for (const channel of channels) {
     try {
@@ -64,7 +64,7 @@ async function isTelegramMember(telegramId: string): Promise<{ member: boolean; 
         continue;
       }
     } catch {
-      return { member: false, error: "TELEGRAM_UNREACHABLE" };
+      return { member: false, error: "Интеграция временно недоступна. Попробуй позже." };
     }
   }
   return { member: false };
@@ -96,12 +96,12 @@ export async function POST(req: NextRequest) {
   let membership: { member: boolean; error?: string };
   if (provider === "discord") {
     if (!row.discordId) {
-      return NextResponse.json({ error: "DISCORD_NOT_BOUND" }, { status: 409 });
+      return NextResponse.json({ error: "Интеграция временно недоступна. Попробуй позже." }, { status: 409 });
     }
     membership = await isDiscordMember(String(row.discordId));
   } else {
     if (!row.telegramId) {
-      return NextResponse.json({ error: "TELEGRAM_NOT_BOUND" }, { status: 409 });
+      return NextResponse.json({ error: "Интеграция временно недоступна. Попробуй позже." }, { status: 409 });
     }
     membership = await isTelegramMember(String(row.telegramId));
   }

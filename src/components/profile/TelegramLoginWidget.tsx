@@ -28,11 +28,7 @@ export default function TelegramLoginWidget({ botUsername, siteUrl }: Props) {
     };
   }, [botUsername, siteUrl]);
   if (!botUsername) {
-    return (
-      <p className="text-sm text-[#9AA3AF]">
-        Telegram-бот не настроен. Нужны TELEGRAM_BOT_USERNAME и TELEGRAM_BOT_TOKEN.
-      </p>
-    );
+    return <p className="text-sm text-[#9AA3AF]">Telegram-привязка скоро будет доступна.</p>;
   }
   return <div ref={ref} className="min-h-[44px]" />;
 }

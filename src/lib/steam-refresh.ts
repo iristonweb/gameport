@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../../packages/db/src/schema";
@@ -12,7 +12,7 @@ const CATALOG: Record<string, number> = {
 };
 export async function refreshFromSteam(limitPerGame = 20): Promise<{ games: number; servers: number }> {
   const key = process.env.AUTH_STEAM_API_KEY;
-  if (!key) throw new Error("AUTH_STEAM_API_KEY not set");
+  if (!key) throw new Error("Интеграция временно недоступна. Попробуй позже.");
   const gameRows = await db.select().from(games);
   let total = 0; let touched = 0;
   const fetched = await Promise.all(gameRows.map(async (g) => {

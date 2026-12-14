@@ -6,7 +6,7 @@ import { createDecipheriv } from "node:crypto";
 
 const ENC_KEY = process.env.RCON_ENCRYPTION_KEY;
 function decryptRcon(ciphertext: string): string {
-  if (!ENC_KEY) throw new Error("RCON_ENCRYPTION_KEY not set");
+  if (!ENC_KEY) throw new Error("Интеграция временно недоступна. Попробуй позже.");
   const buf = Buffer.from(ciphertext, "base64");
   const d = createDecipheriv("aes-256-gcm", Buffer.from(ENC_KEY, "hex"), buf.subarray(0, 16));
   d.setAuthTag(buf.subarray(16, 32));

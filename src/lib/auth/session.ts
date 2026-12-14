@@ -12,7 +12,7 @@ export type SessionUser = {
 };
 function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 32) throw new Error("AUTH_SECRET missing or too short (32+ chars)");
+  if (!secret || secret.length < 32) throw new Error("Интеграция временно недоступна. Попробуй позже.");
   return new TextEncoder().encode(secret);
 }
 export async function createSessionToken(user: SessionUser): Promise<string> {
