@@ -15,6 +15,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
   const router = useRouter();
   const [sorting, setSorting] = useState<SortingState>([{ id: "players", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [visible, setVisible] = useState(50);
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
   const showcase = useMemo(() => rows.filter((r) => r.vip || r.banner).slice(0, 3), [rows]);
   const state = loadError ? "error" : rows.length === 0 ? "empty" : "ok";
@@ -93,6 +94,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
     getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(),
   });
   const filtered = table.getFilteredRowModel().rows;
+  const shown = filtered.slice(0, visible);
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-catalog-state={state}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
@@ -190,12 +192,18 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               </button>
             ))}
           </div>
-          {filtered.map((row, i) => (
-            <div key={row.id} className={`grid min-w-[900px] grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_150px] items-center gap-4 px-5 py-4 transition hover:bg-white/[0.04] ${i !== filtered.length - 1 ? "border-b border-white/5" : ""}`}>
+          {shown.map((row, i) => (
+            <div key={row.id} className={`grid min-w-[900px] grid-cols-[minmax(280px,2fr)_140px_120px_90px_110px_150px] items-center gap-4 px-5 py-4 transition hover:bg-white/[0.04] ${i !== shown.length - 1 ? "border-b border-white/5" : ""}`}>
               {row.getVisibleCells().map((cell) => (<div key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>))}
             </div>
           ))}
-          {filtered.length === 0 && (
+          {visible < filtered.length && (
+            <div className="border-t border-white/10 p-4 text-center">
+              <button onClick={() => setVisible((v) => v + 50)} className="inline-flex min-h-[44px] items-center rounded-md border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-bold text-white transition hover:border-[#10B981]/50">
+                Показать ещё 50 из {filtered.length}
+              </button>
+            </div>
+          )}          {filtered.length === 0 && (
             <div className="px-5 py-16 text-center">
               <p className="font-display text-2xl font-black text-white">Сигнал не найден</p>
               <p className="label mt-2 text-[#6B7268]">Измени параметры поиска</p>
