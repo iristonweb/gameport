@@ -49,3 +49,5 @@ out
 .env.local
 .env*.local
 .archive/
+
+.env.prod-check
