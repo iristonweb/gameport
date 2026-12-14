@@ -1,20 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname === "/api/v1.1/me/avatar" || pathname.startsWith("/api/v1.1/me/avatar/")) {
     return NextResponse.json(
-      {
-        error: "AVATAR_UPLOAD_DISABLED",
-        message: "GAMEPORT использует Steam-аватар. Загрузка своего аватара отключена на текущем этапе.",
-      },
-      {
-        status: 410,
-        headers: {
-          "cache-control": "no-store",
-          "x-gameport-avatar-disabled": "1",
-        },
-      }
+      { error: "AVATAR_UPLOAD_DISABLED", message: "GAMEPORT использует Steam-аватар. Загрузка своего аватара отключена." },
+      { status: 410, headers: { "cache-control": "no-store", "x-gameport-avatar-disabled": "1" } }
     );
   }
   if (pathname.startsWith("/dashboard")) {
@@ -29,9 +20,5 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/api/v1.1/me/avatar",
-    "/api/v1.1/me/avatar/:path*",
-  ],
+  matcher: ["/dashboard/:path*", "/api/v1.1/me/avatar", "/api/v1.1/me/avatar/:path*"],
 };
