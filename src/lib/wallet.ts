@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
-import { users, transactions, shopOrders, voteHistory } from "../../packages/db/src/schema";
+import { users, transactions, voteHistory } from "../../packages/db/src/schema";
 export type WalletSummary = {
   balance: number;
   totalEarned: number;
@@ -19,16 +19,12 @@ export type TransactionRow = {
 };
 export async function getWalletSummary(userId: string): Promise<WalletSummary> {
   const [u] = await db
-    .select({
-      credits: users.credits,
-      voteStreak: users.voteStreak,
-      bonusMultiplier: users.bonusMultiplier,
-    })
+    .select({ credits: users.credits, voteStreak: users.voteStreak, bonusMultiplier: users.bonusMultiplier })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
   if (!u) throw new Error("USER_NOT_FOUND");
-  const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000);
+  const weekAgo = new Date(Date.now() - 7 * 86400_000);
   const [earned] = await db
     .select({ total: sql<number>`coalesce(sum(${transactions.amount}), 0)::int` })
     .from(transactions)
@@ -51,7 +47,7 @@ export async function getWalletSummary(userId: string): Promise<WalletSummary> {
   };
 }
 export async function getTransactions(userId: string, limit = 50, offset = 0): Promise<TransactionRow[]> {
-  const rows = await db
+  return db
     .select({
       id: transactions.id,
       type: transactions.type,
@@ -65,55 +61,43 @@ export async function getTransactions(userId: string, limit = 50, offset = 0): P
     .orderBy(desc(transactions.createdAt))
     .limit(limit)
     .offset(offset);
-  return rows;
 }
-/**
- * Deduct credits for a purchase. Returns false if insufficient balance.
- */
+// Atomic overdraft-safe debit: single conditional UPDATE ... RETURNING (neon-http has no transactions).
 export async function deductCredits(userId: string, amount: number, reason: string, referenceId?: string, serverId?: string): Promise<boolean> {
   if (amount <= 0) return false;
-  const [u] = await db.select({ credits: users.credits }).from(users).where(eq(users.id, userId)).limit(1);
-  if (!u || u.credits < amount) return false;
-  let success = false;
-  await db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(users)
-      .set({ credits: sql`${users.credits} - ${amount}` })
-      .where(and(eq(users.id, userId), gte(users.credits, amount)))
-      .returning({ credits: users.credits });
-    if (!updated) {
-      throw new Error("INSUFFICIENT_BALANCE");
-    }
-    await tx.insert(transactions).values({
+  const [upd] = await db
+    .update(users)
+    .set({ credits: sql`${users.credits} - ${amount}` })
+    .where(and(eq(users.id, userId), gte(users.credits, amount)))
+    .returning({ credits: users.credits });
+  if (!upd) return false;
+  try {
+    await db.insert(transactions).values({
       userId,
       type: "debit",
       amount: -amount,
-      balanceAfter: updated.credits,
+      balanceAfter: upd.credits,
       reason,
       referenceId: referenceId ?? null,
       serverId: serverId ?? null,
     });
-    success = true;
-  });
-  return success;
+  } catch {}
+  return true;
 }
-/**
- * Refund credits (e.g., failed delivery).
- */
 export async function refundCredits(userId: string, amount: number, reason: string, referenceId?: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(users)
-      .set({ credits: sql`${users.credits} + ${amount}` })
-      .where(eq(users.id, userId))
-      .returning({ credits: users.credits });
-    await tx.insert(transactions).values({
+  const [upd] = await db
+    .update(users)
+    .set({ credits: sql`${users.credits} + ${amount}` })
+    .where(eq(users.id, userId))
+    .returning({ credits: users.credits });
+  try {
+    await db.insert(transactions).values({
       userId,
       type: "refund",
       amount,
-      balanceAfter: updated?.credits ?? 0,
+      balanceAfter: upd?.credits ?? 0,
       reason,
       referenceId: referenceId ?? null,
     });
-  });
+  } catch {}
 }

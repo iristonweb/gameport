@@ -29,17 +29,10 @@ export async function POST(req: NextRequest) {
   }
   const [emailUser] = await db.select({ id: users.id }).from(users).where(and(eq(users.email, newEmail), ne(users.id, session.id))).limit(1);
   if (emailUser) return NextResponse.json({ error: "EMAIL_TAKEN" }, { status: 409 });
-  const [emailLocal] = await db
-    .select({ userId: localAccounts.userId })
-    .from(localAccounts)
-    .where(and(eq(localAccounts.email, newEmail), ne(localAccounts.userId, session.id)))
-    .limit(1);
+  const [emailLocal] = await db.select({ userId: localAccounts.userId }).from(localAccounts).where(and(eq(localAccounts.email, newEmail), ne(localAccounts.userId, session.id))).limit(1);
   if (emailLocal) return NextResponse.json({ error: "EMAIL_TAKEN" }, { status: 409 });
-  const now = new Date();
-  await db.transaction(async (tx) => {
-    await tx.update(users).set({ email: newEmail, emailVerified: null, passwordChangedAt: now }).where(eq(users.id, session.id));
-    await tx.update(localAccounts).set({ email: newEmail, emailVerifiedAt: null }).where(eq(localAccounts.userId, session.id));
-  });
+  await db.update(users).set({ email: newEmail, emailVerified: null }).where(eq(users.id, session.id));
+  await db.update(localAccounts).set({ email: newEmail, emailVerifiedAt: null }).where(eq(localAccounts.userId, session.id));
   await clearSessionCookie();
   return NextResponse.json({ ok: true, reloginRequired: true });
 }

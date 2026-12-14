@@ -34,10 +34,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "INVALID_CURRENT_PASSWORD" }, { status: 401 });
   }
   const now = new Date();
-  await db.transaction(async (tx) => {
-    await tx.update(localAccounts).set({ passwordHash: hashPassword(newPassword) }).where(eq(localAccounts.userId, session.id));
-    await tx.update(users).set({ passwordChangedAt: now }).where(eq(users.id, session.id));
-  });
+  await db.update(localAccounts).set({ passwordHash: hashPassword(newPassword) }).where(eq(localAccounts.userId, session.id));
+  await db.update(users).set({ passwordChangedAt: now }).where(eq(users.id, session.id));
   await clearSessionCookie();
   return NextResponse.json({ ok: true, reloginRequired: true });
 }
