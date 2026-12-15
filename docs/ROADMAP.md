@@ -9,3 +9,9 @@ I5 API v1.1: OpenAPI-контракт; rate-limit/HMAC аудит; синхро�
 I6 Perf/SEO/a11y/mobile/PWA/observability: Lighthouse>=90, meta/OG, focus/aria, touch, Sentry, CI green, домен/алиас.
 
 Правило: каждая итерация = малые коммиты + pnpm build + деплой + скрин-проверка; откат через backup-ветку; никаких слепых replace.
+
+## Дополнение v2 (запрос: массовый RU-импорт + админка/главная)
+I2b Массовый импорт: seed games (RU-популярные ~50) с steamAppId + isFeatured; поднять limitPerGame (200+); частый поллинг (GitHub Actions */10, т.к. Hobby cron = раз в сутки); наполнить servers по всем играм; убрать 0-серверные игры.
+I3a Админка+главная: починить видимость users и прочих ресурсов в /admin ([resource] route + role/ADMIN_STEAM_ID/ADMIN_EMAILS); вернуть игры+серверы на главную (isFeatured / getData catch).
+Приёмка I2b: /games все игры с ненулевыми счётчиками; /servers большой каталог; топ главной = разные игры.
+Приёмка I3a: /admin users непустой; главная игры+серверы видны.
