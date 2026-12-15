@@ -17,3 +17,5 @@ LCP/CLS оптимизация; meta/OG/canonical; sitemap/robots; aria/focus/co
 
 ## I7 Observability/CI
 Sentry/error-boundary; structured logs; CI build+typecheck+test green; backup-ветки перед каждой итерацией; домен/алиас зафиксировать.
+
+## Статус: I2b-MAX DONE (79580 servers / 55 games). След: I2c home per-game diversity, I3 visual, I5 blog XSS sanitize.

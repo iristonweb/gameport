@@ -234,3 +234,15 @@ summary,
 .bg-\[\#FF6A00\]{color:#0D1110;}
 .hover\:bg-\[\#FF6A00\]:hover{background-color:#FF8533 !important;}
 /* GAMEPORT_I1_UNIFY end */
+/* GAMEPORT_I3_POLISH begin : premium feel, palette preserved (#0D1110 + #FF6A00) */
+:root{ color-scheme: dark; }
+html{ scroll-behavior:smooth; }
+body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+::selection{ background:#FF6A00; color:#0D1110; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:#0D1110; }
+::-webkit-scrollbar-thumb{ background:#2A2A2E; border-radius:8px; border:2px solid #0D1110; }
+::-webkit-scrollbar-thumb:hover{ background:#FF6A00; }
+:focus-visible{ outline:2px solid #FF6A00; outline-offset:2px; border-radius:4px; }
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+/* GAMEPORT_I3_POLISH end */
