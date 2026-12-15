@@ -1,4 +1,6 @@
-﻿import "dotenv/config";
+﻿import { config } from "dotenv";
+config({ path: ".env.local" });
+config({ path: ".env" });
 import { sql, inArray } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../packages/db/src/schema";
