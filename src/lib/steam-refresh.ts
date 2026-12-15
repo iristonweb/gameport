@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../../packages/db/src/schema";
@@ -16,7 +16,7 @@ export async function refreshFromSteam(limitPerGame = 20): Promise<{ games: numb
   const gameRows = await db.select().from(games);
   let total = 0; let touched = 0;
   const fetched = await Promise.all(gameRows.map(async (g) => {
-    const appId = CATALOG[g.slug];
+    const appId = g.steamAppId ?? CATALOG[g.slug];
     if (!appId) return null;
     const u = new URL("https://api.steampowered.com/IGameServersService/GetServerList/v1/");
     u.searchParams.set("key", key);

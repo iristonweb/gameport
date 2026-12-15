@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowUpRight, Shield, Flame } from "lucide-react";
 import { count, desc, eq, sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
@@ -12,6 +12,7 @@ import path from "node:path";
 const heroRaster = [".png", ".jpg", ".jpeg", ".webp"].map((e) => "/hero-survival" + e).find((u) => existsSync(path.join(process.cwd(), "public", u.slice(1)))) ?? null;
 
 const MARQUEE = ["RUST", "DAYZ", "COUNTER-STRIKE 2", "S.T.A.L.K.E.R. 2", "7 DAYS TO DIE", "ARK", "PROJECT ZOMBOID", "SQUAD", "VALHEIM", "GARRY'S MOD", "UNTURNED", "CONAN EXILES"];
+function pickPerGame<T extends { s: { gameId: string } }>(rows: T[], perGame: number, max: number): T[] { const seen = new Map<string, number>(); const out: T[] = []; for (const r of rows) { const k = r.s.gameId; const n = seen.get(k) ?? 0; if (n >= perGame) continue; seen.set(k, n + 1); out.push(r); if (out.length >= max) break; } return out; }
 async function getData() {
   try {
     const [totalRow, playersRow, perGame, gRows, sRows, wRows] = await Promise.all([
@@ -19,13 +20,13 @@ async function getData() {
       db.select({ s: sql<number>`coalesce(sum(${servers.currentPlayers}), 0)::int` }).from(servers),
       db.select({ gameId: servers.gameId, n: count() }).from(servers).groupBy(servers.gameId),
       db.select().from(games).where(eq(games.isFeatured, true)).limit(4),
-      db.select({ s: servers, g: games }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).orderBy(desc(servers.currentPlayers)).limit(6),
+      db.select({ s: servers, g: games }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).orderBy(desc(servers.currentPlayers)).limit(60),
       db.select().from(giveaways).where(eq(giveaways.status, "active")).limit(3),
     ]);
     const gm = new Map(perGame.map((r) => [r.gameId, r.n]));
     return {
       games: gRows.map((x) => ({ id: x.id, slug: x.slug, name: x.name, img: x.coverImage ?? steamCover(x.steamAppId), count: gm.get(x.id) ?? 0 })),
-      servers: sRows.map(({ s, g }) => ({ id: s.id, name: s.name, game: (g?.name ?? "Game").toUpperCase(), img: g?.coverImage ?? steamCover(g?.steamAppId), players: s.currentPlayers ?? 0, max: s.maxPlayers ?? 0, online: s.status === "online", ping: s.pingMs })),
+      servers: pickPerGame(sRows, 2, 6).map(({ s, g }) => ({ id: s.id, name: s.name, game: (g?.name ?? "Game").toUpperCase(), img: g?.coverImage ?? steamCover(g?.steamAppId), players: s.currentPlayers ?? 0, max: s.maxPlayers ?? 0, online: s.status === "online", ping: s.pingMs })),
       giveaways: wRows.map((x) => ({ id: x.id, title: x.title, prize: x.prize, joined: x.participants ?? 0 })),
       totalPlayers: playersRow[0]?.s ?? 0,
       totalServers: totalRow[0]?.n ?? 0,
