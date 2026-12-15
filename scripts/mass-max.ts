@@ -4,7 +4,7 @@ config({ path: ".env" });
 import { sql, inArray } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../packages/db/src/schema";
-const G: [string, string, number, string, boolean][] = [
+const G: [string, string, number, "survival" | "fps" | "mmo" | "sandbox" | "strategy" | "rpg", boolean][] = [
  ["rust","Rust",252490,"survival",true],["dayz","DayZ",221100,"survival",true],["cs2","Counter-Strike 2",730,"fps",true],["7dtd","7 Days to Die",251570,"survival",true],["ark","ARK",346110,"survival",true],["project-zomboid","Project Zomboid",108600,"survival",true],["gmod","Garrys Mod",4000,"survival",true],["unturned","Unturned",304930,"survival",true],
  ["valheim","Valheim",892970,"survival",false],["conan","Conan Exiles",440900,"survival",false],["scum","SCUM",513710,"survival",false],["vrising","V Rising",1604030,"survival",false],["enshrouded","Enshrouded",1203620,"survival",false],["palworld","Palworld",1623730,"survival",false],["theforest","The Forest",242760,"survival",false],["sons","Sons of the Forest",1326470,"survival",false],
  ["grounded","Grounded",962130,"survival",false],["raft","Raft",648800,"survival",false],["subnautica","Subnautica",264710,"survival",false],["barotrauma","Barotrauma",602960,"survival",false],["spaceengineers","Space Engineers",244850,"survival",false],["kf2","Killing Floor 2",232090,"fps",false],["insurgency","Insurgency",222880,"fps",false],["rs2","Rising Storm 2",418460,"fps",false],
@@ -21,7 +21,7 @@ async function main() {
     const u=new URL("https://api.steampowered.com/IGameServersService/GetServerList/v1/"); u.searchParams.set("key",key); u.searchParams.set("filter","\\appid\\"+appId); u.searchParams.set("limit","5000");
     let list:any[]=[]; try{ const res=await fetch(u,{signal:AbortSignal.timeout(25000)}); if(res.ok){ const j=await res.json(); list=j?.response?.servers??[]; } }catch{}
     if(!list.length) continue;
-    const seen=new Map<string,any>(); for(const s of list){ if(s&&s.addr&&s.gameport!=null) seen.set(s.addr+":"+s.gameport,s); }
+    const seen=new Map<string,any>(); for(const s of list){ if(s&&s.addr&&s.gameport!=null) seen.set(s.addr.slice(0,s.addr.lastIndexOf(":"))+":"+s.gameport,s); }
     const vals=[...seen.values()].map((s)=>{ const i=s.addr.lastIndexOf(":"); return { gameId:g.id, name:String(s.name||"server").slice(0,120), address:s.addr.slice(0,i), port:Number(s.gameport), currentPlayers:Number(s.players||0), maxPlayers:Number(s.max_players||0), map:s.map??null, gameMode:String(s.gametype||"").split(",")[0]||null, tags:String(s.gametype||"").split(",").slice(0,6), status:"online" as const, updatedAt:new Date() }; });
     for(let i=0;i<vals.length;i+=1000){ await db.insert(servers).values(vals.slice(i,i+1000)).onConflictDoUpdate({target:[servers.address,servers.port],set:{currentPlayers:sql`excluded.current_players`,maxPlayers:sql`excluded.max_players`,map:sql`excluded.map`,status:"online",updatedAt:new Date()}}); }
     const hosts=vals.map(v=>v.address); const ids=await db.select({id:servers.id,address:servers.address}).from(servers).where(inArray(servers.address,hosts)); const by=new Map(ids.map(x=>[x.address,x.id]));
