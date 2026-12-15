@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700;800&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700;800&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -208,3 +208,29 @@ summary,
 .gp-safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
+/* GAMEPORT_I1_UNIFY begin : role-aware legacy->brand (black #0D1110 + orange #FF6A00); emerald kept for status */
+.bg-\[\#F2F1EA\]{background-color:#121214 !important;}
+.text-\[\#F2F1EA\]{color:#9AA3AF !important;}
+.border-\[\#F2F1EA\]{border-color:rgba(255,255,255,.10) !important;}
+.from-\[\#F2F1EA\]{--tw-gradient-from:#121214 !important;}
+.to-\[\#F2F1EA\]{--tw-gradient-to:#121214 !important;}
+.bg-\[\#0E2A1F\]{background-color:#17171A !important;}
+.text-\[\#0E2A1F\]{color:#9AA3AF !important;}
+.border-\[\#0E2A1F\]{border-color:rgba(255,255,255,.10) !important;}
+.hover\:bg-\[\#0E2A1F\]:hover{background-color:#1F1F23 !important;}
+.from-\[\#0E2A1F\]{--tw-gradient-from:#17171A !important;}
+.to-\[\#0E2A1F\]{--tw-gradient-to:#17171A !important;}
+.bg-\[\#C9F24D\]{background-color:#FF6A00 !important;}
+.text-\[\#C9F24D\]{color:#FF6A00 !important;}
+.border-\[\#C9F24D\]{border-color:rgba(255,106,0,.40) !important;}
+.from-\[\#C9F24D\]{--tw-gradient-from:#FF6A00 !important;}
+.to-\[\#C9F24D\]{--tw-gradient-to:#FF6A00 !important;}
+.bg-\[\#F59E0B\]{background-color:#FF6A00 !important;}
+.text-\[\#F59E0B\]{color:#FF6A00 !important;}
+.border-\[\#F59E0B\]{border-color:rgba(255,106,0,.40) !important;}
+.ring-\[\#F59E0B\]{--tw-ring-color:#FF6A00 !important;}
+.from-\[\#F59E0B\]{--tw-gradient-from:#FF6A00 !important;}
+.to-\[\#F59E0B\]{--tw-gradient-to:#FF6A00 !important;}
+.bg-\[\#FF6A00\]{color:#0D1110;}
+.hover\:bg-\[\#FF6A00\]:hover{background-color:#FF8533 !important;}
+/* GAMEPORT_I1_UNIFY end */
