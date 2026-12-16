@@ -1,4 +1,4 @@
-import {
+﻿import {
   pgTable, text, timestamp, integer, boolean, jsonb, uuid, date,
   index, uniqueIndex, pgEnum, real, numeric} from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
@@ -422,3 +422,13 @@ export const shopOrders = pgTable('shop_orders', {
     index('shop_orders_status_idx').on(t.status),
     index('shop_orders_time_idx').on(t.createdAt),
 ]);
+export const subscriptionHistory = pgTable('subscription_history', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id').notNull().references(() => users.id),
+  action: text('action').notNull(), // grant, extend, revoke
+  tier: text('tier').notNull(), // free, premium, pro, max
+  duration: text('duration'), // 1m, 3m, 6m, 1y, or null for revoke
+  grantedBy: text('granted_by').references(() => users.id),
+  reason: text('reason'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
