@@ -4,14 +4,14 @@ import { games, servers } from "../../packages/db/src/schema";
 export type CatalogRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
-  online: boolean; vip: boolean; wipe: string; ping: number | null;
+  online: boolean; vip: boolean; wipe: string; ping: number | null; rating: number;
   logo: string | null; banner: string | null;
 };
 const baseSel = {
   id: servers.id, name: servers.name, address: servers.address, port: servers.port,
   players: servers.currentPlayers, maxPlayers: servers.maxPlayers, map: servers.map,
   mode: servers.gameMode, votes: servers.votes, online: servers.status, vip: servers.isVip,
-  wipe: servers.nextWipeDate, ping: servers.pingMs, gameName: games.name,
+  wipe: servers.nextWipeDate, ping: servers.pingMs, gameName: games.name, rating: servers.activityScore,
 };
 function toRow(r: any): CatalogRow {
   return {
@@ -19,7 +19,7 @@ function toRow(r: any): CatalogRow {
     players: r.players ?? 0, maxPlayers: r.maxPlayers ?? 0, map: r.map ?? "-", mode: r.mode ?? "-",
     votes: r.votes ?? 0, online: r.online === "online", vip: !!r.vip,
     wipe: r.wipe ? new Date(r.wipe).toLocaleDateString("ru-RU") : "-",
-    ping: r.ping ?? null, logo: r.logo ?? null, banner: r.banner ?? null,
+    ping: r.ping ?? null, rating: r.rating ?? 0, logo: r.logo ?? null, banner: r.banner ?? null,
   };
 }
 export async function loadCatalog(limit = 200): Promise<{ rows: CatalogRow[]; tier: number; error: string | null }> {
