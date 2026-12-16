@@ -54,7 +54,7 @@ export default async function Home() {
     WITH ranked AS (
       SELECT s.id,s.name,s.address,s.port,s.status,s.current_players,s.max_players,
              s.map,s.game_mode,s.votes,s.ping_ms,s.is_vip,s.logo,s.banner,s.activity_score,
-             g.name AS game_name,
+             g.name AS game_name, g.cover_image AS game_cover,
              ROW_NUMBER() OVER (PARTITION BY s.game_id
                ORDER BY CASE WHEN s.status='online' THEN 0 ELSE 1 END,
                         COALESCE(s.activity_score,0) DESC,
@@ -164,8 +164,8 @@ function ServerCard({ row, index }: { row: AnyRow; index:number }) {
   const address=txt(row.address); const port=num(row.port); const players=num(row.current_players); const max=num(row.max_players);
   const votes=num(row.votes); const rating=num(row.activity_score); const ping=row.ping_ms==null?null:num(row.ping_ms);
   const online=txt(row.status)==="online"; const vip=flag(row.is_vip);
-  const banner=txt(row.banner); const logo=txt(row.logo); const map=txt(row.map,"-"); const mode=txt(row.game_mode,"-");
-  const pct=max>0?Math.min(100,(players/max)*100):0; const img=banner||logo;
+  const banner=txt(row.banner); const logo=txt(row.logo); const gameCover=txt(row.game_cover); const map=txt(row.map,"-"); const mode=txt(row.game_mode,"-");
+  const pct=max>0?Math.min(100,(players/max)*100):0; const img=banner||logo||gameCover;
   return (
     <Link href={`/servers/${id}`} className="lift card-shadow group relative block animate-fade-in overflow-hidden rounded-xl border border-white/10 bg-[#121214]" style={{ animationDelay:`${index*60}ms` }}>
       <div className="relative h-40 overflow-hidden">
