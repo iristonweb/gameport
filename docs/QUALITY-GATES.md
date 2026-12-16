@@ -1,6 +1,6 @@
-# GAMEPORT Quality Gates After I1 Retry
+# GAMEPORT Quality Gates After I1 Root Cause
 
-Generated: 2026-12-16 17:45:49 +03:00
+Generated: 2026-12-16 17:52:00 +03:00
 
 ## typecheck
 Exit: 0
@@ -18,16 +18,6 @@ Exit: 0
 > @gameport/web@0.1.0 lint C:\projects\GAMEPORT
 > eslint . --config eslint.config.gameport-temp.cjs
 
-
-C:\projects\GAMEPORT\app\dashboard\billing\page.tsx
-  104:5  warning  Unused eslint-disable directive (no problems were reported from 'no-console')
-
-C:\projects\GAMEPORT\src\lib\auth\session-server.ts
-  54:5  warning  Unused eslint-disable directive (no problems were reported from 'no-console')
-
-вњ– 2 problems (0 errors, 2 warnings)
-  0 errors and 2 warnings potentially fixable with the `--fix` option.
-
 ```
 
 ## build
@@ -39,18 +29,18 @@ Exit: 0
 
 в–І Next.js 16.4.6 (Turbopack)
 - Environments: .env.local
-вњ“ Running next.config.ts took 47ms
+вњ“ Running next.config.ts took 44ms
 
   Creating an optimized production build ...
-вњ“ Compiled successfully in 3.7s
+вњ“ Compiled successfully in 3.8s
   Running TypeScript ...
-  Finished TypeScript in 6.1s ...
+  Finished TypeScript in 6.8s ...
   Collecting page data using 7 workers ...
   Generating static pages using 7 workers (0/71) ...
   Generating static pages using 7 workers (17/71) 
   Generating static pages using 7 workers (35/71) 
   Generating static pages using 7 workers (53/71) 
-вњ“ Generating static pages using 7 workers (71/71) in 44s
+вњ“ Generating static pages using 7 workers (71/71) in 46s
   Finalizing page optimization ...
 
 Route (app)

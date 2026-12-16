@@ -101,7 +101,7 @@ export default async function BillingPage() {
     summary = normalizeSummary(rawSummary);
     txns = normalizeTransactions(rawTxns);
   } catch (error) {
-    // eslint-disable-next-line no-console
+     
     console.error("[billing] wallet load failed", error instanceof Error ? error.message : "unknown");
   }
   return (

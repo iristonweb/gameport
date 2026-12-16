@@ -51,7 +51,7 @@ export async function getCheckedSessionUser(): Promise<SessionUser | null> {
     };
   } catch (error) {
     // Fail closed: if DB check fails, do not trust stale JWT.
-    // eslint-disable-next-line no-console
+     
     console.error("[auth] session DB check failed", error instanceof Error ? error.message : "unknown");
     return null;
   }

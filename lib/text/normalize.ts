@@ -1,10 +1,1 @@
-export {
-  normalizeText as normalizeServerName,
-  normalizeText,
-  normalizeNullable,
-  repairMojibake,
-  decodeBufferPossibleCp1251,
-  sanitizeText,
-  hasCyrillic,
-  hasMojibakeSigns,
-} from './encoding';
+export * from '../../src/lib/text/normalize';
