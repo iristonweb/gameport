@@ -1,97 +1,51 @@
-# GAMEPORT Contracts (read-only inspection)
+# GAMEPORT Contracts v2 (read-only)
 
-Generated: 2026-12-16T20:03:32.759Z
+Generated: 2026-12-16T20:08:40.515Z
+
+Auth detector now includes requireAdmin, isOwnerOfServer, verifyKey (previous version produced false negatives).
 
 ## Summary
 - lib modules: 42
 - api routes: 58
-- routes with rate limit: 20
-- routes with zod: 24
-- routes with auth guard: 39
+- with rate limit: 20
+- with zod: 24
+- with auth guard: 41
 - db tables: 30
+- flagged routes: 17
 
-## src/lib/security/rate-limit.ts (authoritative contract)
+## Flagged routes
 
-```ts
-import { createHash } from "node:crypto";
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+| Route | Methods | Flags |
+|---|---|---|
+| app/api/admin/notify-test/route.ts | POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/admin/servers/route.ts | GET,POST,PUT,DELETE | MUTATION_NO_RATE_LIMIT |
+| app/api/admin/upload/route.ts | POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/admin/[resource]/route.ts | GET,POST,PATCH,DELETE | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/auth/discord/callback/route.ts | GET,POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/auth/logout/route.ts | GET,POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/cron/daily-refresh/route.ts | GET,POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/v1/giveaways/[id]/enter/route.ts | POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/v1/premium/autovote/route.ts | PATCH | MUTATION_NO_RATE_LIMIT |
+| app/api/v1/premium/autovote/run/route.ts | POST | MUTATION_NO_ZOD |
+| app/api/v1/server/[id]/reviews/route.ts | POST | MUTATION_NO_RATE_LIMIT |
+| app/api/v1.1/me/avatar/route.ts | GET,POST,PUT,PATCH,DELETE | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/v1.1/promo/apply/route.ts | POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD |
+| app/api/v1.1/server/apikeys/route.ts | GET,POST,DELETE | MUTATION_NO_RATE_LIMIT |
+| app/api/v1.1/server/claim/check/route.ts | POST | MUTATION_NO_RATE_LIMIT |
+| app/api/v1.1/shop/products/route.ts | GET,POST,DELETE | MUTATION_NO_RATE_LIMIT |
+| app/api/v1.1/webhooks/robokassa/route.ts | POST | MUTATION_NO_RATE_LIMIT MUTATION_NO_ZOD WEBHOOK_NO_SIGNATURE |
 
-const hasUpstash = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
-const redis = hasUpstash ? Redis.fromEnv() : null;
-const limiters = new Map<string, Ratelimit>();
-const mem = new Map<string, { count: number; resetAt: number }>();
-let warned = false;
-
-export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
-  if (redis) {
-    const ck = limit + ":" + windowMs;
-    let rl = limiters.get(ck);
-    if (!rl) { rl = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, Math.ceil(windowMs / 1000) + " s" as `${number} s`), prefix: "gp:rl" }); limiters.set(ck, rl); }
-    const { success } = await rl.limit(key);
-    return success;
-  }
-  if (!warned) { console.warn("[rate-limit] Upstash not configured; using in-memory fallback (DB unique indexes remain the real anti-spam guard)"); warned = true; }
-  const now = Date.now();
-  const b = mem.get(key);
-  if (!b || b.resetAt <= now) { mem.set(key, { count: 1, resetAt: now + windowMs }); return true; }
-  if (b.count >= limit) return false;
-  b.count++;
-  return true;
-}
-
-export function sha256(text: string): string {
-  const salt = process.env.AUTH_SECRET ?? "dev-salt";
-  return createHash("sha256").update(salt + ":" + text).digest("hex");
-}
-```
-
-## DB tables
-
-| Export | Table |
-|---|---|
-| games | games |
-| projects | projects |
-| servers | servers |
-| serverStatusSnapshots | server_status_snapshots |
-| serverVotes | server_votes |
-| users | users |
-| serverBoosts | server_boosts |
-| accounts | accounts |
-| sessions | sessions |
-| products | products |
-| orders | orders |
-| wipes | wipes |
-| reviews | reviews |
-| referrals | referrals |
-| giveaways | giveaways |
-| giveawayEntries | giveaway_entries |
-| promoCodes | promo_codes |
-| blogPosts | blog_posts |
-| tickets | tickets |
-| apiKeys | api_keys |
-| auditLogs | audit_logs |
-| adminAudit | admin_audit |
-| serverModeration | server_moderation |
-| localAccounts | local_accounts |
-| socialBonusGrants | social_bonus_grants |
-| voteHistory | vote_history |
-| transactions | transactions |
-| shopProducts | shop_products |
-| shopOrders | shop_orders |
-| subscriptionHistory | subscription_history |
-
-## Route coverage
+## Full coverage
 
 | Route | Methods | RateLimit | Zod | Auth | RawSQL |
 |---|---|---|---|---|---|
 | app/api/admin/audit/route.ts | GET | NO | NO | yes | no |
 | app/api/admin/export/route.ts | GET | NO | NO | yes | no |
 | app/api/admin/notify-test/route.ts | POST | NO | NO | yes | no |
-| app/api/admin/servers/route.ts | GET,POST,PUT,DELETE | NO | yes | NO | no |
+| app/api/admin/servers/route.ts | GET,POST,PUT,DELETE | NO | yes | yes | no |
 | app/api/admin/settings/route.ts | GET | NO | NO | yes | no |
 | app/api/admin/subscriptions/route.ts | POST,GET | yes | yes | yes | no |
-| app/api/admin/upload/route.ts | POST | NO | NO | NO | no |
+| app/api/admin/upload/route.ts | POST | NO | NO | yes | no |
 | app/api/admin/[resource]/route.ts | GET,POST,PATCH,DELETE | NO | NO | yes | no |
 | app/api/auth/discord/callback/route.ts | GET,POST | NO | NO | NO | no |
 | app/api/auth/logout/route.ts | GET,POST | NO | NO | NO | no |
@@ -140,9 +94,125 @@ export function sha256(text: string): string {
 | app/api/v1.1/shop/credits/products/route.ts | GET,POST | yes | yes | yes | no |
 | app/api/v1.1/shop/payments/route.ts | GET | NO | NO | yes | no |
 | app/api/v1.1/shop/products/route.ts | GET,POST,DELETE | NO | yes | yes | no |
-| app/api/v1.1/shop/[serverId]/products/route.ts | GET | NO | NO | NO | YES |
+| app/api/v1.1/shop/[serverId]/products/route.ts | GET | NO | NO | NO | no |
 | app/api/v1.1/wallet/route.ts | GET | NO | NO | yes | no |
 | app/api/v1.1/webhooks/robokassa/route.ts | POST | NO | NO | NO | no |
+
+## DB tables
+
+| Export | Table |
+|---|---|
+| games | games |
+| projects | projects |
+| servers | servers |
+| serverStatusSnapshots | server_status_snapshots |
+| serverVotes | server_votes |
+| users | users |
+| serverBoosts | server_boosts |
+| accounts | accounts |
+| sessions | sessions |
+| products | products |
+| orders | orders |
+| wipes | wipes |
+| reviews | reviews |
+| referrals | referrals |
+| giveaways | giveaways |
+| giveawayEntries | giveaway_entries |
+| promoCodes | promo_codes |
+| blogPosts | blog_posts |
+| tickets | tickets |
+| apiKeys | api_keys |
+| auditLogs | audit_logs |
+| adminAudit | admin_audit |
+| serverModeration | server_moderation |
+| localAccounts | local_accounts |
+| socialBonusGrants | social_bonus_grants |
+| voteHistory | vote_history |
+| transactions | transactions |
+| shopProducts | shop_products |
+| shopOrders | shop_orders |
+| subscriptionHistory | subscription_history |
+
+## Strict-TS violations (any)
+
+- app/admin/servers/page.tsx:19
+- app/api/admin/[resource]/route.ts:29
+- app/api/admin/[resource]/route.ts:175
+- app/api/admin/[resource]/route.ts:260
+- app/api/admin/[resource]/route.ts:277
+- app/api/admin/[resource]/route.ts:306
+- app/api/admin/[resource]/route.ts:350
+- app/api/admin/[resource]/route.ts:382
+- app/api/v1.1/auth/register/route.ts:77
+- app/api/v1.1/server/add/route.ts:32
+- app/api/v1.1/shop/[serverId]/products/route.ts:6
+- app/api/v1.1/shop/[serverId]/products/route.ts:8
+- app/api/v1.1/shop/[serverId]/products/route.ts:11
+- app/api/v1.1/shop/[serverId]/products/route.ts:24
+- app/api/v1.1/shop/[serverId]/products/route.ts:31
+- app/api/v1.1/shop/[serverId]/products/route.ts:55
+- app/api/v1.1/shop/[serverId]/products/route.ts:77
+- app/api/v1.1/shop/[serverId]/products/route.ts:95
+- app/api/v1.1/shop/[serverId]/products/route.ts:105
+- app/dashboard/layout.tsx:50
+- app/dashboard/page.tsx:20
+- app/dashboard/profile/page.tsx:37
+- app/dashboard/profile/page.tsx:38
+- app/servers/page.tsx:16
+- lib/security/sanitize.ts:20
+- packages/db/src/client.ts:25
+- scripts/diag-covers.ts:7
+- scripts/diag-covers.ts:8
+- scripts/diag-covers.ts:11
+- scripts/diag-covers.ts:12
+- scripts/fill-covers.ts:7
+- scripts/fill-covers.ts:9
+- scripts/fill-covers.ts:14
+- scripts/mass-max.ts:66
+- scripts/mass-max.ts:68
+- scripts/mass-max.ts:109
+- scripts/mass-max.ts:128
+- scripts/mass-max.ts:137
+- scripts/mass-max.ts:142
+- scripts/mass-max.ts:193
+- scripts/mass-max.ts:203
+- scripts/recompute-ratings.ts:49
+- scripts/recompute-ratings.ts:50
+- scripts/recompute-ratings.ts:52
+- scripts/test-steam-api.ts:31
+- src/components/admin/AdminServersClient.tsx:30
+- src/components/dashboard/Card.tsx:19
+- src/lib/auth.ts:20
+- src/lib/catalog.ts:16
+- src/lib/catalog.ts:35
+- src/lib/catalog.ts:40
+- src/lib/catalog.ts:41
+- src/lib/catalog.ts:69
+- src/lib/catalog.ts:70
+- src/lib/catalog.ts:83
+- src/lib/games-catalog.ts:29
+- src/lib/games-catalog.ts:30
+- src/lib/games-catalog.ts:41
+- src/lib/rcon-compat.ts:48
+- src/lib/rcon-compat.ts:49
+- src/lib/rcon-compat.ts:134
+- src/lib/shop-engine.ts:115
+- src/lib/shop-engine.ts:144
+- src/lib/shop-engine.ts:153
+- src/lib/shop-engine.ts:172
+- src/lib/shop-engine.ts:189
+
+## Native dialogs in components
+
+- src/components/admin/AdminClient.tsx:43
+- src/components/admin/AdminClient.tsx:45
+- src/components/admin/AdminClient.tsx:46
+- src/components/admin/AdminClient.tsx:47
+- src/components/admin/AdminClient.tsx:51
+- src/components/admin/AdminClient.tsx:163
+- src/components/admin/AdminClient.tsx:168
+- src/components/admin/AdminServersClient.tsx:36
+- src/components/PwaInstallPrompt.tsx:23
 
 ## Lib export signatures
 
@@ -516,90 +586,4 @@ export async function getTransactions(userId: string, limit = 50, offset = 0): P
 export async function deductCredits(userId: string, amount: number, reason: string, referenceId?: string, serverId?: string): Promise<boolean> {
 export async function refundCredits(userId: string, amount: number, reason: string, referenceId?: string): Promise<void> {
 ```
-
-## Strict-TS violations (any)
-
-- app/admin/servers/page.tsx:19
-- app/api/admin/[resource]/route.ts:29
-- app/api/admin/[resource]/route.ts:175
-- app/api/admin/[resource]/route.ts:260
-- app/api/admin/[resource]/route.ts:277
-- app/api/admin/[resource]/route.ts:306
-- app/api/admin/[resource]/route.ts:350
-- app/api/admin/[resource]/route.ts:382
-- app/api/v1.1/auth/register/route.ts:77
-- app/api/v1.1/server/add/route.ts:32
-- app/api/v1.1/shop/[serverId]/products/route.ts:6
-- app/api/v1.1/shop/[serverId]/products/route.ts:8
-- app/api/v1.1/shop/[serverId]/products/route.ts:11
-- app/api/v1.1/shop/[serverId]/products/route.ts:24
-- app/api/v1.1/shop/[serverId]/products/route.ts:31
-- app/api/v1.1/shop/[serverId]/products/route.ts:55
-- app/api/v1.1/shop/[serverId]/products/route.ts:77
-- app/api/v1.1/shop/[serverId]/products/route.ts:95
-- app/api/v1.1/shop/[serverId]/products/route.ts:105
-- app/dashboard/layout.tsx:50
-- app/dashboard/page.tsx:20
-- app/dashboard/profile/page.tsx:37
-- app/dashboard/profile/page.tsx:38
-- app/servers/page.tsx:16
-- lib/security/sanitize.ts:20
-- packages/db/src/client.ts:25
-- scripts/diag-covers.ts:7
-- scripts/diag-covers.ts:8
-- scripts/diag-covers.ts:11
-- scripts/diag-covers.ts:12
-- scripts/fill-covers.ts:7
-- scripts/fill-covers.ts:9
-- scripts/fill-covers.ts:14
-- scripts/mass-max.ts:66
-- scripts/mass-max.ts:68
-- scripts/mass-max.ts:109
-- scripts/mass-max.ts:128
-- scripts/mass-max.ts:137
-- scripts/mass-max.ts:142
-- scripts/mass-max.ts:193
-- scripts/mass-max.ts:203
-- scripts/recompute-ratings.ts:49
-- scripts/recompute-ratings.ts:50
-- scripts/recompute-ratings.ts:52
-- scripts/test-steam-api.ts:31
-- src/components/admin/AdminServersClient.tsx:30
-- src/components/dashboard/Card.tsx:19
-- src/lib/auth.ts:20
-- src/lib/catalog.ts:16
-- src/lib/catalog.ts:35
-- src/lib/catalog.ts:40
-- src/lib/catalog.ts:41
-- src/lib/catalog.ts:69
-- src/lib/catalog.ts:70
-- src/lib/catalog.ts:83
-- src/lib/games-catalog.ts:29
-- src/lib/games-catalog.ts:30
-- src/lib/games-catalog.ts:41
-- src/lib/rcon-compat.ts:48
-- src/lib/rcon-compat.ts:49
-- src/lib/rcon-compat.ts:134
-- src/lib/shop-engine.ts:115
-- src/lib/shop-engine.ts:144
-- src/lib/shop-engine.ts:153
-- src/lib/shop-engine.ts:172
-- src/lib/shop-engine.ts:189
-
-## Raw SQL
-
-- scripts/fill-covers.ts:11
-
-## HTML sinks / native dialogs
-
-- components/gameport/SanitizedHtml.tsx:10
-- src/components/admin/AdminClient.tsx:43 [native-dialog]
-- src/components/admin/AdminClient.tsx:45 [native-dialog]
-- src/components/admin/AdminClient.tsx:46 [native-dialog]
-- src/components/admin/AdminClient.tsx:47 [native-dialog]
-- src/components/admin/AdminClient.tsx:51 [native-dialog]
-- src/components/admin/AdminClient.tsx:163 [native-dialog]
-- src/components/admin/AdminClient.tsx:168 [native-dialog]
-- src/components/admin/AdminServersClient.tsx:36 [native-dialog]
-- src/components/PwaInstallPrompt.tsx:23 [native-dialog]
 
