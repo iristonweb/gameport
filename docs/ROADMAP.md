@@ -19,3 +19,10 @@ LCP/CLS оптимизация; meta/OG/canonical; sitemap/robots; aria/focus/co
 Sentry/error-boundary; structured logs; CI build+typecheck+test green; backup-ветки перед каждой итерацией; домен/алиас зафиксировать.
 
 ## Статус: I2b-MAX DONE (79580 servers / 55 games). След: I2c home per-game diversity, I3 visual, I5 blog XSS sanitize.
+
+
+## I8 Рейтинги и монетизация (спринт следом за I9-CSS)
+lib/rating.ts: формула rating (использовать activity_score как кэш); UI: рейтинг на карточках + разбивка на странице сервера; wire boost/VIP в boostBonus; публичная формула в docs/widgets.
+## I9 Премиум-визуал
+Этот коммит: глобальный premium-CSS (lift/card-shadow/shine/hairline/label), зелёные action-кнопки и заголовки -> оранжевый (статус остаётся зелёным).
+Дальше точечно по дампу: редизайн карточек серверов/игр, hero-stats, CTA-блок, таблица /servers, credits-shop формы.
