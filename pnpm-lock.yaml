@@ -29,9 +29,6 @@ importers:
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/sanitize-html':
-        specifier: ^2.16.2
-        version: 2.16.2
       '@upstash/ratelimit':
         specifier: ^2.0.5
         version: 2.2.4(@upstash/redis@1.41.1)
@@ -68,6 +65,9 @@ importers:
       gamedig:
         specifier: ^5.3.3
         version: 5.3.3
+      iconv-lite:
+        specifier: ^0.7.3
+        version: 0.7.3
       ioredis:
         specifier: ^5.4.0
         version: 5.11.1
@@ -135,6 +135,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.0.2
         version: 19.3.0(@types/react@19.3.3)
+      '@types/sanitize-html':
+        specifier: ^2.16.2
+        version: 2.16.2
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.34)
@@ -2754,6 +2757,10 @@ packages:
 
   iconv-lite@0.7.2:
     resolution: {integrity: sha512-im9DjEDQ55s9fL4EYzOAv0yMqmMBSZp6G0VvFyTMPKWxiSBHUj9NW/qqLmXUwXrrM7AvqSlTCfvqRb0cM8yYqw==}
+    engines: {node: '>=0.10.0'}
+
+  iconv-lite@0.7.3:
+    resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
     engines: {node: '>=0.10.0'}
 
   ignore@5.3.2:
@@ -6598,6 +6605,10 @@ snapshots:
   human-signals@2.1.0: {}
 
   iconv-lite@0.7.2:
+    dependencies:
+      safer-buffer: 2.1.2
+
+  iconv-lite@0.7.3:
     dependencies:
       safer-buffer: 2.1.2
 

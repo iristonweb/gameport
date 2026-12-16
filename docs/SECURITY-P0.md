@@ -1,0 +1,35 @@
+# GAMEPORT Security P0 Checklist
+## Mandatory before premium UI rollout
+- [ ] All inputs validated with Zod.
+- [ ] No raw `dangerouslySetInnerHTML` outside `components/gameport/SanitizedHtml.tsx`.
+- [ ] CSP enabled, initially report-only if needed, then enforce.
+- [ ] HttpOnly cookies.
+- [ ] Secure cookies in production.
+- [ ] SameSite=Lax or Strict.
+- [ ] CSRF protection for mutations.
+- [ ] Rate limiting:
+  - login;
+  - votes;
+  - API keys;
+  - promo redemption;
+  - ticket creation;
+  - RCON actions.
+- [ ] HMAC for webhooks.
+- [ ] Idempotency keys for payments.
+- [ ] Secret scanning in CI.
+- [ ] Dependency audit in CI.
+- [ ] No secrets in client bundle.
+- [ ] RCON passwords encrypted at rest.
+- [ ] Audit log for admin actions.
+- [ ] Admin 2FA.
+- [ ] File upload virus/type scan.
+- [ ] SSRF protection for URL fields.
+- [ ] Image proxy for external logos/banners.
+## Current bootstrap implementation
+- `lib/security/sanitize.ts` central HTML sanitizer.
+- `components/gameport/SanitizedHtml.tsx` approved rendering boundary.
+- `lib/security/hmac.ts` HMAC sign/verify helper.
+- `lib/security/rate-limit.ts` in-memory fallback limiter.
+- `middleware.ts` security headers proposal.
+- `lib/api/error-handler.ts` unified API error format.
+- `lib/validation/zod-schemas.ts` initial request schemas.

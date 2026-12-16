@@ -51,3 +51,6 @@ out
 .archive/
 
 .env.prod-check
+*.gameport-backup-*
+*.gameport-proposed
+gameport-codemod-report.json
