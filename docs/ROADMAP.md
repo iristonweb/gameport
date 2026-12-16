@@ -31,3 +31,12 @@ lib/rating.ts: формула rating (использовать activity_score к
  S1 schema (shop_orders/payments/promo/delivery + price_rub в shop_products) -> S2 API (products/order/robokassa HMAC webhook/owner CRUD) -> S3 UI (витрина /shop/[serverId] + dashboard) -> S4 billing (комиссии, payouts, промокоды). Каждый слой отдельным ходом с build-gate и backup-веткой.
 ## I9-media устойчивые изображения
 Этот коммит: background-image+always-on gradient fallback (нет broken-icon/500 при пустых данных), tier-fallback cover_image в SQL, hero layered CSS background с кандидатами имён, ASCII-якоря для верификации.
+
+## I10 S1 schema migration (следующий ход, безопасно)
+ Точные имена колонок берутся из dump B2/B3 (не вслепую). Порядок: правка packages/db/src/schema/index.ts -> drizzle-kit generate (пишет SQL, НЕ применяет) -> ревью SQL -> только затем migrate/push на Neon. Колонки в shop_products: price_rub numeric, currency default RUB, delivery_type, max_per_user_per_day. Новые таблицы: shop_orders, shop_payments, shop_promo_codes, shop_delivery_log (FK server_id->servers.id, buyer_user_id->users.id, product_id->shop_products.id).
+## I10 S2 API (после S1)
+ Роуты /api/v1.1/shop/[serverId]/products (GET), /order (POST, zod orderCreateSchema, серверный resolveTotal, сток/лимит), robokassa webhook (HMAC fail-closed, идемпотентность по InvId, сверка Sum). Owner CRUD только свои серверы.
+## I2c mass-max ON CONFLICT fix (блокер живого онлайна)
+ Причина: дубликаты (address,port) внутри одного batch -> "cannot affect row a second time". Фикс по dump B1: дедуп по финальному (address,port) ПЕРЕД формировением vals + chunk 200. Отдельный ход, не смешивать с UI.
+## I9-media политика (анти-регрессия)
+ При любом rewrite страницы: (1) НЕ удалять cover_image/logo/banner из SQL-селекта; (2) изображения только через bgStyle (CSS background-image + always-on градиент) - без <img>/onError в server-components; (3) tier-fallback для опциональных колонок; (4) верификация только ASCII-паттернами (steamstatic/hero-survival/data-*), не кириллицей в curl.
