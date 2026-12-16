@@ -2,9 +2,11 @@ export {
   normalizeText as normalizeServerName,
   normalizeText,
   normalizeNullable,
+  normalizeTags,
   repairMojibake,
-  decodeBufferPossibleCp1251,
+  decodeBufferPossibleEncodings,
   sanitizeText,
   hasCyrillic,
   hasMojibakeSigns,
+  hasReplacementChar,
 } from './encoding';

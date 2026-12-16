@@ -1,9 +1,11 @@
-﻿import { config } from "dotenv";
+import { config } from "dotenv";
 config({ path: ".env.local" });
 config({ path: ".env" });
 import { sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 import { games, servers, serverStatusSnapshots } from "../packages/db/src/schema";
+import { normalizeText, normalizeNullable, normalizeTags } from "../src/lib/text/normalize";
+import { safeMaxPlayers, safePlayerCount } from "../src/lib/data/server-quality";
 type Genre = "survival" | "fps" | "mmo" | "sandbox" | "strategy" | "rpg";
 type GameDef = [string, string, number, Genre, boolean];
 const G: GameDef[] = [
@@ -147,14 +149,14 @@ async function main() {
     }
     const vals = [...dedup.values()].map(({ host, port, s }) => ({
       gameId: g.id,
-      name: String(s.name || "server").slice(0, 120),
+      name: normalizeText(s.name || "server", 120),
       address: host,
       port,
-      currentPlayers: Number(s.players || 0),
-      maxPlayers: Number(s.max_players || 0),
-      map: s.map ?? null,
-      gameMode: String(s.gametype || "").split(",")[0] || null,
-      tags: String(s.gametype || "").split(",").slice(0, 6),
+      currentPlayers: safePlayerCount(s.players, s.max_players),
+      maxPlayers: safeMaxPlayers(s.max_players),
+      map: normalizeNullable(s.map),
+      gameMode: normalizeNullable(String(s.gametype || "").split(",")[0]),
+      tags: normalizeTags(String(s.gametype || "").split(","), 6),
       status: "online" as const,
       updatedAt: new Date(),
     }));
