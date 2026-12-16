@@ -77,7 +77,7 @@ export default async function RatingPage() {
           Рейтинг сервера - это не просто онлайн. Он показывает, насколько сервер живой, стабильный и востребованный игроками.
           Владелец может влиять на позицию через голоса, аптайм, VIP и бусты.
         </p>
-        <div className="mt-10 grid gap-4 md:grid-cols-4">
+        <div data-rc="1" className="mt-10 grid gap-4 md:grid-cols-4">
           <FormulaCard
             title="Онлайн"
             value="45%"
@@ -105,7 +105,7 @@ export default async function RatingPage() {
             По 3 лучших сервера в каждой игре, отсортировано по рейтингу.
           </p>
         </div>
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div data-rt="1" className="mt-8 grid gap-6 lg:grid-cols-2">
           {games.map((g) => (
             <div key={g.name} className="card-shadow rounded-xl border border-white/10 bg-[#121214] p-5">
               <div className="mb-4 flex items-center justify-between gap-4">

@@ -26,3 +26,8 @@ lib/rating.ts: формула rating (использовать activity_score к
 ## I9 Премиум-визуал
 Этот коммит: глобальный premium-CSS (lift/card-shadow/shine/hairline/label), зелёные action-кнопки и заголовки -> оранжевый (статус остаётся зелёным).
 Дальше точечно по дампу: редизайн карточек серверов/игр, hero-stats, CTA-блок, таблица /servers, credits-shop формы.
+
+## I10 Продажа игровых товаров (fiat) - см. docs/SHOP-PRODUCTS.md
+ S1 schema (shop_orders/payments/promo/delivery + price_rub в shop_products) -> S2 API (products/order/robokassa HMAC webhook/owner CRUD) -> S3 UI (витрина /shop/[serverId] + dashboard) -> S4 billing (комиссии, payouts, промокоды). Каждый слой отдельным ходом с build-gate и backup-веткой.
+## I9-media устойчивые изображения
+Этот коммит: background-image+always-on gradient fallback (нет broken-icon/500 при пустых данных), tier-fallback cover_image в SQL, hero layered CSS background с кандидатами имён, ASCII-якоря для верификации.
