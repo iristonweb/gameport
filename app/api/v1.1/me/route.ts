@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
@@ -29,12 +29,12 @@ export async function GET() {
     avatar: u.image ?? session.avatar,
     email: l?.email ?? u.email ?? null,
     username: l?.username ?? null,
-    role: u.role,
+    
     isPro: Boolean(u.isPro),
-    premiumTier: u.premiumTier,
-    premiumExpiresAt: u.premiumExpiresAt,
-    bonusVotes: u.bonusVotes,
-    boosters: u.boosters,
+    
+    
+    
+    
     autoVote: u.autoVote,
   });
 }
