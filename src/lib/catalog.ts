@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+﻿import {  desc, eq , sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { games, servers } from "../../packages/db/src/schema";
 export type CatalogRow = {
@@ -35,7 +35,7 @@ export async function loadCatalog(limit = 200): Promise<{ rows: CatalogRow[]; ti
         .select(a.sel as any)
         .from(servers)
         .leftJoin(games, eq(servers.gameId, games.id))
-        .orderBy(desc(servers.votes), desc(servers.currentPlayers))
+        .orderBy(sql`COALESCE(activity_score, 0) DESC`, desc(servers.votes), desc(servers.currentPlayers))
         .limit(limit);
       return { rows: (rows as any[]).map(toRow), tier: a.tier, error: null };
     } catch (e: any) {

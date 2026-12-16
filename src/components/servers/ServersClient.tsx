@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +13,7 @@ export type ServerRow = {
 };
 export default function ServersClient({ rows, loadError = false }: { rows: ServerRow[]; loadError?: boolean }) {
   const router = useRouter();
-  const [sorting, setSorting] = useState<SortingState>([{ id: "players", desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [visible, setVisible] = useState(50);
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
@@ -29,12 +29,12 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
             {s.logo ? (
               <img src={s.logo} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
             ) : (
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-base font-black text-[#C9F24D] ring-1 ring-white/10">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#1A1208] font-display text-base font-black text-[#FF6A00] ring-1 ring-white/10">
                 {s.name.slice(0, 1).toUpperCase()}
               </span>
             )}
             <div className="min-w-0">
-              <Link href={`/servers/${s.id}`} className="font-display block truncate text-base font-bold text-white transition hover:text-[#10B981]">
+              <Link href={`/servers/${s.id}`} className="font-display block truncate text-base font-bold text-white transition hover:text-[#FF6A00]">
                 {s.name}
               </Link>
               <p className="label mt-0.5 truncate text-[#6B7268]">{s.game} · {s.map}</p>
@@ -56,7 +56,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               <span className="text-[#6B7268]">/{s.maxPlayers}</span>
             </p>
             <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#C9F24D] transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#F59E0B] transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );
@@ -103,7 +103,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" /></span>
             Мониторинг / RU
           </p>
-          <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Проверенные<br /><span className="text-[#10B981]">сигналы</span></h1>
+          <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Проверенные<br /><span className="text-[#FF6A00]">сигналы</span></h1>
         </div>
         <p className="label hidden text-[#6B7268] md:block">Проверки каждые 5 минут · сортировка по активности</p>
       </div>
@@ -136,9 +136,9 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/60 to-transparent" />
               <div className="relative flex h-full flex-col justify-end gap-3 p-5">
                 <div className="flex items-center gap-3">
-                  {s.logo ? <img src={s.logo} alt="" className="h-12 w-12 rounded-lg object-cover ring-1 ring-white/20" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#C9F24D] ring-1 ring-white/20">{s.name.slice(0, 1).toUpperCase()}</span>}
+                  {s.logo ? <img src={s.logo} alt="" className="h-12 w-12 rounded-lg object-cover ring-1 ring-white/20" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#1A1208] font-display text-lg font-black text-[#FF6A00] ring-1 ring-white/20">{s.name.slice(0, 1).toUpperCase()}</span>}
                   <div className="min-w-0">
-                    <Link href={`/servers/${s.id}`} className="font-display block truncate text-lg font-black text-white hover:text-[#10B981]">{s.name}</Link>
+                    <Link href={`/servers/${s.id}`} className="font-display block truncate text-lg font-black text-white hover:text-[#FF6A00]">{s.name}</Link>
                     <p className="label truncate text-[#9AA3AF]">{s.game} · {s.map}</p>
                   </div>
                 </div>
