@@ -54,3 +54,5 @@ out
 *.gameport-backup-*
 *.gameport-proposed
 gameport-codemod-report.json
+logs/
+gameport-codemod-report*.json

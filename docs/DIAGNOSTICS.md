@@ -1,0 +1,254 @@
+# GAMEPORT Diagnostics
+
+Generated: 2026-12-16T14:31:14.448Z
+
+## Summary
+- Pages: 40
+- Layouts: 2
+- API routes: 58
+- dangerouslySetInnerHTML total: 15
+- dangerouslySetInnerHTML outside SanitizedHtml: 14
+- Risky matches: 34
+- Missing runtime deps: 0
+
+## Pages
+- app/admin/page.tsx
+- app/admin/servers/page.tsx
+- app/blog/page.tsx
+- app/blog/[slug]/page.tsx
+- app/dashboard/add-server/page.tsx
+- app/dashboard/admin/page.tsx
+- app/dashboard/analytics/page.tsx
+- app/dashboard/billing/page.tsx
+- app/dashboard/claim/page.tsx
+- app/dashboard/credits-shop/page.tsx
+- app/dashboard/page.tsx
+- app/dashboard/premium/page.tsx
+- app/dashboard/profile/page.tsx
+- app/dashboard/projects/page.tsx
+- app/dashboard/referrals/page.tsx
+- app/dashboard/shop/page.tsx
+- app/dashboard/subscriptions/page.tsx
+- app/dashboard/tickets/page.tsx
+- app/dashboard/wallet/page.tsx
+- app/docs/api/page.tsx
+- app/docs/plugins/page.tsx
+- app/docs/widgets/page.tsx
+- app/games/page.tsx
+- app/games/[slug]/page.tsx
+- app/giveaways/page.tsx
+- app/login/page.tsx
+- app/offer/page.tsx
+- app/page.tsx
+- app/privacy/page.tsx
+- app/projects/page.tsx
+- app/promocodes/page.tsx
+- app/rating/page.tsx
+- app/rules/page.tsx
+- app/servers/page.tsx
+- app/servers/[id]/credits-shop/page.tsx
+- app/servers/[id]/page.tsx
+- app/servers/[id]/shop/page.tsx
+- app/terms/page.tsx
+- app/tools/page.tsx
+- app/wipes/page.tsx
+
+## Layouts
+- app/dashboard/layout.tsx
+- app/layout.tsx
+
+## API routes
+- app/api/admin/audit/route.ts
+- app/api/admin/export/route.ts
+- app/api/admin/notify-test/route.ts
+- app/api/admin/servers/route.ts
+- app/api/admin/settings/route.ts
+- app/api/admin/subscriptions/route.ts
+- app/api/admin/upload/route.ts
+- app/api/admin/[resource]/route.ts
+- app/api/auth/discord/callback/route.ts
+- app/api/auth/logout/route.ts
+- app/api/auth/steam/callback/route.ts
+- app/api/auth/steam/login/route.ts
+- app/api/auth/telegram/callback/route.ts
+- app/api/cron/daily-refresh/route.ts
+- app/api/diag/session/route.ts
+- app/api/health/route.ts
+- app/api/v1/giveaways/[id]/enter/route.ts
+- app/api/v1/me/role/route.ts
+- app/api/v1/premium/autovote/route.ts
+- app/api/v1/premium/autovote/run/route.ts
+- app/api/v1/premium/me/route.ts
+- app/api/v1/server/vote/route.ts
+- app/api/v1/server/[id]/reviews/route.ts
+- app/api/v1/tickets/route.ts
+- app/api/v1.1/auth/login/route.ts
+- app/api/v1.1/auth/register/route.ts
+- app/api/v1.1/deploy/route.ts
+- app/api/v1.1/games/route.ts
+- app/api/v1.1/health/route.ts
+- app/api/v1.1/me/avatar/route.ts
+- app/api/v1.1/me/email/route.ts
+- app/api/v1.1/me/password/route.ts
+- app/api/v1.1/me/route.ts
+- app/api/v1.1/me/social/bonus/check/route.ts
+- app/api/v1.1/me/social/bonus/status/route.ts
+- app/api/v1.1/me/social/discord/start/route.ts
+- app/api/v1.1/promo/apply/route.ts
+- app/api/v1.1/referrals/me/route.ts
+- app/api/v1.1/server/add/route.ts
+- app/api/v1.1/server/apikeys/route.ts
+- app/api/v1.1/server/badge/route.ts
+- app/api/v1.1/server/boost/route.ts
+- app/api/v1.1/server/boosts/route.ts
+- app/api/v1.1/server/catalog/route.ts
+- app/api/v1.1/server/claim/check/route.ts
+- app/api/v1.1/server/claim/start/route.ts
+- app/api/v1.1/server/claims/route.ts
+- app/api/v1.1/server/media/route.ts
+- app/api/v1.1/server/mine/route.ts
+- app/api/v1.1/server/status/route.ts
+- app/api/v1.1/shop/checkout/route.ts
+- app/api/v1.1/shop/credits/checkout/route.ts
+- app/api/v1.1/shop/credits/products/route.ts
+- app/api/v1.1/shop/payments/route.ts
+- app/api/v1.1/shop/products/route.ts
+- app/api/v1.1/shop/[serverId]/products/route.ts
+- app/api/v1.1/wallet/route.ts
+- app/api/v1.1/webhooks/robokassa/route.ts
+
+## dangerouslySetInnerHTML findings
+- .archive/replit-legacy/artifacts/mockup-sandbox/src/components/ui/chart.tsx:78 :: dangerouslySetInnerHTML={{
+- .archive/replit-legacy/artifacts/riftbase/src/components/ui/chart.tsx:78 :: dangerouslySetInnerHTML={{
+- app/blog/[slug]/page.tsx:18 :: <FadeIn delay={0.2}><div className="prose prose-invert prose-lg mt-8 max-w-none text-[#C7CDD6] [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h3]:font-di
+- components/gameport/SanitizedHtml.tsx:10 :: dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(html) }}
+- scripts/codemod/fix-blog-xss.mjs:31 :: if (!original.includes('dangerouslySetInnerHTML')) {
+- scripts/codemod/fix-blog-xss.mjs:37 :: const attrRegex = /<(\w+)([^>]*?)\s+dangerouslySetInnerHTML=\{\{\s*__html:\s*([^}]+?)\s*\}\}([^>]*?)\s*\/?>(?:\s*<\/\1>)?/g;
+- scripts/codemod/fix-blog-xss.mjs:70 :: console.log('Blog codemod: no replaceable dangerouslySetInnerHTML patterns found.');
+- scripts/diagnose-gameport.mjs:49 :: ['dangerouslySetInnerHTML', /dangerouslySetInnerHTML/g],
+- scripts/diagnose-gameport.mjs:49 :: ['dangerouslySetInnerHTML', /dangerouslySetInnerHTML/g],
+- scripts/diagnose-gameport.mjs:83 :: if (label === 'dangerouslySetInnerHTML') {
+- scripts/diagnose-gameport.mjs:126 :: return c.includes('dangerouslySetInnerHTML') && !c.includes('SanitizedHtml');
+- scripts/diagnose-gameport.mjs:138 :: md.push('- dangerouslySetInnerHTML total: ' + findings.dangerous.length);
+- scripts/diagnose-gameport.mjs:139 :: md.push('- dangerouslySetInnerHTML outside SanitizedHtml: ' + dangerousOutside.length);
+- scripts/diagnose-gameport.mjs:158 :: 'dangerouslySetInnerHTML findings',
+- scripts/diagnose-gameport.mjs:206 :: actions.push('Replace unsafe dangerouslySetInnerHTML with SanitizedHtml in: ' + fileList + '.');
+
+## Risky findings
+- .archive/hotfix-20261213-231427/lib/shop-engine.ts:5 [RCON] :: import { sendRconCommand } from "./rcon";
+- .archive/hotfix-20261213-231427/lib/shop-engine.ts:71 [RCON] :: // Get user steamId for RCON
+- .archive/hotfix-20261213-231427/lib/shop-engine.ts:103 [RCON] :: * Deliver an order via RCON.
+- .archive/hotfix-20261213-231427/lib/shop-engine.ts:109 [RCON] :: // No RCON command = manual delivery, mark as delivered
+- .archive/hotfix-20261213-231427/schema/index.ts:44 [RCON] :: rconPassword: text('rcon_password'),
+- app/dashboard/credits-shop/page.tsx:72 [RCON] :: <p className="mt-2 text-sm text-[#9AA3AF]">Игроки голосуют за сервер, получают кредиты и тратят их здесь. Выдача - RCON-шаблоном с подстановкой SteamID.</p>
+- app/dashboard/credits-shop/page.tsx:119 [RCON] :: <span className="label text-[#9AA3AF]">RCON-шаблон (пусто = ручная выдача)</span>
+- app/dashboard/credits-shop/page.tsx:138 [RCON] :: <p className="text-xs text-[#6B7268]">{p.category} · {p.rconCommand ? "RCON" : "ручная выдача"}</p>
+- app/dashboard/shop/page.tsx:93 [RCON] :: <input value={form.rconCommand} onChange={(e) => setForm({ ...form, rconCommand: e.target.value })} placeholder="RCON-команда: give vip {steamId}" className="w-full rounded-md bord
+- app/dashboard/subscriptions/page.tsx:75 [RCON] :: <p>Подтверждение владения через challenge-токен в hostname, без передачи RCON-паролей третьим лицам.</p>
+- app/dashboard/subscriptions/page.tsx:76 [RCON] :: <p>Автодонат с RCON-выдачей, Robokassa-чеками для самозанятых и кабинетом владельца.</p>
+- app/docs/api/page.tsx:21 [RCON] :: <div className="mt-8 rounded-lg border border-dashed border-[#161A17]/20 p-6"><p className="label mb-2">Следующая фаза</p><p className="text-sm text-[#6B7268]">POST /server/heartbe
+- app/docs/plugins/page.tsx:6 [RCON] :: { name: "GamePort.Donate", game: "DayZ (Expansion)", desc: "Выдача покупок из автодоната: киты, VIP, транспорт — через RCON-очередь с подтверждением." },
+- app/offer/page.tsx:10 [RCON] :: <h2 className="text-white">4. Ответственность</h2><p className="text-[#C7CDD6]">Оператор не отвечает за работу игровых серверов третьих лиц. Автодонат выдаётся командами RCON на ст
+- app/servers/[id]/credits-shop/page.tsx:32 [RCON] :: <p className="mt-2 text-sm text-[#9AA3AF]">Предметы, VIP и услуги этого сервера за кредиты GAMEPORT. Выдача через RCON после покупки.</p>
+- app/servers/[id]/page.tsx:103 [RCON] :: <p className="text-sm leading-relaxed text-[#F2F1EA]/70">VIP, киты и транспорт выдаются через RCON сразу после оплаты.</p>
+- app/terms/page.tsx:13 [RCON] :: <p>Игровые предметы, VIP-статусы и внутриигровая валюта являются цифровым контентом. Выдача осуществляется автоматически через RCON сразу после подтверждения оплаты. Проверь вводим
+- packages/db/src/schema/index.ts:43 [RCON] :: rconPassword: text('rcon_password'),
+- scripts/diagnose-gameport.mjs:50 [eval(] :: ['eval(', /\beval\s*\(/g],
+- scripts/diagnose-gameport.mjs:51 [new Function(] :: ['new Function(', /new\s+Function\s*\(/g],
+- scripts/diagnose-gameport.mjs:52 [child_process/execSync/spawnSync] :: ['child_process/execSync/spawnSync', /\bchild_process\b|\bexecSync\b|\bspawnSync\b/g],
+- scripts/diagnose-gameport.mjs:52 [child_process/execSync/spawnSync] :: ['child_process/execSync/spawnSync', /\bchild_process\b|\bexecSync\b|\bspawnSync\b/g],
+- scripts/diagnose-gameport.mjs:52 [child_process/execSync/spawnSync] :: ['child_process/execSync/spawnSync', /\bchild_process\b|\bexecSync\b|\bspawnSync\b/g],
+- scripts/diagnose-gameport.mjs:221 [child_process/execSync/spawnSync] :: actions.push('Review risky matches: eval, new Function, child_process, RCON, raw SQL. Keep only justified and audited uses.');
+- scripts/diagnose-gameport.mjs:53 [RCON] :: ['RCON', /\brcon\b|\brcon_password\b/gi],
+- scripts/diagnose-gameport.mjs:221 [RCON] :: actions.push('Review risky matches: eval, new Function, child_process, RCON, raw SQL. Keep only justified and audited uses.');
+- scripts/fill-covers.ts:11 [raw SQL] :: const res = await db.execute(sql.raw(`UPDATE games SET cover_image = '/covers/'::text || ${col}::text || '/header.jpg' WHERE cover_image IS NULL AND ${col} IS NOT NULL`));
+- src/lib/delivery.ts:4 [RCON] :: import { withRcon } from "./rcon";
+- src/lib/rcon-compat.ts:5 [RCON] :: import * as rconModule from "./rcon";
+- src/lib/shop-engine.ts:5 [RCON] :: import { sendRconCommand } from "./rcon-compat";
+- src/lib/shop.ts:4 [RCON] :: export const deliveryTypeEnum = z.enum(["rcon","manual","none"]);
+- src/lib/shop.ts:47 [RCON] :: export const DANGEROUS_RCON = /\b(stop|shutdown|restart|quit|exit|reload|changelevel|sv_cheats|rcon\b)/i;
+- workers/delivery.ts:5 [RCON] :: export const deliveryQueue = new Queue("rcon-delivery", { connection });
+- workers/delivery.ts:6 [RCON] :: const worker = new Worker("rcon-delivery", async (job) => {
+
+## Environment variable names referenced
+- ADMIN_EMAILS
+- ADMIN_STEAM_ID
+- AUTH_SECRET
+- AUTH_STEAM_API_KEY
+- BASE_PATH
+- CRON_SECRET
+- DATABASE_URL
+- DIRECT_URL
+- DISCORD_BOT_TOKEN
+- DISCORD_CLIENT_ID
+- DISCORD_CLIENT_SECRET
+- DISCORD_GUILD_IDS
+- DISCORD_INVITE_URL
+- DISCORD_REDIRECT_URI
+- DISCORD_WEBHOOK_URL
+- E2E_BASE_URL
+- GP_ADMIN_EMAIL
+- GP_ADMIN_PASSWORD
+- GP_ADMIN_STEAM_ID
+- GP_ADMIN_STEAM_IDS
+- GP_ADMIN_USERNAME
+- GP_DIAG_SECRET
+- IMPORT_ENRICH
+- IMPORT_PER_GAME
+- LOG_LEVEL
+- MASS_MAX_LIMIT
+- NEXTAUTH_SECRET
+- NEXT_PUBLIC_SITE_URL
+- NODE_ENV
+- PAYMENT_PROVIDER
+- PORT
+- RCON_ENCRYPTION_KEY
+- REDIS_URL
+- REPL_ID
+- ROBOKASSA_LOGIN
+- ROBOKASSA_PASSWORD_1
+- ROBOKASSA_PASSWORD_2
+- ROBOKASSA_TEST
+- SMTP_FROM
+- SMTP_HOST
+- SMTP_PASS
+- SMTP_PORT
+- SMTP_USER
+- SOCIAL_BONUS_CAP
+- SOCIAL_BONUS_DISCORD_VOTES
+- SOCIAL_BONUS_TELEGRAM_VOTES
+- TELEGRAM_BOT_TOKEN
+- TELEGRAM_BOT_USERNAME
+- TELEGRAM_CHANNEL_IDS
+- TELEGRAM_CHAT_ID
+- UPSTASH_REDIS_REST_TOKEN
+- UPSTASH_REDIS_REST_URL
+- VERCEL_DEPLOYMENT_ID
+- VERCEL_GIT_COMMIT_SHA
+- VERCEL_REGION
+- VOTE_GLOBAL_CAP
+- WORKER_CONCURRENCY
+- WORKER_POLL_MS
+
+## Usage map
+- normalizeText: lib/text/encoding.ts, lib/text/normalize.ts, scripts/diagnose-gameport.mjs
+- normalizeServerName: lib/text/normalize.ts, scripts/diagnose-gameport.mjs
+- dedupeByAddressPort: lib/db/dedupe.ts, scripts/checks/dedupe.mjs, scripts/diagnose-gameport.mjs
+- sanitizeBlogHtml: components/gameport/SanitizedHtml.tsx, lib/security/sanitize.ts, scripts/diagnose-gameport.mjs
+- SanitizedHtml: components/gameport/SanitizedHtml.tsx, scripts/codemod/fix-blog-xss.mjs, scripts/diagnose-gameport.mjs
+
+## Key file state
+- SanitizedHtml component: present
+- Health route: present
+- package.json engines.node: >=20.9.0
+- package.json scripts: build, db:bootstrap, db:covers, db:doctor, db:import, db:migrate, db:push, db:seed, dev, lint, start, test, test:e2e, typecheck, worker, worker:delivery
+- Missing runtime deps: none
+- Missing @types/sanitize-html: no
+- vercel.json API function config: missing
+- scripts/mass-max.ts: present
+- mass-max uses dedupe/chunk: no
+- mass-max has ON CONFLICT/upsert wording: yes
+- catalog route: present
+- catalog uses normalize: no
+- blog unsafe pages: app/blog/[slug]/page.tsx
+
