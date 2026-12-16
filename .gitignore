@@ -56,3 +56,4 @@ out
 gameport-codemod-report.json
 logs/
 gameport-codemod-report*.json
+.gameport-backups/
