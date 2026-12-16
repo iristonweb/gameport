@@ -40,3 +40,9 @@ lib/rating.ts: формула rating (использовать activity_score к
  Причина: дубликаты (address,port) внутри одного batch -> "cannot affect row a second time". Фикс по dump B1: дедуп по финальному (address,port) ПЕРЕД формировением vals + chunk 200. Отдельный ход, не смешивать с UI.
 ## I9-media политика (анти-регрессия)
  При любом rewrite страницы: (1) НЕ удалять cover_image/logo/banner из SQL-селекта; (2) изображения только через bgStyle (CSS background-image + always-on градиент) - без <img>/onError в server-components; (3) tier-fallback для опциональных колонок; (4) верификация только ASCII-паттернами (steamstatic/hero-survival/data-*), не кириллицей в curl.
+
+## I11 /servers button/route regression
+ Проверка: GET /servers = 200; HTML содержит data-catalog-state и data-servers-page; навигация содержит href="/servers". Если 404/500 - восстанавливать resilient app/servers/page.tsx (loadCatalog + ServersClient). Если 200, но клик не работает - искать hydration/JS ошибку в Vercel runtime logs и в ServersClient (TanStack Table / Framer Motion). Правило: при rewrite главной/каталога не удалять loadCatalog/ServersClient и не менять маршрут /servers без проверки.
+
+## I10 S2a shop products endpoint
+ Добавлен read-only GET /api/v1.1/shop/[serverId]/products с tier-fallback по колонкам shop_products. Наружу не отдаётся rcon_command. Далее S2b: owner CRUD, S2c: order + Robokassa HMAC webhook, S2d: delivery worker + промокоды.

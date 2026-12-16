@@ -1,8 +1,24 @@
-﻿import ServersClient, { type ServerRow } from "@/components/servers/ServersClient";
-import { loadCatalog } from "@/lib/catalog";
-export const metadata = { title: "Мониторинг серверов - GAMEPORT", description: "Live-онлайн, пинг и история серверов DayZ, Rust, CS2 и других." };
+﻿import ServersClient from "@/components/servers/ServersClient";
+import { loadCatalog, type CatalogRow } from "@/lib/catalog";
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Серверы - GAMEPORT",
+  description: "Живой каталог игровых серверов: онлайн, пинг, голоса и рейтинг.",
+};
 export default async function ServersPage() {
-  const { rows, error } = await loadCatalog(1000);
-  return <ServersClient rows={rows as ServerRow[]} loadError={!!error && rows.length === 0} />;
+  let rows: CatalogRow[] = [];
+  let error: string | null = null;
+  try {
+    const res = await loadCatalog(500);
+    rows = res.rows;
+    error = res.error;
+  } catch (e: any) {
+    error = String(e?.message ?? e);
+  }
+  return (
+    <div data-servers-page="1">
+      <ServersClient rows={rows} loadError={!!error && rows.length === 0} />
+    </div>
+  );
 }
