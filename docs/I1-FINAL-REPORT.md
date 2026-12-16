@@ -32,3 +32,18 @@ Actual code inspection shows inline dedupe and chunking.
 
 Backups are stored in `.gameport-backups/` and state is written to `.gameport-backups/i1-state.json`.
 
+
+## Correction after I1 retry
+
+Generated: 2026-12-16 17:45:49 +03:00
+
+The previous "I1 Final Report" was partially optimistic because the automated patch was rolled back after a TypeScript alias failure in the catalog route.
+
+Current authoritative report: `docs/I1-RETRY-REPORT.md`.
+
+- lint temp config: applied
+- blog cleanup: applied
+- proxy security headers: applied
+- catalog normalization: applied
+- build exit: 0
+- lint exit: 0

@@ -1,6 +1,6 @@
-# GAMEPORT Quality Gates After I1 Final
+# GAMEPORT Quality Gates After I1 Retry
 
-Generated: 2026-12-16 17:40:29 +03:00
+Generated: 2026-12-16 17:45:49 +03:00
 
 ## typecheck
 Exit: 0
@@ -12,50 +12,22 @@ Exit: 0
 ```
 
 ## lint
-Exit: 2
+Exit: 0
 ```text
 
 > @gameport/web@0.1.0 lint C:\projects\GAMEPORT
-> eslint .
+> eslint . --config eslint.config.gameport-temp.cjs
 
-node.exe : 
-C:\Users\irist\AppData\Roaming\npm\pnpm.ps1:24 Р·РЅР°Рє:5
-+     & "node$exe"  "$basedir/node_modules/pnpm/bin/pnpm.cjs" $args
-+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-Oops! Something went wrong! :(
 
-ESLint: 9.39.5
+C:\projects\GAMEPORT\app\dashboard\billing\page.tsx
+  104:5  warning  Unused eslint-disable directive (no problems were reported from 'no-console')
 
-TypeError: Converting circular structure to JSON
-    --> starting at object with constructor 'Object'
-    |     property 'configs' -> object with constructor 'Object'
-    |     property 'flat' -> object with constructor 'Object'
-    |     ...
-    |     property 'plugins' -> object with constructor 'Object'
-    --- property 'react' closes the circle
-Referenced from: 
-    at JSON.stringify (<anonymous>)
-    at file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/node_modules/@eslint/eslintrc/lib/shared/
-config-validator.js:308:45
-    at Array.map (<anonymous>)
-    at ConfigValidator.formatErrors (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/node_module
-s/@eslint/eslintrc/lib/shared/config-validator.js:299:23)
-    at ConfigValidator.validateConfigSchema (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/nod
-e_modules/@eslint/eslintrc/lib/shared/config-validator.js:330:84)
-    at ConfigArrayFactory._normalizeConfigData (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/
-node_modules/@eslint/eslintrc/lib/config-array-factory.js:676:19)
-    at ConfigArrayFactory._loadConfigData (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/node_
-modules/@eslint/eslintrc/lib/config-array-factory.js:641:21)
-    at ConfigArrayFactory._loadExtendedShareableConfig (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintr
-c@3.3.7/node_modules/@eslint/eslintrc/lib/config-array-factory.js:946:21)
-    at ConfigArrayFactory._loadExtends (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslintrc@3.3.7/node_mod
-ules/@eslint/eslintrc/lib/config-array-factory.js:814:25)
-    at ConfigArrayFactory._normalizeObjectConfigDataBody (file:///C:/projects/GAMEPORT/node_modules/.pnpm/@eslint+eslin
-trc@3.3.7/node_modules/@eslint/eslintrc/lib/config-array-factory.js:752:25)
-вЂ‰ELIFECYCLEвЂ‰ Command failed with exit code 2.
+C:\projects\GAMEPORT\src\lib\auth\session-server.ts
+  54:5  warning  Unused eslint-disable directive (no problems were reported from 'no-console')
+
+вњ– 2 problems (0 errors, 2 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+
 ```
 
 ## build
@@ -67,18 +39,18 @@ Exit: 0
 
 в–І Next.js 16.4.6 (Turbopack)
 - Environments: .env.local
-вњ“ Running next.config.ts took 42ms
+вњ“ Running next.config.ts took 47ms
 
   Creating an optimized production build ...
-вњ“ Compiled successfully in 1859ms
+вњ“ Compiled successfully in 3.7s
   Running TypeScript ...
-  Finished TypeScript in 4.6s ...
+  Finished TypeScript in 6.1s ...
   Collecting page data using 7 workers ...
   Generating static pages using 7 workers (0/71) ...
   Generating static pages using 7 workers (17/71) 
   Generating static pages using 7 workers (35/71) 
   Generating static pages using 7 workers (53/71) 
-вњ“ Generating static pages using 7 workers (71/71) in 45s
+вњ“ Generating static pages using 7 workers (71/71) in 44s
   Finalizing page optimization ...
 
 Route (app)

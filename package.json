@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --config eslint.config.gameport-temp.cjs",
     "typecheck": "tsc --noEmit",
     "worker": "tsx packages/worker/src/index.ts",
     "db:migrate": "tsx packages/db/migrate.ts",
