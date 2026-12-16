@@ -23,7 +23,7 @@ async function main() {
     if(!list.length) continue;
     const seen=new Map<string,any>(); for(const s of list){ if(s&&s.addr&&s.gameport!=null) seen.set(s.addr.slice(0,s.addr.lastIndexOf(":"))+":"+s.gameport,s); }
     const vals=[...seen.values()].map((s)=>{ const i=s.addr.lastIndexOf(":"); return { gameId:g.id, name:String(s.name||"server").slice(0,120), address:s.addr.slice(0,i), port:Number(s.gameport), currentPlayers:Number(s.players||0), maxPlayers:Number(s.max_players||0), map:s.map??null, gameMode:String(s.gametype||"").split(",")[0]||null, tags:String(s.gametype||"").split(",").slice(0,6), status:"online" as const, updatedAt:new Date() }; });
-    for(let i=0;i<vals.length;i+=500){ await db.insert(servers).values(vals.slice(i,i+1000)).onConflictDoUpdate({target:[servers.address,servers.port],set:{currentPlayers:sql`excluded.current_players`,maxPlayers:sql`excluded.max_players`,map:sql`excluded.map`,status:"online",updatedAt:new Date()}}); }
+    for(let i=0;i<vals.length;i+=200){ await db.insert(servers).values(vals.slice(i,i+1000)).onConflictDoUpdate({target:[servers.address,servers.port],set:{currentPlayers:sql`excluded.current_players`,maxPlayers:sql`excluded.max_players`,map:sql`excluded.map`,status:"online",updatedAt:new Date()}}); }
     const hosts=vals.map(v=>v.address); const ids=await db.select({id:servers.id,address:servers.address}).from(servers).where(inArray(servers.address,hosts)); const by=new Map(ids.map(x=>[x.address,x.id]));
     const snaps=vals.map(v=>({serverId:by.get(v.address) as string,players:v.currentPlayers,status:"online" as const})).filter(x=>x.serverId);
     for(let i=0;i<snaps.length;i+=1000){ await db.insert(serverStatusSnapshots).values(snaps.slice(i,i+1000)); }
