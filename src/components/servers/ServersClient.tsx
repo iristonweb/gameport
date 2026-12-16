@@ -8,7 +8,7 @@ import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown, RefreshCw, Alert
 export type ServerRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
-  online: boolean; vip: boolean; wipe: string; ping: number | null;
+  online: boolean; vip: boolean; wipe: string; ping: number | null; rating?: number;
   logo?: string | null; banner?: string | null;
 };
 export default function ServersClient({ rows, loadError = false }: { rows: ServerRow[]; loadError?: boolean }) {
@@ -79,6 +79,21 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
           <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" />{info.row.original.votes}
         </span>
       ),
+    },
+    {
+      accessorKey: "rating", header: "Рейтинг",
+      cell: (info: CellContext<ServerRow, unknown>) => {
+        const r = info.row.original.rating ?? 0;
+        const tone = r >= 60 ? "text-[#FF6A00]" : r >= 35 ? "text-[#F59E0B]" : "text-[#9AA3AF]";
+        return (
+          <div className="w-24">
+            <p className={`font-mono text-sm font-bold ${tone}`}>{r}</p>
+            <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#F59E0B]" style={{ width: `${Math.min(100, r)}%` }} />
+            </div>
+          </div>
+        );
+      },
     },
     { id: "actions", header: "", cell: (info: CellContext<ServerRow, unknown>) => <RowActions server={info.row.original} /> },
   ], []);

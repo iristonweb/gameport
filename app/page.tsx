@@ -156,6 +156,7 @@ export default async function Home() {
       </section>
       <section className="mx-auto max-w-[1400px] px-4 pb-20 sm:px-6">
         <SectionHead index="02" title="Проверенные сигналы" hint="обновление каждые 5 минут" href="/servers" />
+        <p className="mt-3 text-sm text-[#6B7268]">Рейтинг = онлайн 45%, голоса 30%, аптайм 25% + буст/VIP. <Link href="/rating" className="text-[#FF6A00] hover:text-[#FF8533]">Как считается?</Link></p>
         <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {serverRows.map((s, i) => (
             <ServerCard key={txt(s.id)} row={s} index={i} />

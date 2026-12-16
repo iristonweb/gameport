@@ -1,4 +1,4 @@
-import ServersClient, { type ServerRow } from "@/components/servers/ServersClient";
+﻿import ServersClient, { type ServerRow } from "@/components/servers/ServersClient";
 import { loadCatalog } from "@/lib/catalog";
 export const metadata = { title: "Мониторинг серверов - GAMEPORT", description: "Live-онлайн, пинг и история серверов DayZ, Rust, CS2 и других." };
 export const dynamic = "force-dynamic";
