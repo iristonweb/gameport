@@ -1,25 +1,23 @@
-# DB target resolution
+# DB target resolution (with hardcoded Supabase probe)
 
-Generated: 2026-12-17T13:18:59.033Z
+Generated: 2026-12-17T13:42:05.868Z
 
-## Environment keys (hosts only, no credentials)
+## Environment keys (hosts only)
 
 | key | provider | host |
 |---|---|---|
-| DATABASE_URL | NEON | postgresql://ep-hidden-darkness-atal7utx-pooler.c-9.us-east-1.aws.neon.tech/neondb |
-| DIRECT_URL | NEON | postgresql://ep-hidden-darkness-atal7utx-pooler.c-9.us-east-1.aws.neon.tech/neondb |
-| SUPABASE_URL | ABSENT | absent |
+| DATABASE_URL | SUPABASE | postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres |
+| DIRECT_URL | SUPABASE | postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres |
 | SUPABASE_DB_URL | ABSENT | absent |
 | POSTGRES_URL | ABSENT | absent |
 | POSTGRES_URL_NON_POOLING | ABSENT | absent |
 | POSTGRES_PRISMA_URL | ABSENT | absent |
-| NEXT_PUBLIC_SUPABASE_URL | ABSENT | absent |
 
-## Live probes over pg TCP
+## Live probes
 
-### DATABASE_URL - NEON
+### DATABASE_URL - SUPABASE
 
-- host: postgresql://ep-hidden-darkness-atal7utx-pooler.c-9.us-east-1.aws.neon.tech/neondb
+- host: postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 - reachable: false
 - db size: 
 - servers rows: -1
@@ -29,13 +27,7 @@ Generated: 2026-12-17T13:18:59.033Z
 - snapshots est rows: -1
 
 ```text
-error: Your account or project has exceeded the quota. Upgrade your plan to increase limits.
-  code=53000
-  severity=ERROR
+Error: self-signed certificate in certificate chain
+  code=SELF_SIGNED_CERT_IN_CHAIN
 ```
 
-## Decision rule
-
-- If DATABASE_URL provider is NEON while a SUPABASE candidate is reachable with data, the app is pointed at the wrong database.
-- If the Supabase probe shows servers=0, the schema and data were never migrated there.
-- counts of -1 mean the table does not exist in that database.
