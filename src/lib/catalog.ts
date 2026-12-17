@@ -8,10 +8,13 @@ export type CatalogRow = {
   logo: string | null; banner: string | null;
   fresh: boolean; lastSeen: string | null;
 };
+export type CatalogResult = { rows: CatalogRow[]; tier: number; error: string | null };
 const FARM_MIN_SERVERS = 20;
 const FARM_MAX_DISTINCT_PLAYERS = 2;
-const FARM_CACHE_TTL_MS = 5 * 60 * 1000;
+const FARM_CACHE_TTL_MS = 15 * 60 * 1000;
+const CATALOG_TTL_MS = 60 * 1000;
 let farmCache: { at: number; list: string[] } | null = null;
+const catalogCache = new Map<number, { at: number; result: CatalogResult }>();
 async function farmAddresses(): Promise<string[]> {
   if (farmCache && Date.now() - farmCache.at < FARM_CACHE_TTL_MS) return farmCache.list;
   try {
@@ -55,44 +58,19 @@ const honestScore = sql<number>`ROUND(
 )::int`;
 const freshFlag = sql<number>`CASE WHEN ${servers.updatedAt} > now() - interval '15 minutes' THEN 1 ELSE 0 END`;
 const baseSel = {
-  id: servers.id,
-  name: servers.name,
-  address: servers.address,
-  port: servers.port,
-  players: playersCapped,
-  maxPlayers: servers.maxPlayers,
-  map: servers.map,
-  mode: servers.gameMode,
-  votes: servers.votes,
-  online: servers.status,
-  vip: servers.isVip,
-  wipe: servers.nextWipeDate,
-  ping: servers.pingMs,
-  gameName: games.name,
-  rating: honestScore,
-  fresh: freshFlag,
-  lastSeen: servers.updatedAt,
+  id: servers.id, name: servers.name, address: servers.address, port: servers.port,
+  players: playersCapped, maxPlayers: servers.maxPlayers, map: servers.map,
+  mode: servers.gameMode, votes: servers.votes, online: servers.status, vip: servers.isVip,
+  wipe: servers.nextWipeDate, ping: servers.pingMs, gameName: games.name,
+  rating: honestScore, fresh: freshFlag, lastSeen: servers.updatedAt,
 };
 type RawRow = {
-  id: string;
-  name: string;
-  address: string;
-  port: number;
-  players: number | null;
-  maxPlayers: number | null;
-  map: string | null;
-  mode: string | null;
-  votes: number | null;
-  online: string | null;
-  vip: boolean | null;
-  wipe: Date | string | null;
-  ping: number | null;
-  gameName: string | null;
-  rating: number | null;
-  fresh: number | null;
-  lastSeen: Date | string | null;
-  logo?: string | null;
-  banner?: string | null;
+  id: string; name: string; address: string; port: number;
+  players: number | null; maxPlayers: number | null; map: string | null;
+  mode: string | null; votes: number | null; online: string | null;
+  vip: boolean | null; wipe: Date | string | null; ping: number | null;
+  gameName: string | null; rating: number | null; fresh: number | null;
+  lastSeen: Date | string | null; logo?: string | null; banner?: string | null;
 };
 function toIso(value: Date | string | null | undefined): string | null {
   if (value == null) return null;
@@ -101,77 +79,45 @@ function toIso(value: Date | string | null | undefined): string | null {
 }
 function toRow(r: RawRow): CatalogRow {
   return {
-    id: r.id,
-    name: r.name,
-    game: (r.gameName ?? "Игра").toUpperCase(),
-    address: r.address,
-    port: r.port,
-    players: r.players ?? 0,
-    maxPlayers: r.maxPlayers ?? 0,
-    map: r.map ?? "-",
-    mode: r.mode ?? "-",
-    votes: r.votes ?? 0,
-    online: r.online === "online",
-    vip: Boolean(r.vip),
+    id: r.id, name: r.name, game: (r.gameName ?? "Игра").toUpperCase(),
+    address: r.address, port: r.port,
+    players: r.players ?? 0, maxPlayers: r.maxPlayers ?? 0,
+    map: r.map ?? "-", mode: r.mode ?? "-", votes: r.votes ?? 0,
+    online: r.online === "online", vip: Boolean(r.vip),
     wipe: r.wipe ? new Date(r.wipe).toLocaleDateString("ru-RU") : "-",
-    ping: r.ping ?? null,
-    rating: r.rating ?? 0,
-    logo: r.logo ?? null,
-    banner: r.banner ?? null,
-    fresh: (r.fresh ?? 0) === 1,
-    lastSeen: toIso(r.lastSeen),
+    ping: r.ping ?? null, rating: r.rating ?? 0,
+    logo: r.logo ?? null, banner: r.banner ?? null,
+    fresh: (r.fresh ?? 0) === 1, lastSeen: toIso(r.lastSeen),
   };
 }
-export async function loadCatalog(limit = 200): Promise<{ rows: CatalogRow[]; tier: number; error: string | null }> {
+export async function loadCatalog(limit = 200): Promise<CatalogResult> {
+  const cached = catalogCache.get(limit);
+  if (cached && Date.now() - cached.at < CATALOG_TTL_MS) return cached.result;
   const farms = await farmAddresses();
   const filters: SQL[] = [gt(servers.maxPlayers, 0), ne(servers.status, "maintenance")];
   if (farms.length > 0) filters.push(notInArray(servers.address, farms));
   const where = and(...filters);
   const order = [desc(honestScore), desc(servers.votes), desc(servers.updatedAt)];
   const attempts: Array<{ tier: number; run: () => Promise<RawRow[]> }> = [
-    {
-      tier: 1,
-      run: async () =>
-        (await db
-          .select({ ...baseSel, logo: servers.logo, banner: servers.banner })
-          .from(servers)
-          .leftJoin(games, eq(servers.gameId, games.id))
-          .where(where)
-          .orderBy(...order)
-          .limit(limit)) as unknown as RawRow[],
-    },
-    {
-      tier: 2,
-      run: async () =>
-        (await db
-          .select({ ...baseSel, logo: servers.logo })
-          .from(servers)
-          .leftJoin(games, eq(servers.gameId, games.id))
-          .where(where)
-          .orderBy(...order)
-          .limit(limit)) as unknown as RawRow[],
-    },
-    {
-      tier: 3,
-      run: async () =>
-        (await db
-          .select({ ...baseSel })
-          .from(servers)
-          .leftJoin(games, eq(servers.gameId, games.id))
-          .where(where)
-          .orderBy(...order)
-          .limit(limit)) as unknown as RawRow[],
-    },
+    { tier: 1, run: async () => (await db.select({ ...baseSel, logo: servers.logo, banner: servers.banner }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(where).orderBy(...order).limit(limit)) as unknown as RawRow[] },
+    { tier: 2, run: async () => (await db.select({ ...baseSel, logo: servers.logo }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(where).orderBy(...order).limit(limit)) as unknown as RawRow[] },
+    { tier: 3, run: async () => (await db.select({ ...baseSel }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(where).orderBy(...order).limit(limit)) as unknown as RawRow[] },
   ];
   let lastError: string | null = null;
   for (const attempt of attempts) {
     try {
       const rows = await attempt.run();
-      return { rows: rows.map(toRow), tier: attempt.tier, error: null };
+      const result: CatalogResult = { rows: rows.map(toRow), tier: attempt.tier, error: null };
+      catalogCache.set(limit, { at: Date.now(), result });
+      return result;
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
       console.error("[catalog] tier " + String(attempt.tier) + " failed: " + lastError);
     }
+  }
+  if (cached) {
+    console.warn("[catalog] serving stale cache after DB failure");
+    return { ...cached.result, error: "stale_cache: " + String(lastError) };
   }
   return { rows: [], tier: 0, error: lastError };
 }
@@ -187,8 +133,7 @@ type RawSafe = {
   players: number | null; maxPlayers: number | null; votes: number | null;
   online: string | null; vip: boolean | null; ping: number | null;
   description: string | null; updatedAt: Date | string | null;
-  gameName: string | null;
-  logo?: string | null; banner?: string | null;
+  gameName: string | null; logo?: string | null; banner?: string | null;
 };
 const safeBase = {
   id: servers.id, name: servers.name, address: servers.address, port: servers.port,
@@ -200,8 +145,7 @@ const safeBase = {
 function toSafe(r: RawSafe): SafeServer {
   return {
     id: r.id, name: r.name, address: r.address, port: r.port,
-    gameName: r.gameName ?? "Игра",
-    map: r.map ?? "-", mode: r.mode ?? "-",
+    gameName: r.gameName ?? "Игра", map: r.map ?? "-", mode: r.mode ?? "-",
     players: r.players ?? 0, maxPlayers: r.maxPlayers ?? 0,
     votes: r.votes ?? 0, online: r.online === "online", vip: Boolean(r.vip),
     pingMs: r.ping ?? null,
@@ -212,27 +156,9 @@ function toSafe(r: RawSafe): SafeServer {
 }
 export async function loadServerSafe(id: string): Promise<{ server: SafeServer | null; tier: number; error: string | null }> {
   const attempts: Array<{ tier: number; run: () => Promise<RawSafe[]> }> = [
-    {
-      tier: 1,
-      run: async () =>
-        (await db.select({ ...safeBase, logo: servers.logo, banner: servers.banner })
-          .from(servers).leftJoin(games, eq(servers.gameId, games.id))
-          .where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[],
-    },
-    {
-      tier: 2,
-      run: async () =>
-        (await db.select({ ...safeBase, logo: servers.logo })
-          .from(servers).leftJoin(games, eq(servers.gameId, games.id))
-          .where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[],
-    },
-    {
-      tier: 3,
-      run: async () =>
-        (await db.select({ ...safeBase })
-          .from(servers).leftJoin(games, eq(servers.gameId, games.id))
-          .where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[],
-    },
+    { tier: 1, run: async () => (await db.select({ ...safeBase, logo: servers.logo, banner: servers.banner }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[] },
+    { tier: 2, run: async () => (await db.select({ ...safeBase, logo: servers.logo }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[] },
+    { tier: 3, run: async () => (await db.select({ ...safeBase }).from(servers).leftJoin(games, eq(servers.gameId, games.id)).where(eq(servers.id, id)).limit(1)) as unknown as RawSafe[] },
   ];
   let lastError: string | null = null;
   for (const attempt of attempts) {
