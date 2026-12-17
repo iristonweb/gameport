@@ -1,30 +1,40 @@
-import { drizzle } from 'drizzle-orm/neon-http';
-import { neon } from '@neondatabase/serverless';
-import * as schema from './schema';
-let _db: ReturnType<typeof drizzle> | null = null;
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "./schema";
+type Db = NodePgDatabase<typeof schema>;
+let _db: Db | null = null;
+let _pool: Pool | null = null;
 let _initError: string | null = null;
-function getDb() {
+function getDb(): Db {
   if (_db) return _db;
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL ?? process.env.DIRECT_URL;
   if (!url) {
-    _initError = 'DATABASE_URL is not set';
+    _initError = "DATABASE_URL is not set";
     throw new Error(_initError);
   }
   try {
-    const sql = neon(url);
-    _db = drizzle(sql, { schema });
+    if (!_pool) {
+      _pool = new Pool({
+        connectionString: url,
+        max: 3,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
+        allowExitOnIdle: true,
+      });
+    }
+    _db = drizzle(_pool, { schema });
     return _db;
   } catch (e) {
-    _initError = e instanceof Error ? e.message : 'DB init failed';
+    _initError = e instanceof Error ? e.message : "DB init failed";
     throw e;
   }
 }
-export const db = new Proxy({} as ReturnType<typeof drizzle>, {
+export const db = new Proxy({} as Db, {
   get(_target, prop) {
     const instance = getDb();
-    const value = (instance as any)[prop];
-    if (typeof value === 'function') {
-      return value.bind(instance);
+    const value = (instance as unknown as Record<string | symbol, unknown>)[prop];
+    if (typeof value === "function") {
+      return (value as (...args: unknown[]) => unknown).bind(instance);
     }
     return value;
   },
