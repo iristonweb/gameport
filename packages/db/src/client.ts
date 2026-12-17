@@ -20,6 +20,7 @@ function getDb(): Db {
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 10_000,
         allowExitOnIdle: true,
+        ssl: { rejectUnauthorized: false },
       });
     }
     _db = drizzle(_pool, { schema });
