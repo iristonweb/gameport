@@ -1,4 +1,4 @@
-﻿import {
+import {
   pgTable, text, timestamp, integer, boolean, jsonb, uuid, date,
   index, uniqueIndex, pgEnum, real, numeric} from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
@@ -352,7 +352,7 @@ export const socialBonusGrants = pgTable(
 );// ─── VOTE ECONOMY TABLES ───────────────────────────────────────────
 export const voteHistory = pgTable('vote_history', {
     id: uuid('id').defaultRandom().primaryKey(),
-    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     serverId: uuid('server_id').notNull().references(() => servers.id, { onDelete: 'cascade' }),
     creditsEarned: integer('credits_earned').notNull(),
     multiplierApplied: numeric('multiplier_applied', { precision: 4, scale: 2 }).notNull(),
@@ -366,7 +366,7 @@ export const voteHistory = pgTable('vote_history', {
 ]);
 export const transactions = pgTable('transactions', {
     id: uuid('id').defaultRandom().primaryKey(),
-    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     type: text('type').notNull(), // credit | debit | refund | admin_adjust
     amount: integer('amount').notNull(),
     balanceAfter: integer('balance_after').notNull(),
@@ -403,7 +403,7 @@ export const shopProducts = pgTable('shop_products', {
 ]);
 export const shopOrders = pgTable('shop_orders', {
     id: uuid('id').defaultRandom().primaryKey(),
-    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     serverId: uuid('server_id').notNull().references(() => servers.id, { onDelete: 'cascade' }),
     productId: uuid('product_id').notNull().references(() => shopProducts.id, { onDelete: 'restrict' }),
     quantity: integer('quantity').default(1).notNull(),
