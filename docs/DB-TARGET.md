@@ -1,6 +1,6 @@
 # DB target resolution
 
-Generated: 2026-12-17T14:33:15.302Z
+Generated: 2026-12-17T14:36:39.045Z
 
 ## Environment keys (hosts only, no credentials)
 
@@ -20,19 +20,27 @@ Generated: 2026-12-17T14:33:15.302Z
 
 - host: postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 - reachable: true
-- db size: 11 MB
+- db size: 12 MB
 - servers rows: 0
-- games rows: 0
+- games rows: 53
 - claim tables: server_claims
 - claim rows: 0
 - snapshots est rows: -1
 
 | table | est rows | size |
 |---|---|---|
-| servers | -1 | 48 kB |
-| server_status_snapshots | -1 | 32 kB |
+| games | -1 | 80 kB |
+| users | -1 | 48 kB |
+| local_accounts | -1 | 40 kB |
+| server_api_keys | -1 | 24 kB |
+| promo_codes | -1 | 24 kB |
+| api_keys | -1 | 24 kB |
 | server_claims | -1 | 24 kB |
-| games | -1 | 24 kB |
+| referrals | -1 | 24 kB |
+| projects | -1 | 24 kB |
+| payments | -1 | 24 kB |
+| blog_posts | -1 | 24 kB |
+| server_moderation | -1 | 24 kB |
 
 ## Decision rule
 
