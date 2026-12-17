@@ -90,7 +90,7 @@ export default async function Home() {
              COUNT(s.id)::int AS server_count,
              COALESCE(SUM(s.current_players),0)::int AS total_players
       FROM games g LEFT JOIN servers s ON s.game_id=g.id
-      GROUP BY g.id ORDER BY total_players DESC, server_count DESC LIMIT 8
+      GROUP BY g.id ORDER BY total_players DESC, server_count DESC, g.is_featured DESC NULLS LAST, g.name ASC LIMIT 8
     `);
   } catch {
     try {
@@ -99,7 +99,7 @@ export default async function Home() {
                COUNT(s.id)::int AS server_count,
                COALESCE(SUM(s.current_players),0)::int AS total_players
         FROM games g LEFT JOIN servers s ON s.game_id=g.id
-        GROUP BY g.id ORDER BY total_players DESC, server_count DESC LIMIT 8
+        GROUP BY g.id ORDER BY total_players DESC, server_count DESC, g.is_featured DESC NULLS LAST, g.name ASC LIMIT 8
       `);
     } catch (error) {
       markUnavailable(error);
