@@ -1,6 +1,6 @@
 # Schema usage audit (READ-ONLY, no mutations)
 
-Generated: 2026-12-17T14:23:08.241Z
+Generated: 2026-12-17T14:27:16.156Z
 DB host: postgresql://***@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 Code files scanned: 220
 Schema tables declared: 30
