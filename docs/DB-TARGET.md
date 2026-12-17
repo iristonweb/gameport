@@ -1,6 +1,6 @@
 # DB target resolution
 
-Generated: 2026-12-17T13:47:27.482Z
+Generated: 2026-12-17T14:33:15.302Z
 
 ## Environment keys (hosts only, no credentials)
 
@@ -8,7 +8,7 @@ Generated: 2026-12-17T13:47:27.482Z
 |---|---|---|
 | DATABASE_URL | SUPABASE | postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres |
 | DIRECT_URL | SUPABASE | postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres |
-| SUPABASE_DB_URL | ABSENT | absent |
+| SUPABASE_DB_URL | SUPABASE | postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres |
 | POSTGRES_URL | ABSENT | absent |
 | POSTGRES_URL_NON_POOLING | ABSENT | absent |
 | POSTGRES_PRISMA_URL | ABSENT | absent |
@@ -19,17 +19,20 @@ Generated: 2026-12-17T13:47:27.482Z
 ### DATABASE_URL - SUPABASE
 
 - host: postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres
-- reachable: false
-- db size: 
-- servers rows: -1
-- games rows: -1
-- claim tables: none
-- claim rows: -1
+- reachable: true
+- db size: 11 MB
+- servers rows: 0
+- games rows: 0
+- claim tables: server_claims
+- claim rows: 0
 - snapshots est rows: -1
 
-```text
-Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string
-```
+| table | est rows | size |
+|---|---|---|
+| servers | -1 | 48 kB |
+| server_status_snapshots | -1 | 32 kB |
+| server_claims | -1 | 24 kB |
+| games | -1 | 24 kB |
 
 ## Decision rule
 
