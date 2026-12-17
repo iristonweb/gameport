@@ -1,8 +1,8 @@
-# DB target resolution (with hardcoded Supabase probe)
+# DB target resolution
 
-Generated: 2026-12-17T13:42:05.868Z
+Generated: 2026-12-17T13:47:27.482Z
 
-## Environment keys (hosts only)
+## Environment keys (hosts only, no credentials)
 
 | key | provider | host |
 |---|---|---|
@@ -12,8 +12,9 @@ Generated: 2026-12-17T13:42:05.868Z
 | POSTGRES_URL | ABSENT | absent |
 | POSTGRES_URL_NON_POOLING | ABSENT | absent |
 | POSTGRES_PRISMA_URL | ABSENT | absent |
+| NEXT_PUBLIC_SUPABASE_URL | ABSENT | absent |
 
-## Live probes
+## Live probes over pg TCP (sslmode stripped, rejectUnauthorized=false)
 
 ### DATABASE_URL - SUPABASE
 
@@ -27,7 +28,11 @@ Generated: 2026-12-17T13:42:05.868Z
 - snapshots est rows: -1
 
 ```text
-Error: self-signed certificate in certificate chain
-  code=SELF_SIGNED_CERT_IN_CHAIN
+Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string
 ```
 
+## Decision rule
+
+- servers=-1 means table does not exist yet (need db:push).
+- servers=0 means schema exists but no data (need A2S poller).
+- servers>0 means data present (can verify catalog).
