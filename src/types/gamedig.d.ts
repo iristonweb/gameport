@@ -4,19 +4,27 @@ declare module "gamedig" {
     host: string;
     port: number;
     timeout?: number;
+    socketTimeout?: number;
+    attemptTimeout?: number;
+    maxRetries?: number;
     maxAttempts?: number;
     [key: string]: unknown;
   }
+
   export interface Player {
     name?: string;
     score?: number;
     duration?: number;
+    [key: string]: unknown;
   }
+
   export interface QueryResult {
-    name: string;
+    name?: string;
     map?: string;
-    players?: number;
+    players?: number | Player[];
+    numplayers?: number;
     maxPlayers?: number;
+    maxplayers?: number;
     bots?: number;
     password?: boolean;
     idle?: number;
@@ -27,7 +35,6 @@ declare module "gamedig" {
     gamemode?: string;
     visibility?: boolean;
     dedicated?: boolean;
-    playerCount?: number;
     clients?: Player[];
     raw?: {
       header?: Record<string, unknown>;
@@ -37,11 +44,14 @@ declare module "gamedig" {
     };
     [key: string]: unknown;
   }
-  export function query(options: QueryOptions): Promise<QueryResult>;
-  const gamedig: {
-    query: typeof query;
-    sources: Record<string, unknown>;
-    protocols: Record<string, unknown>;
-  };
-  export default gamedig;
+
+  export interface GameDigLike {
+    query(options: QueryOptions): Promise<QueryResult>;
+  }
+
+  export const GameDig: GameDigLike | undefined;
+  export const query: ((options: QueryOptions) => Promise<QueryResult>) | undefined;
+
+  const _default: GameDigLike | undefined;
+  export default _default;
 }

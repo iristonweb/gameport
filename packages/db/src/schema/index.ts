@@ -339,7 +339,7 @@ export const socialBonusGrants = pgTable(
   "social_bonus_grants",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    userId: text('user_id').notNull().references(() => users.id, { onDelete: "cascade" }),
     provider: text("provider").notNull(),
     rewardType: text("reward_type").notNull().default("bonus_votes"),
     amount: integer("amount").notNull().default(1),
