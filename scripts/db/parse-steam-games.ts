@@ -19,8 +19,8 @@ function getJson(url: string): Promise<any> {
   });
 }
 async function main() {
-  const apiKey = process.env.STEAM_API_KEY;
-  if (!apiKey) { console.log("❌ STEAM_API_KEY не задан"); return; }
+  const apiKey = process.env.AUTH_STEAM_API_KEY ?? "";
+  // appdetails публичный, ключ не обязателен
   const url = norm(process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "");
   const c = new Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
   await c.connect();
@@ -57,19 +57,21 @@ async function main() {
       const genres = data.data.genres?.map((g: any) => g.description).join(", ") || "";
       const coverImage = data.data.header_image || "";
       const isFeatured = ["survival", "action", "fps"].some(g => genres.toLowerCase().includes(g));
+      const gl = genres.toLowerCase();
+      const genreEnum = gl.includes("survival") ? "survival" : (gl.includes("fps") || gl.includes("shooter") || gl.includes("action")) ? "fps" : gl.includes("rpg") ? "rpg" : gl.includes("strategy") ? "strategy" : gl.includes("massively") ? "mmo" : "sandbox";
       const existing = await c.query(`SELECT id FROM games WHERE steam_app_id = $1`, [appId]);
       if (existing.rows.length === 0) {
         await c.query(`
           INSERT INTO games (name, slug, steam_app_id, genre, cover_image, is_featured, created_at, updated_at)
           VALUES ($1, $2, $3, $4, $5, $6, now(), now())
-        `, [name, slug, appId, genres, coverImage, isFeatured]);
+        `, [name, slug, appId, genreEnum, coverImage, isFeatured]);
         added++;
         console.log(`✅ Добавлена: ${name} (appid: ${appId})`);
       } else {
         await c.query(`
           UPDATE games SET name = $1, genre = $2, cover_image = $3, is_featured = $4, updated_at = now()
           WHERE steam_app_id = $5
-        `, [name, genres, coverImage, isFeatured, appId]);
+        `, [name, genreEnum, coverImage, isFeatured, appId]);
         updated++;
       }
       await new Promise(r => setTimeout(r, 200)); // rate limit
@@ -87,3 +89,4 @@ async function main() {
   await c.end();
 }
 main().catch(e => { console.error("ОШИБКА:", e.message); process.exit(1); });
+
