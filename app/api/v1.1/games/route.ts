@@ -26,7 +26,7 @@ export async function GET() {
       .from(games)
       .orderBy(asc(games.name));
 
-    return NextResponse.json({ ok: true, games: rows });
+    return NextResponse.json({ ok: true, games: rows }, { headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch (error) {
     console.error("[games] failed", sanitizeError(error));
 
