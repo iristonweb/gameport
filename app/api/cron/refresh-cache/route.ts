@@ -17,6 +17,16 @@ function authorized(req: NextRequest): boolean {
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
+async function logRun(status: string, detail: string): Promise<void> {
+  try {
+    await db.execute(sql`
+      INSERT INTO worker_runs (job, status, finished_at, "rows")
+      VALUES ('refresh-cache', ${status}, now(), jsonb_build_object('detail', ${detail}))
+    `);
+  } catch {
+    // logging must never fail the refresh
+  }
+}
 export async function GET(req: NextRequest): Promise<NextResponse> {
   if (!authorized(req)) {
     return NextResponse.json({ ok: false, error: "FORBIDDEN" }, { status: 403 });
@@ -40,20 +50,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     `);
     await db.execute(sql`
       INSERT INTO game_catalog_cache (
-        game_id,
-        slug,
-        name,
-        cover_image,
-        server_count,
-        total_players,
-        is_featured,
-        updated_at
+        game_id, slug, name, cover_image, server_count, total_players, is_featured, updated_at
       )
       SELECT
-        g.id::text,
-        g.slug,
-        g.name,
-        g.cover_image,
+        g.id::text, g.slug, g.name, g.cover_image,
         COUNT(s.id)::int,
         COALESCE(SUM(s.current_players), 0)::int,
         COALESCE(g.is_featured, false),
@@ -70,31 +70,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         is_featured = EXCLUDED.is_featured,
         updated_at = now();
     `);
-    await db.execute(sql`
-      DELETE FROM server_catalog_cache;
-    `);
+    await db.execute(sql`DELETE FROM server_catalog_cache;`);
     await db.execute(sql`
       WITH scored AS (
         SELECT
           s.id::text AS server_id,
           jsonb_build_object(
-            'id', s.id,
-            'name', s.name,
-            'address', s.address,
-            'port', s.port,
-            'status', s.status,
-            'current_players', s.current_players,
-            'max_players', s.max_players,
-            'map', s.map,
-            'game_mode', s.game_mode,
-            'votes', s.votes,
-            'ping_ms', s.ping_ms,
-            'is_vip', s.is_vip,
-            'logo', s.logo,
-            'banner', s.banner,
-            'activity_score', s.activity_score,
-            'game_name', g.name,
-            'game_cover', g.cover_image
+            'id', s.id, 'name', s.name, 'address', s.address, 'port', s.port,
+            'status', s.status, 'current_players', s.current_players, 'max_players', s.max_players,
+            'map', s.map, 'game_mode', s.game_mode, 'votes', s.votes, 'ping_ms', s.ping_ms,
+            'is_vip', s.is_vip, 'logo', s.logo, 'banner', s.banner, 'activity_score', s.activity_score,
+            'game_name', g.name, 'game_cover', g.cover_image
           ) AS payload,
           ROW_NUMBER() OVER (
             ORDER BY
@@ -114,44 +100,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       FROM scored
       WHERE rank <= 500
       ON CONFLICT (server_id) DO UPDATE SET
-        rank = EXCLUDED.rank,
-        payload = EXCLUDED.payload,
-        updated_at = now();
+        rank = EXCLUDED.rank, payload = EXCLUDED.payload, updated_at = now();
     `);
-    await db.execute(sql`
-      INSERT INTO worker_runs (job, status, finished_at, rows)
-      VALUES (
-        'refresh-cache',
-        'ok',
-        now(),
-        jsonb_build_object('duration_ms', ${String(Date.now() - started)})
-      );
-    `);
-    return NextResponse.json({
-      ok: true,
-      durationMs: Date.now() - started,
-    });
+    await logRun("ok", String(Date.now() - started));
+    return NextResponse.json({ ok: true, durationMs: Date.now() - started });
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : String(e);
-    try {
-      await db.execute(sql`
-        INSERT INTO worker_runs (job, status, finished_at, error)
-        VALUES (
-          'refresh-cache',
-          'error',
-          now(),
-          ${String(message).slice(0, 500)}
-        );
-      `);
-    } catch {
-      // ignore secondary logging failure
-    }
-    return NextResponse.json(
-      {
-        ok: false,
-        error: message.slice(0, 300),
-      },
-      { status: 500 }
-    );
+    await logRun("error", message.slice(0, 300));
+    return NextResponse.json({ ok: false, error: message.slice(0, 300) }, { status: 500 });
   }
 }
