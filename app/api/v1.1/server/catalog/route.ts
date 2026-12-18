@@ -6,16 +6,59 @@ import { sanitizeCatalogResponseRows } from "@/lib/catalog-sanitize";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const EDGE = "public, s-maxage=60, stale-while-revalidate=300";
+type Payload = Record<string, unknown>;
+function num(v: unknown): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+function str(v: unknown): string | null {
+  if (v == null) return null;
+  const s = String(v);
+  return s.length > 0 ? s : null;
+}
+// Явный маппинг jsonb-payload в контракт, который ждёт клиент /servers.
+// Не зависим от внутренностей sanitizeCatalogResponseRows.
+function mapPayload(p: Payload) {
+  const status = str(p.status) ?? "offline";
+  return {
+    id: str(p.id),
+    name: str(p.name) ?? "Без названия",
+    game: str(p.game_name) ?? "",
+    address: str(p.address) ?? "",
+    port: num(p.port),
+    players: num(p.current_players),
+    maxPlayers: num(p.max_players),
+    map: str(p.map),
+    mode: str(p.game_mode),
+    votes: num(p.votes),
+    online: status === "online",
+    vip: p.is_vip === true || p.is_vip === "true",
+    wipe: str(p.next_wipe_date),
+    ping: p.ping_ms == null ? null : num(p.ping_ms),
+    logo: str(p.logo),
+    banner: str(p.banner),
+    activity_score: num(p.activity_score),
+    rating: num(p.activity_score),
+    // сырые алиасы на случай старых клиентов
+    current_players: num(p.current_players),
+    max_players: num(p.max_players),
+    is_vip: p.is_vip === true || p.is_vip === "true",
+    status,
+    game_name: str(p.game_name),
+    game_cover: str(p.game_cover),
+  };
+}
 export async function GET() {
-  // Cache-first: один лёгкий SELECT из server_catalog_cache вместо тяжёлого JOIN на каждый HIT.
   try {
     const res = await db.execute(sql`
       SELECT payload FROM server_catalog_cache ORDER BY rank ASC LIMIT 500
     `);
     const rows = (res as unknown as { rows?: Array<{ payload?: unknown }> }).rows ?? [];
     if (Array.isArray(rows) && rows.length > 0) {
-      const payloads = rows.map((r) => r.payload).filter((p) => p && typeof p === "object");
-      const servers = sanitizeCatalogResponseRows(payloads as unknown);
+      const servers = rows
+        .map((r) => r.payload)
+        .filter((p): p is Payload => !!p && typeof p === "object")
+        .map(mapPayload);
       return NextResponse.json(
         { servers, tier: 1, error: null },
         { headers: { "cache-control": EDGE } }
