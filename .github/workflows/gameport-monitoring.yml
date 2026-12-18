@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Poll game servers (A2S)
-        run: |
-          curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll batch 1
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll batch 2
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll batch 3
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
       - name: Refresh caches
-        run: |
-          curl -fsS --max-time 30 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            https://gameport-tau.vercel.app/api/cron/refresh-cache
+        run: curl -fsS --max-time 30 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://gameport-tau.vercel.app/api/cron/refresh-cache
