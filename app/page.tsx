@@ -178,6 +178,11 @@ export default async function Home() {
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/55 to-transparent" />
                   <div className="absolute left-4 top-4 flex gap-2">
+                    {s.players_suspect && (
+                      <span title="Сервер сообщает аномально высокий онлайн - возможен бот-фарм. Значение не учитывается в общей статистике." className="rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2 py-1 text-[10px] font-black uppercase text-[#F59E0B]">
+                        боты?
+                      </span>
+                    )}
                     {s.is_vip && (
                       <span className="rounded-md bg-[#F59E0B] px-2 py-1 text-[10px] font-black uppercase text-black">
                         VIP
