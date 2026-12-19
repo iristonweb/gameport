@@ -61,11 +61,11 @@ export async function getOrders(userId: string): Promise<OrderRow[] | null> {
   } catch { return null; }
 }
 
-export type TicketRow = { id: string; subject: string; status: string; priority: string; date: Date };
+export type TicketRow = { id: string; subject: string; status: string; priority: string; response: string | null; date: Date };
 export async function getTickets(userId: string): Promise<TicketRow[] | null> {
   try {
     const rows = await db.select().from(tickets).where(eq(tickets.userId, userId)).orderBy(desc(tickets.createdAt)).limit(50);
-    return rows.map((t) => ({ id: t.id, subject: t.subject, status: t.status ?? "open", priority: t.priority ?? "normal", date: t.createdAt }));
+    return rows.map((t) => ({ id: t.id, subject: t.subject, status: t.status ?? "open", priority: t.priority ?? "normal", response: t.response ?? null, date: t.createdAt }));
   } catch { return null; }
 }
 export type GameRow = { id: string; slug: string; name: string };

@@ -1,79 +1,152 @@
 import Link from "next/link";
+import { desc, inArray } from "drizzle-orm";
+import { ArrowUpRight, Globe, MessageSquare, Server, Shield, Trophy, Users } from "lucide-react";
 import { db } from "../../packages/db/src/client";
 import { projects, servers } from "../../packages/db/src/schema";
-import { desc } from "drizzle-orm";
-import { ArrowUpRight, Shield, Globe, MessageSquare } from "lucide-react";
 export const metadata = {
   title: "Проекты - GAMEPORT",
-  description: "Проверенные серверные проекты: сети серверов с прозрачной историей и честной администрацией.",
+  description: "Проверенные серверные сети: реальные проекты из каталога GAMEPORT с прозрачной статистикой.",
 };
-type Proj = { id: string; slug: string; name: string; description: string | null; verified: boolean; servers: number; votes: number; website: string | null; discord: string | null };
+export const dynamic = "force-dynamic";
+type Proj = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  verified: boolean;
+  servers: number;
+  online: number;
+  players: number;
+  votes: number;
+  website: string | null;
+  discord: string | null;
+  vk: string | null;
+};
 async function getProjects(): Promise<Proj[]> {
   try {
     const projs = await db.select().from(projects).orderBy(desc(projects.createdAt)).limit(30);
-    const srvs = await db.select().from(servers);
-    if (projs.length === 0) throw new Error("empty");
+    if (projs.length === 0) return [];
+    const ids = projs.map((p) => p.id);
+    const srvs = await db.select({
+      projectId: servers.projectId,
+      votes: servers.votes,
+      status: servers.status,
+      currentPlayers: servers.currentPlayers,
+    }).from(servers).where(inArray(servers.projectId, ids));
     return projs.map((p) => {
       const mine = srvs.filter((s) => s.projectId === p.id);
       return {
-        id: p.id, slug: p.slug, name: p.name, description: p.description,
-        verified: !!p.isVerified, servers: mine.length,
-        votes: mine.reduce((a, s) => a + (s.votes ?? 0), 0),
-        website: p.website, discord: p.discord,
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        description: p.description,
+        verified: !!p.isVerified,
+        servers: mine.length,
+        online: mine.filter((s) => s.status === "online").length,
+        players: mine.reduce((a, s) => a + Number(s.currentPlayers ?? 0), 0),
+        votes: mine.reduce((a, s) => a + Number(s.votes ?? 0), 0),
+        website: p.website ?? null,
+        discord: p.discord ?? null,
+        vk: p.vk ?? null,
       };
     });
   } catch {
-    return [
-      { id: "1", slug: "territory", name: "Территория", description: "Сеть PvE серверов DayZ с торговцами и квестами. Работает с 2021 года.", verified: true, servers: 3, votes: 2590, website: "https://territory-pve.ru", discord: "https://discord.gg/territory" },
-      { id: "2", slug: "rassvet", name: "Рассвет", description: "Кластер Rust/DayZ: от спокойного PvE до хардкорных вайпов каждую неделю.", verified: true, servers: 3, votes: 4940, website: "https://rassvet.gg", discord: null },
-      { id: "3", slug: "blackout", name: "BLACKOUT", description: "DayZ Vanilla++: минимум модов, максимум атмосферы. Хардкор без милосердия.", verified: true, servers: 3, votes: 1990, website: "https://blackout-dayz.ru", discord: null },
-      { id: "4", slug: "forever", name: "DayZForever", description: "PvE-платформа с no-wipe серверами: строй, исследуй, не бойся потерять базу.", verified: true, servers: 2, votes: 2680, website: "https://dayzforever.ru", discord: null },
-      { id: "5", slug: "mindgames", name: "Mind Games", description: "STALKER 2: арены, кооперативные вылазки и ивенты от команды бывалых сталкеров.", verified: false, servers: 2, votes: 410, website: null, discord: null },
-    ];
+    return [];
   }
 }
 export default async function ProjectsPage() {
-  const items = await getProjects();
+  const list = await getProjects();
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-12">
-      <div className="hairline mb-10 flex items-end justify-between pb-4">
-        <div>
-          <p className="label mb-2">Партнёры / проверенные сети</p>
-          <h1 className="font-display text-5xl font-bold md:text-6xl">Проекты</h1>
-          <p className="mt-3 max-w-xl text-sm text-[#6B7268]">
-            Проекты проходят модерацию: мы проверяем историю администрации, скорость выдачи доната и отзывы игроков. Значок щита — знак доверия.
+    <main className="min-h-screen bg-[#0A0A0B] text-white">
+      <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
+        <div className="mb-8 border-b border-white/10 pb-6">
+          <p className="label mb-2 text-[#FF6A00]">Проекты</p>
+          <h1 className="font-display text-4xl font-black md:text-5xl">Серверные сети из каталога</h1>
+          <p className="mt-3 max-w-3xl text-sm text-[#9AA3AF]">
+            Здесь показываются реальные объединения серверов, которые GAMEPORT видит в мониторинге.
+            Никаких выдуманных витрин: только проекты, привязанные к живым адресам и актуальному онлайну.
           </p>
         </div>
-        <Link href="/dashboard/projects" className="label flex items-center gap-1 hover:text-[#0D1110]">
-          Стать партнёром <ArrowUpRight className="h-4 w-4" />
-        </Link>
+        {list.length === 0 ? (
+          <div data-projects-state="empty" className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">
+            <Server className="mx-auto h-8 w-8 text-[#6B7268]" />
+            <p className="font-display mt-4 text-2xl font-black text-white">Проекты пока не сформированы</p>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-[#9AA3AF]">
+              Как только в каталоге появятся серверы, относящиеся к одной сети, GAMEPORT соберёт их в проект автоматически.
+              Владелец сервера может начать с добавления сервера в мониторинг.
+            </p>
+            <Link
+              href="/dashboard/add-server"
+              className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
+            >
+              Добавить сервер <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ) : (
+          <div data-projects-state="ok" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {list.map((p) => (
+              <article key={p.id} className="group flex flex-col rounded-xl border border-white/10 bg-[#121214] p-5 transition hover:border-[#FF6A00]/40">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-display truncate text-xl font-black text-white group-hover:text-[#FF6A00]">{p.name}</h2>
+                    <p className="label mt-1 text-[#6B7268]">/{p.slug}</p>
+                  </div>
+                  {p.verified && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F59E0B]/15 px-2.5 py-1 text-xs font-black text-[#F59E0B]">
+                      <Shield className="h-3.5 w-3.5" /> проверен
+                    </span>
+                  )}
+                </div>
+                <p className="line-clamp-3 text-sm text-[#9AA3AF]">{p.description ?? "Описание проекта пока не добавлено."}</p>
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-sm">
+                  <div>
+                    <p className="label text-[#6B7268]">Серверов</p>
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-white">
+                      <Server className="h-3.5 w-3.5 text-[#FF6A00]" /> {p.servers}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="label text-[#6B7268]">Онлайн</p>
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-white">
+                      <Users className="h-3.5 w-3.5 text-[#FF6A00]" /> {p.online}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="label text-[#6B7268]">Игроков</p>
+                    <p className="mt-1 font-mono font-bold text-[#FF6A00]">{p.players.toLocaleString("ru-RU")}</p>
+                  </div>
+                  <div>
+                    <p className="label text-[#6B7268]">Голосов</p>
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-[#F59E0B]">
+                      <Trophy className="h-3.5 w-3.5" /> {p.votes.toLocaleString("ru-RU")}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                  {p.website && (
+                    <a href={p.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-[#9AA3AF] transition hover:border-[#FF6A00]/40 hover:text-white">
+                      <Globe className="h-3.5 w-3.5" /> Сайт
+                    </a>
+                  )}
+                  {p.discord && (
+                    <a href={p.discord} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-[#9AA3AF] transition hover:border-[#FF6A00]/40 hover:text-white">
+                      <MessageSquare className="h-3.5 w-3.5" /> Discord
+                    </a>
+                  )}
+                  {p.vk && (
+                    <a href={p.vk} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-[#9AA3AF] transition hover:border-[#FF6A00]/40 hover:text-white">
+                      <ArrowUpRight className="h-3.5 w-3.5" /> VK
+                    </a>
+                  )}
+                  <Link href="/servers" className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-[#FF6A00]/10 px-3 py-2 text-xs font-bold text-[#FF6A00] transition hover:bg-[#FF6A00]/20">
+                    Серверы <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {items.map((p) => (
-          <article key={p.id} className="card-shadow flex flex-col rounded-xl border border-[white]/10 bg-white p-6 transition-transform hover:-translate-y-0.5">
-            <div className="flex items-start justify-between">
-              <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#0D1110] font-display text-xl font-bold text-[#F59E0B]">
-                {p.name.slice(0, 1).toUpperCase()}
-              </span>
-              {p.verified && (
-                <span className="flex items-center gap-1.5 rounded bg-[#F59E0B] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0D1110]">
-                  <Shield className="h-3 w-3" /> Проверен
-                </span>
-              )}
-            </div>
-            <h2 className="font-display mt-4 text-3xl font-bold">{p.name}</h2>
-            {p.description && <p className="mt-2 text-sm leading-relaxed text-[#6B7268]">{p.description}</p>}
-            <div className="mt-5 flex items-center gap-6 border-t border-[white]/10 pt-4">
-              <div><p className="font-display text-xl font-bold">{p.servers}</p><p className="label">серверов</p></div>
-              <div><p className="font-display text-xl font-bold">{p.votes.toLocaleString("ru-RU")}</p><p className="label">голосов</p></div>
-              <div className="ml-auto flex gap-2">
-                {p.website && <a href={p.website} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[white]/10 hover:bg-[white]" title="Сайт проекта"><Globe className="h-4 w-4 text-[#6B7268]" /></a>}
-                {p.discord && <a href={p.discord} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[white]/10 hover:bg-[white]" title="Discord"><MessageSquare className="h-4 w-4 text-[#6B7268]" /></a>}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
+    </main>
   );
 }

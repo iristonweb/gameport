@@ -36,7 +36,7 @@ export default function AdminClient() {
   }, []);
   useEffect(() => { load(tab); }, [tab, load]);
   const act = async (method: string, body: Row, reload = true) => {
-    const r = await fetch("/api/admin/" + tab, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(tab === "servers" ? "/api/admin/server-quick" : "/api/admin/" + tab, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json(); setMsg(d.ok ? "Готово" + (d.winner ? " · победитель: " + d.winner : "") : (d.error ?? "Ошибка"));
     if (reload) load(tab);
   };

@@ -25,6 +25,12 @@ export default async function TicketsPage() {
                   </span>
                 </div>
                 <p className="label mt-1">{new Date(t.date).toLocaleString("ru-RU")} · приоритет: {PRIORITY[t.priority] ?? t.priority}</p>
+                {t.response && (
+                  <div className="mt-3 rounded-lg border border-[#FF6A00]/20 bg-[#FF6A00]/5 p-3">
+                    <p className="label mb-1 text-[#FF6A00]">Ответ поддержки</p>
+                    <p className="whitespace-pre-line text-sm text-[#C7CDD6]">{t.response}</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
