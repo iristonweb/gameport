@@ -8,14 +8,14 @@ function norm(v: string) {
   return p.length ? b + "?" + p.join("&") : b;
 }
 const KNOWN_BRANDS = [
-  "MIRAGE",
   "WARBANDITS.GG",
   "WARBANDITS",
-  "ATLAS",
   "RUSTAFIED.COM",
   "RUSTAFIED",
   "SURVIVORS.GG",
   "SURVIVORS",
+  "MIRAGE",
+  "ATLAS",
   "RUST ROOM",
   "FACEPUNCH",
   "PIPEPUNCH",
@@ -31,12 +31,37 @@ const KNOWN_BRANDS = [
   "RASSVET",
   "TERRITORY",
 ];
-const SKIP_FIRST_TOKENS = new Set([
-  "EU", "RU", "USA", "US", "CA", "NA", "SEA", "ASIA", "SERVER", "OFFICIAL", "THE", "AND",
-  "VANILLA", "VANILLA+", "WIPE", "SATURDAY", "FRIDAY", "MONDAY", "TUESDAY", "WEDNESDAY",
-  "SOLO", "DUO", "TRIO", "QUAD", "PVE", "PVP", "FULLWIPE", "CREATIVE", "SANDBOX",
-  "AIMTRAIN", "FACECHECKS", "RANKED", "PUBLIC", "PRIVATE", "PLUS", "NEW", "BEST", "TOP",
-  "2X", "3X", "4X", "X2", "X3", "X4", "1.5X", "2.0", "3.0",
+const SOCIAL_DOMAINS = new Set([
+  "discord.gg",
+  "discord.com",
+  "t.me",
+  "telegram.me",
+  "vk.com",
+  "youtube.com",
+  "youtu.be",
+  "twitch.tv",
+  "tiktok.com",
+  "instagram.com",
+  "facebook.com",
+  "x.com",
+]);
+const BAD_PROJECT_NAMES = new Set([
+  "DISCORD.GG",
+  "DISCORD",
+  "MAGIC",
+  "PUBLIC",
+  "SERVER",
+  "COMMUNITY",
+  "CLAN",
+  "TEAM",
+  "RP",
+  "RPG",
+  "PVE",
+  "PVP",
+  "YOUTUBE",
+  "TWITCH",
+  "TELEGRAM",
+  "VK",
 ]);
 function slugify(value: string) {
   return String(value)
@@ -45,28 +70,15 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 70);
 }
-function brandOf(name: string, gameName: string): string | null {
+function brandOf(name: string): string | null {
   const upper = String(name || "").toUpperCase();
-  const gameUpper = String(gameName || "").toUpperCase();
   for (const brand of KNOWN_BRANDS) {
     if (upper.includes(brand)) return brand;
   }
-  const domain = String(name || "").match(/([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:gg|com|ru|net|org|io|club|fun|space|cloud))/i);
-  if (domain) return domain[1].toUpperCase();
-  const cleaned = String(name || "")
-    .replace(/^[\[\(][^\]\)]*[\]\)]\s*/, "")
-    .replace(/^[^\w]+/, "")
-    .trim();
-  const first = cleaned.split(/\s+/)[0] ?? "";
-  const firstUpper = first.toUpperCase();
-  if (
-    firstUpper.length >= 4 &&
-    firstUpper.length <= 24 &&
-    /^[A-Z0-9.'-]+$/.test(firstUpper) &&
-    !SKIP_FIRST_TOKENS.has(firstUpper) &&
-    firstUpper !== gameUpper
-  ) {
-    return firstUpper;
+  const domainMatch = String(name || "").match(/([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:gg|com|ru|net|org|io|club|fun|space|cloud))/i);
+  if (domainMatch) {
+    const domain = domainMatch[1].toLowerCase();
+    if (!SOCIAL_DOMAINS.has(domain)) return domainMatch[1].toUpperCase();
   }
   return null;
 }
@@ -76,6 +88,25 @@ async function main() {
     ssl: { rejectUnauthorized: false },
   });
   await c.connect();
+  // Repair: удаляем мусорные сети, которые мог создать старый heuristic-seed.
+  const delServers = await c.query(`
+    DELETE FROM servers s
+    USING projects p
+    WHERE s.project_id = p.id
+      AND (
+        lower(p.slug) IN ('discord-gg', 'discord', 'magic', 'public', 'server', 'community', 'clan', 'team', 'youtube', 'twitch', 'telegram', 'vk')
+        OR upper(p.name) IN ('DISCORD.GG', 'DISCORD', 'MAGIC', 'PUBLIC', 'SERVER', 'COMMUNITY', 'CLAN', 'TEAM', 'YOUTUBE', 'TWITCH', 'TELEGRAM', 'VK')
+        OR p.name ILIKE 'DISCORD%'
+      )
+  `);
+  const delProjects = await c.query(`
+    DELETE FROM projects
+    WHERE
+      lower(slug) IN ('discord-gg', 'discord', 'magic', 'public', 'server', 'community', 'clan', 'team', 'youtube', 'twitch', 'telegram', 'vk')
+      OR upper(name) IN ('DISCORD.GG', 'DISCORD', 'MAGIC', 'PUBLIC', 'SERVER', 'COMMUNITY', 'CLAN', 'TEAM', 'YOUTUBE', 'TWITCH', 'TELEGRAM', 'VK')
+      OR name ILIKE 'DISCORD%'
+  `);
+  console.log(`REPAIR unlinked_servers=${delServers.rowCount} deleted_projects=${delProjects.rowCount}`);
   const rows = (await c.query(`
     SELECT s.id::text AS id, s.name, s.current_players, g.name AS game_name
     FROM servers s
@@ -84,12 +115,12 @@ async function main() {
       AND NOT s.players_suspect
       AND COALESCE(s.current_players, 0) > 0
     ORDER BY s.current_players DESC
-    LIMIT 1500
+    LIMIT 2000
   `)).rows;
   const groups = new Map<string, { ids: string[]; players: number; games: Set<string> }>();
   for (const r of rows) {
-    const brand = brandOf(String(r.name ?? ""), String(r.game_name ?? ""));
-    if (!brand) continue;
+    const brand = brandOf(String(r.name ?? ""));
+    if (!brand || BAD_PROJECT_NAMES.has(brand.toUpperCase())) continue;
     const g = groups.get(brand) ?? { ids: [], players: 0, games: new Set<string>() };
     g.ids.push(String(r.id));
     g.players += Number(r.current_players ?? 0);
@@ -99,7 +130,7 @@ async function main() {
   const eligible = [...groups.entries()]
     .filter(([, g]) => g.ids.length >= 2 && g.players >= 20)
     .sort((a, b) => b[1].players - a[1].players)
-    .slice(0, 10);
+    .slice(0, 12);
   const owner = (await c.query(`
     SELECT id FROM users WHERE role = 'owner' ORDER BY created_at LIMIT 1
   `)).rows[0]?.id ?? null;
@@ -109,7 +140,8 @@ async function main() {
   for (const [brand, g] of eligible) {
     const slug = slugify(brand);
     if (!slug) continue;
-    const website = /\.[a-z]{2,}$/i.test(brand) ? "https://" + brand.toLowerCase() : null;
+    const isDomain = /\.[a-z]{2,}$/i.test(brand);
+    const website = isDomain ? "https://" + brand.toLowerCase() : null;
     const description = `Сеть ${brand}. Серверов в мониторинге: ${g.ids.length}. Игроков онлайн: ${g.players}. Игры: ${[...g.games].join(", ")}.`;
     const verified = g.ids.length >= 3;
     const existing = (await c.query(`SELECT id FROM projects WHERE slug = $1 LIMIT 1`, [slug])).rows[0];
@@ -120,7 +152,7 @@ async function main() {
         UPDATE projects
         SET name = $2,
             description = $3,
-            website = $4,
+            website = COALESCE($4, website),
             owner_id = COALESCE($5, owner_id),
             is_verified = $6
         WHERE id = $1::uuid
@@ -128,8 +160,8 @@ async function main() {
       updated++;
     } else {
       const ins = await c.query(`
-        INSERT INTO projects (slug, name, description, website, discord, vk, owner_id, is_verified, created_at)
-        VALUES ($1, $2, $3, $4, NULL, NULL, $5, $6, now())
+        INSERT INTO projects (slug, name, description, logo, website, discord, vk, owner_id, is_verified, created_at)
+        VALUES ($1, $2, $3, NULL, $4, NULL, NULL, $5, $6, now())
         RETURNING id
       `, [slug, brand, description, website, owner, verified]);
       projectId = ins.rows[0]?.id ? String(ins.rows[0].id) : null;
@@ -147,8 +179,12 @@ async function main() {
   }
   const totals = await c.query(`SELECT COUNT(*)::int AS projects FROM projects`);
   const linkedTotals = await c.query(`SELECT COUNT(*)::int AS servers FROM servers WHERE project_id IS NOT NULL`);
+  const badLeft = await c.query(`
+    SELECT COUNT(*)::int AS n FROM projects
+    WHERE lower(slug) IN ('discord-gg','magic') OR name ILIKE 'DISCORD%' OR upper(name) = 'MAGIC'
+  `);
   console.log(`SEED_RESULT created=${created} updated=${updated} linked=${linked}`);
-  console.log(`PROJECTS_TOTAL=${totals.rows[0].projects} SERVERS_WITH_PROJECT=${linkedTotals.rows[0].servers}`);
+  console.log(`PROJECTS_TOTAL=${totals.rows[0].projects} SERVERS_WITH_PROJECT=${linkedTotals.rows[0].servers} BAD_LEFT=${badLeft.rows[0].n}`);
   await c.end();
 }
 main().catch(e => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { count, desc, eq, ne, sql } from "drizzle-orm";
+import crypto from "node:crypto";
 import { getSessionUser } from "@/lib/auth/session";
 import { resolveAdmin } from "@/lib/admin";
 import { TIERS } from "@/lib/premium";
@@ -131,6 +132,32 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ res
   if (resource === "tickets") {
     return NextResponse.json({ rows: await db.select().from(tickets).orderBy(desc(tickets.createdAt)).limit(200) });
   }
+  if (resource === "projects") {
+    const res = await db.execute(sql`
+      SELECT
+        p.id,
+        p.slug,
+        p.name,
+        p.description,
+        p.logo,
+        p.website,
+        p.discord,
+        p.vk,
+        p.owner_id AS "ownerId",
+        p.is_verified AS "isVerified",
+        p.created_at AS "createdAt",
+        COUNT(s.id)::int AS "serverCount",
+        COUNT(s.id) FILTER (WHERE s.status = 'online')::int AS "onlineCount",
+        COALESCE(SUM(s.current_players) FILTER (WHERE NOT s.players_suspect), 0)::int AS players,
+        COALESCE(SUM(s.votes), 0)::int AS votes
+      FROM projects p
+      LEFT JOIN servers s ON s.project_id = p.id
+      GROUP BY p.id
+      ORDER BY p.created_at DESC
+      LIMIT 200
+    `);
+    return NextResponse.json({ rows: ((res as any).rows ?? res) as any[] });
+  }
   if (resource === "moderation") {
     const rows = await db.select({
       id: serverModeration.id,
@@ -213,6 +240,35 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ res
     await audit(admin.id, "promo.create", row.id, { code: row.code });
     return NextResponse.json({ ok: true, id: row.id });
   }
+  if (resource === "projects") {
+    const name = String(b.name ?? "").trim();
+    const slug = slugify(String(b.slug || name));
+    if (!name || !slug) return bad("NAME_SLUG_REQUIRED");
+    const dupRes = await db.execute(sql`SELECT id FROM projects WHERE slug = ${slug} LIMIT 1`);
+    const dup = ((dupRes as any).rows ?? dupRes) as any[];
+    if (dup.length > 0) return bad("SLUG_EXISTS", 409);
+    const id = crypto.randomUUID();
+    await db.execute(sql`
+      INSERT INTO projects (
+        id, slug, name, description, logo, website, discord, vk, owner_id, is_verified, created_at
+      )
+      VALUES (
+        ${id}::uuid,
+        ${slug},
+        ${name},
+        ${b.description ? String(b.description) : null},
+        ${b.logo ? String(b.logo) : null},
+        ${b.website ? String(b.website) : null},
+        ${b.discord ? String(b.discord) : null},
+        ${b.vk ? String(b.vk) : null},
+        ${admin.id},
+        ${Boolean(b.isVerified)},
+        now()
+      )
+    `);
+    await audit(admin.id, "project.create", id, { name, slug });
+    return NextResponse.json({ ok: true, id });
+  }
   if (resource === "tickets") {
     return ticketAction(
       String(b.id ?? ""),
@@ -237,6 +293,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
   const { resource } = await params;
   const b: any = await req.json().catch(() => null);
   if (!b?.id) return bad("ID_REQUIRED");
+  const id = String(b.id);
   if (resource === "servers") {
     const set: Record<string, any> = {};
     if (b.action === "vip") set.isVip = true;
@@ -247,8 +304,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
     if (typeof b.address === "string") set.address = b.address;
     if (b.port !== undefined) set.port = Number(b.port);
     if (Object.keys(set).length === 0) return bad("NOTHING_TO_UPDATE");
-    await db.update(servers).set(set as any).where(eq(servers.id, String(b.id)));
-    await audit(admin.id, "server.update", String(b.id), set);
+    await db.update(servers).set(set as any).where(eq(servers.id, id));
+    await audit(admin.id, "server.update", id, set);
     return NextResponse.json({ ok: true });
   }
   if (resource === "users") {
@@ -269,14 +326,14 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
     if (typeof b.boosters === "number") set.boosters = b.boosters;
     if (typeof b.autoVote === "boolean") set.autoVote = b.autoVote;
     if (Object.keys(set).length === 0) return bad("NOTHING_TO_UPDATE");
-    await db.update(users).set(set as any).where(eq(users.id, String(b.id)));
-    await audit(admin.id, "user.update", String(b.id), set);
+    await db.update(users).set(set as any).where(eq(users.id, id));
+    await audit(admin.id, "user.update", id, set);
     return NextResponse.json({ ok: true });
   }
   if (resource === "giveaways" && b.action === "draw") {
     const entries = await db.select({ userId: giveawayEntries.userId })
       .from(giveawayEntries)
-      .where(eq(giveawayEntries.giveawayId, String(b.id)));
+      .where(eq(giveawayEntries.giveawayId, id));
     if (entries.length === 0) return bad("NO_ENTRIES");
     const idx = Math.floor(Math.random() * entries.length);
     const winnerId = String(entries[idx]?.userId ?? "");
@@ -285,19 +342,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
       status: "completed",
       winnerId,
       endDate: new Date(),
-    } as any).where(eq(giveaways.id, String(b.id)));
-    await audit(admin.id, "giveaway.draw", String(b.id), { winnerId });
+    } as any).where(eq(giveaways.id, id));
+    await audit(admin.id, "giveaway.draw", id, { winnerId });
     return NextResponse.json({ ok: true, winner: winnerUser?.name ?? winnerId });
   }
   if (resource === "blog") {
     if (b.action === "publish") {
-      await db.update(blogPosts).set({ published: true, publishedAt: new Date() } as any).where(eq(blogPosts.id, String(b.id)));
-      await audit(admin.id, "blog.publish", String(b.id), null);
+      await db.update(blogPosts).set({ published: true, publishedAt: new Date() } as any).where(eq(blogPosts.id, id));
+      await audit(admin.id, "blog.publish", id, null);
       return NextResponse.json({ ok: true });
     }
     if (b.action === "unpublish") {
-      await db.update(blogPosts).set({ published: false, publishedAt: null } as any).where(eq(blogPosts.id, String(b.id)));
-      await audit(admin.id, "blog.unpublish", String(b.id), null);
+      await db.update(blogPosts).set({ published: false, publishedAt: null } as any).where(eq(blogPosts.id, id));
+      await audit(admin.id, "blog.unpublish", id, null);
       return NextResponse.json({ ok: true });
     }
     const set: Record<string, any> = {};
@@ -308,19 +365,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
     if (b.excerpt !== undefined) set.excerpt = b.excerpt ? String(b.excerpt) : null;
     if (b.coverImage !== undefined) set.coverImage = b.coverImage ? String(b.coverImage) : null;
     if (Object.keys(set).length === 0) return bad("NOTHING_TO_UPDATE");
-    await db.update(blogPosts).set(set as any).where(eq(blogPosts.id, String(b.id)));
-    await audit(admin.id, "blog.update", String(b.id), set);
+    await db.update(blogPosts).set(set as any).where(eq(blogPosts.id, id));
+    await audit(admin.id, "blog.update", id, set);
     return NextResponse.json({ ok: true });
   }
   if (resource === "promo") {
     if (b.action === "activate") {
-      await db.update(promoCodes).set({ isActive: true } as any).where(eq(promoCodes.id, String(b.id)));
-      await audit(admin.id, "promo.activate", String(b.id), null);
+      await db.update(promoCodes).set({ isActive: true } as any).where(eq(promoCodes.id, id));
+      await audit(admin.id, "promo.activate", id, null);
       return NextResponse.json({ ok: true });
     }
     if (b.action === "deactivate") {
-      await db.update(promoCodes).set({ isActive: false } as any).where(eq(promoCodes.id, String(b.id)));
-      await audit(admin.id, "promo.deactivate", String(b.id), null);
+      await db.update(promoCodes).set({ isActive: false } as any).where(eq(promoCodes.id, id));
+      await audit(admin.id, "promo.deactivate", id, null);
       return NextResponse.json({ ok: true });
     }
     const set: Record<string, any> = {};
@@ -330,13 +387,68 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
     if (b.maxUses !== undefined) set.maxUses = typeof b.maxUses === "number" && b.maxUses > 0 ? b.maxUses : null;
     if (b.expiresAt !== undefined) set.expiresAt = b.expiresAt ? new Date(String(b.expiresAt)) : null;
     if (Object.keys(set).length === 0) return bad("NOTHING_TO_UPDATE");
-    await db.update(promoCodes).set(set as any).where(eq(promoCodes.id, String(b.id)));
-    await audit(admin.id, "promo.update", String(b.id), set);
+    await db.update(promoCodes).set(set as any).where(eq(promoCodes.id, id));
+    await audit(admin.id, "promo.update", id, set);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "projects") {
+    let touched = false;
+    if (typeof b.name === "string" && b.name.trim()) {
+      await db.execute(sql`UPDATE projects SET name = ${b.name.trim()} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (typeof b.slug === "string" && b.slug.trim()) {
+      const nextSlug = slugify(b.slug);
+      const dupRes = await db.execute(sql`SELECT id FROM projects WHERE slug = ${nextSlug} AND id <> ${id}::uuid LIMIT 1`);
+      const dup = ((dupRes as any).rows ?? dupRes) as any[];
+      if (dup.length > 0) return bad("SLUG_EXISTS", 409);
+      await db.execute(sql`UPDATE projects SET slug = ${nextSlug} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.description !== undefined) {
+      const v = b.description ? String(b.description) : null;
+      await db.execute(sql`UPDATE projects SET description = ${v} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.logo !== undefined) {
+      const v = b.logo ? String(b.logo) : null;
+      await db.execute(sql`UPDATE projects SET logo = ${v} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.website !== undefined) {
+      const v = b.website ? String(b.website) : null;
+      await db.execute(sql`UPDATE projects SET website = ${v} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.discord !== undefined) {
+      const v = b.discord ? String(b.discord) : null;
+      await db.execute(sql`UPDATE projects SET discord = ${v} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.vk !== undefined) {
+      const v = b.vk ? String(b.vk) : null;
+      await db.execute(sql`UPDATE projects SET vk = ${v} WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.action === "verify") {
+      await db.execute(sql`UPDATE projects SET is_verified = true WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.action === "unverify") {
+      await db.execute(sql`UPDATE projects SET is_verified = false WHERE id = ${id}::uuid`);
+      touched = true;
+    }
+    if (b.action === "unlink") {
+      await db.execute(sql`UPDATE servers SET project_id = NULL WHERE project_id = ${id}::uuid`);
+      touched = true;
+    }
+    if (!touched) return bad("NOTHING_TO_UPDATE");
+    await audit(admin.id, "project.update", id, b);
     return NextResponse.json({ ok: true });
   }
   if (resource === "tickets") {
     return ticketAction(
-      String(b.id ?? ""),
+      id,
       String(b.action ?? ""),
       b.response != null ? String(b.response) : null,
       admin.id
@@ -344,7 +456,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
   }
   if (resource === "moderation") {
     return moderationAction(
-      String(b.id ?? ""),
+      id,
       String(b.action ?? ""),
       b.note != null ? String(b.note) : null,
       admin.id
@@ -377,6 +489,12 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ r
   if (resource === "tickets") {
     await db.delete(tickets).where(eq(tickets.id, id));
     await audit(admin.id, "ticket.delete", id, null);
+    return NextResponse.json({ ok: true });
+  }
+  if (resource === "projects") {
+    await db.execute(sql`UPDATE servers SET project_id = NULL WHERE project_id = ${id}::uuid`);
+    await db.execute(sql`DELETE FROM projects WHERE id = ${id}::uuid`);
+    await audit(admin.id, "project.delete", id, null);
     return NextResponse.json({ ok: true });
   }
   return bad("UNKNOWN_RESOURCE", 404);
