@@ -8,13 +8,23 @@ permissions:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: Poll batch 1
+      - name: Poll 1
         run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
-      - name: Poll batch 2
+      - name: Poll 2
         run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
-      - name: Poll batch 3
+      - name: Poll 3
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll 4
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll 5
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll 6
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll 7
+        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
+      - name: Poll 8
         run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=150"
       - name: Refresh caches
         run: curl -fsS --max-time 30 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://gameport-tau.vercel.app/api/cron/refresh-cache
