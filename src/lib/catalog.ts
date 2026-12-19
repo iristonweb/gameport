@@ -4,7 +4,7 @@ import { games, servers } from "../../packages/db/src/schema";
 export type CatalogRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
-  online: boolean; vip: boolean; wipe: string; ping: number | null; rating: number;
+  online: boolean; vip: boolean; suspect?: boolean; wipe: string; ping: number | null; rating: number;
   logo: string | null; banner: string | null;
   fresh: boolean; lastSeen: string | null;
 };
@@ -124,7 +124,7 @@ export async function loadCatalog(limit = 200): Promise<CatalogResult> {
 export type SafeServer = {
   id: string; name: string; address: string; port: number; gameName: string;
   map: string; mode: string; players: number; maxPlayers: number; votes: number;
-  online: boolean; vip: boolean; pingMs: number | null; description: string;
+  online: boolean; vip: boolean; suspect?: boolean; pingMs: number | null; description: string;
   checked: string; logo: string | null; banner: string | null;
 };
 type RawSafe = {

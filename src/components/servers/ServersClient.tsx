@@ -8,7 +8,7 @@ import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown, RefreshCw, Alert
 export type ServerRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
-  online: boolean; vip: boolean; wipe: string; ping: number | null; rating?: number;
+  online: boolean; vip: boolean; suspect?: boolean; wipe: string; ping: number | null; rating?: number;
   logo?: string | null; banner?: string | null;
 };
 export default function ServersClient({ rows, loadError = false }: { rows: ServerRow[]; loadError?: boolean }) {
@@ -17,7 +17,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
   const [globalFilter, setGlobalFilter] = useState("");
   const [visible, setVisible] = useState(50);
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
-  const showcase = useMemo(() => rows.filter((r) => r.vip || r.banner).slice(0, 3), [rows]);
+  const showcase = useMemo(() => rows.filter((r) => (r.vip || r.banner) && !r.suspect).slice(0, 3), [rows]);
   const state = loadError ? "error" : rows.length === 0 ? "empty" : "ok";
   const columns = useMemo<ColumnDef<ServerRow>[]>(() => [
     {
@@ -39,7 +39,8 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               </Link>
               <p className="label mt-0.5 truncate text-[#6B7268]">{s.game} · {s.map}</p>
             </div>
-            {s.vip && <Crown className="h-4 w-4 shrink-0 text-[#F59E0B]" />}
+            {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="shrink-0 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#F59E0B]">боты?</span>}
+{s.vip && <Crown className="h-4 w-4 shrink-0 text-[#F59E0B]" />}
           </div>
         );
       },
