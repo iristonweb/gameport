@@ -42,7 +42,7 @@ function mapPayload(p: Payload) {
     // сырые алиасы на случай старых клиентов
     current_players: num(p.current_players),
     max_players: num(p.max_players),
-    is_vip: p.is_vip === true || p.is_vip === "true",
+    is_vip: p.is_vip === true || p.is_vip === "true", suspect: p.is_vip === true || p.is_vip === "true" ? (p.players_suspect === true || p.players_suspect === "true") : false,
     status,
     game_name: str(p.game_name),
     game_cover: str(p.game_cover),

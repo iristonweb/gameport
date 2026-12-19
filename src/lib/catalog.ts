@@ -68,7 +68,7 @@ type RawRow = {
   id: string; name: string; address: string; port: number;
   players: number | null; maxPlayers: number | null; map: string | null;
   mode: string | null; votes: number | null; online: string | null;
-  vip: boolean | null; wipe: Date | string | null; ping: number | null;
+  vip: boolean | null; wipe: Date | string | null; ping: number | null; suspect?: boolean | string | null;
   gameName: string | null; rating: number | null; fresh: number | null;
   lastSeen: Date | string | null; logo?: string | null; banner?: string | null;
 };
@@ -83,7 +83,7 @@ function toRow(r: RawRow): CatalogRow {
     address: r.address, port: r.port,
     players: r.players ?? 0, maxPlayers: r.maxPlayers ?? 0,
     map: r.map ?? "-", mode: r.mode ?? "-", votes: r.votes ?? 0,
-    online: r.online === "online", vip: Boolean(r.vip),
+    online: r.online === "online", vip: Boolean(r.vip), suspect: r.suspect === true || r.suspect === "true",
     wipe: r.wipe ? new Date(r.wipe).toLocaleDateString("ru-RU") : "-",
     ping: r.ping ?? null, rating: r.rating ?? 0,
     logo: r.logo ?? null, banner: r.banner ?? null,
@@ -131,7 +131,7 @@ type RawSafe = {
   id: string; name: string; address: string; port: number;
   map: string | null; mode: string | null;
   players: number | null; maxPlayers: number | null; votes: number | null;
-  online: string | null; vip: boolean | null; ping: number | null;
+  online: string | null; vip: boolean | null; ping: number | null; suspect?: boolean | string | null;
   description: string | null; updatedAt: Date | string | null;
   gameName: string | null; logo?: string | null; banner?: string | null;
 };
@@ -147,7 +147,7 @@ function toSafe(r: RawSafe): SafeServer {
     id: r.id, name: r.name, address: r.address, port: r.port,
     gameName: r.gameName ?? "Игра", map: r.map ?? "-", mode: r.mode ?? "-",
     players: r.players ?? 0, maxPlayers: r.maxPlayers ?? 0,
-    votes: r.votes ?? 0, online: r.online === "online", vip: Boolean(r.vip),
+    votes: r.votes ?? 0, online: r.online === "online", vip: Boolean(r.vip), suspect: r.suspect === true || r.suspect === "true",
     pingMs: r.ping ?? null,
     description: r.description ?? "Описание сервера пока не добавлено владельцем.",
     checked: r.updatedAt ? new Date(r.updatedAt).toLocaleString("ru-RU") : "ещё не проверялся",
