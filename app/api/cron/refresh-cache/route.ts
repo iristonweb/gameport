@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
@@ -93,8 +93,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         payload,
         now()
       FROM per_game
-      WHERE rn <= 25
-      LIMIT 500
+      WHERE rn <= 60
+      LIMIT 2000
       ON CONFLICT (server_id) DO UPDATE SET
         rank = EXCLUDED.rank, payload = EXCLUDED.payload, updated_at = now();
     `);

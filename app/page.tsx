@@ -1,4 +1,4 @@
-﻿import { sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -136,7 +136,7 @@ export default async function Home() {
       <section className="mx-auto max-w-[1400px] px-4 pb-20 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">02 / обновление каждые 5 минут</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">02 / непрерывный мониторинг 24/7</p>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Проверенные сигналы</h2>
           </div>
           <a href="/servers" className="text-sm font-bold text-[#FF6A00] transition hover:text-[#FF8A3D]">
