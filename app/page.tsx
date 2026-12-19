@@ -40,9 +40,23 @@ export default async function Home() {
     .filter((p: any) => p && typeof p === "object");
   const fmt = (n: number) => n.toLocaleString("ru-RU");
   return (
-    <main data-home="1" className="min-h-screen bg-[#0A0A0B] text-white">
+    <div data-home="1" className="min-h-screen bg-[#0A0A0B] text-white">
       <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0B] via-[#0D1110] to-[#0A0A0B]" />
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: [
+              'linear-gradient(90deg, rgba(10,10,11,0.94) 0%, rgba(10,10,11,0.78) 42%, rgba(10,10,11,0.55) 100%)',
+              'url("/hero.jpg")',
+              'url("/hero-bg.jpg")',
+              'url("/images/hero.jpg")',
+              'url("/bg-hero.jpg")',
+              'url("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252490/page_bg_generated_v6b.jpg")',
+              'linear-gradient(135deg,#1A1208 0%,#121214 55%,#0D1110 100%)',
+            ].join(","),
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(255,106,0,0.16),transparent_55%)]" />
         <div className="relative mx-auto max-w-[1400px] px-4 py-20 sm:px-6 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
@@ -274,7 +288,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

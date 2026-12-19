@@ -258,4 +258,12 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 button.bg-\[\#10B981\],a.bg-\[\#10B981\],button.bg-\[\#34D399\],a.bg-\[\#34D399\]{background-color:#FF6A00!important;color:#0D1110!important;}
 button.bg-\[\#10B981\]:hover,a.bg-\[\#10B981\]:hover,button.bg-\[\#34D399\]:hover,a.bg-\[\#34D399\]:hover{background-color:#FF8533!important;}
 h1 .text-\[\#34D399\],h2 .text-\[\#34D399\],h3 .text-\[\#34D399\],h1 .text-\[\#10B981\],h2 .text-\[\#10B981\],h3 .text-\[\#10B981\]{color:#FF6A00!important;}
-/* GAMEPORT_I9_PREMIUM end */
+/* GAMEPORT_I9_PREMIUM end *//* GAMEPORT immersive rail */
+:root { --gp-rail: 76px; }
+@media (min-width: 1024px) {
+  body { padding-left: var(--gp-rail); transition: padding-left .24s cubic-bezier(.4,0,.2,1); }
+  body > main { padding-top: 0 !important; }
+}
+@media (max-width: 1023.98px) {
+  body > main { padding-top: 56px; }
+}
