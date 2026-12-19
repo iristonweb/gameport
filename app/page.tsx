@@ -46,17 +46,17 @@ export default async function Home() {
         <div className="relative mx-auto max-w-[1400px] px-4 py-20 sm:px-6 lg:py-28">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#FF6A00]/30 bg-[#FF6A00]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6A00] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF6A00]" />
                 </span>
                 Живой мониторинг
               </div>
               <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
                 Найди свою
                 <br />
-                <span className="text-[#10B981]">точку сбора.</span>
+                <span className="text-[#FF6A00]">точку сбора.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-[#9AA3AF] sm:text-lg">
                 Реальные серверы Rust, DayZ, CS2 и других игр. Онлайн, пинг, голоса и рейтинг - без подмены данных.
@@ -64,13 +64,13 @@ export default async function Home() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
                   href="/servers"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#10B981] px-6 text-sm font-black uppercase tracking-wide text-black transition hover:bg-[#34D399]"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#FF6A00] px-6 text-sm font-black uppercase tracking-wide text-black transition hover:bg-[#FF8A3D]"
                 >
                   Открыть мониторинг
                 </a>
                 <a
                   href="/games"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-6 text-sm font-bold text-white transition hover:border-[#10B981]/40 hover:bg-white/10"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-6 text-sm font-bold text-white transition hover:border-[#FF6A00]/40 hover:bg-white/10"
                 >
                   Каталог игр
                 </a>
@@ -82,11 +82,11 @@ export default async function Home() {
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Серверов в каталоге</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#10B981]">{fmt(Number(stats.total_players || 0))}</p>
+                <p className="font-display text-3xl font-black text-[#FF6A00]">{fmt(Number(stats.total_players || 0))}</p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Игроков онлайн</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#34D399]">{fmt(Number(stats.active_servers || 0))}</p>
+                <p className="font-display text-3xl font-black text-[#FF8A3D]">{fmt(Number(stats.active_servers || 0))}</p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Активных</p>
               </div>
             </div>
@@ -99,7 +99,7 @@ export default async function Home() {
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">01 / все игры</p>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Выбери мир</h2>
           </div>
-          <a href="/games" className="text-sm font-bold text-[#10B981] transition hover:text-[#34D399]">
+          <a href="/games" className="text-sm font-bold text-[#FF6A00] transition hover:text-[#FF8A3D]">
             смотреть все →
           </a>
         </div>
@@ -108,7 +108,7 @@ export default async function Home() {
             <a
               key={g.game_id}
               href={`/games/${g.slug}`}
-              className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#10B981]/40"
+              className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <div className="relative aspect-[16/10] overflow-hidden">
@@ -127,7 +127,7 @@ export default async function Home() {
               </div>
               <div className="flex items-center justify-between px-4 py-3 text-sm">
                 <span className="text-[#9AA3AF]">Игроков</span>
-                <span className="font-mono font-bold text-[#10B981]">{fmt(g.total_players)}</span>
+                <span className="font-mono font-bold text-[#FF6A00]">{fmt(g.total_players)}</span>
               </div>
             </a>
           ))}
@@ -139,13 +139,13 @@ export default async function Home() {
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">02 / обновление каждые 5 минут</p>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Проверенные сигналы</h2>
           </div>
-          <a href="/servers" className="text-sm font-bold text-[#10B981] transition hover:text-[#34D399]">
+          <a href="/servers" className="text-sm font-bold text-[#FF6A00] transition hover:text-[#FF8A3D]">
             смотреть все →
           </a>
         </div>
         <p className="mt-3 text-sm text-[#6B7268]">
           Рейтинг = онлайн 45%, голоса 30%, аптайм 25% + буст/VIP.{" "}
-          <a href="/rating" className="text-[#10B981] hover:text-[#34D399]">
+          <a href="/rating" className="text-[#FF6A00] hover:text-[#FF8A3D]">
             Как считается?
           </a>
         </p>
@@ -159,7 +159,7 @@ export default async function Home() {
               <a
                 key={s.id}
                 href={`/servers/${s.id}`}
-                className="group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#10B981]/40"
+                className="group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 <div className="relative h-40 overflow-hidden">
@@ -184,16 +184,16 @@ export default async function Home() {
                     <span
                       className={`inline-flex items-center gap-2 rounded-md border px-2 py-1 text-[10px] font-black uppercase backdrop-blur ${
                         s.status === "online"
-                          ? "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]"
+                          ? "border-[#FF6A00]/30 bg-[#FF6A00]/10 text-[#FF6A00]"
                           : "border-red-500/30 bg-red-500/10 text-red-400"
                       }`}
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full ${s.status === "online" ? "bg-[#10B981]" : "bg-red-500"}`} />
+                      <span className={`h-1.5 w-1.5 rounded-full ${s.status === "online" ? "bg-[#FF6A00]" : "bg-red-500"}`} />
                       {s.status === "online" ? "Online" : "Offline"}
                     </span>
                   </div>
                   <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="font-display line-clamp-1 text-lg font-black text-white transition group-hover:text-[#10B981]">
+                    <h3 className="font-display line-clamp-1 text-lg font-black text-white transition group-hover:text-[#FF6A00]">
                       {s.name}
                     </h3>
                     <p className="mt-1 truncate font-mono text-xs text-[#6B7268]">
@@ -227,13 +227,13 @@ export default async function Home() {
                   <div className="mt-4">
                     <div className="mb-2 flex items-center justify-between text-xs">
                       <span className="text-xs font-bold uppercase tracking-wide text-[#6B7268]">Заполненность</span>
-                      <span className="font-mono font-bold text-[#10B981]">
+                      <span className="font-mono font-bold text-[#FF6A00]">
                         {Math.round(((s.current_players || s.players || 0) / (s.max_players || s.maxPlayers || 1)) * 100)}%
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#34D399] transition-all"
+                        className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D] transition-all"
                         style={{
                           width: `${Math.min(100, ((s.current_players || s.players || 0) / (s.max_players || s.maxPlayers || 1)) * 100)}%`,
                         }}
@@ -247,10 +247,10 @@ export default async function Home() {
         </div>
       </section>
       <section className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-[#10B981]/25 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
+        <div className="relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.16),transparent_45%)]" />
           <div className="relative">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">GAMEPORT PRO</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">GAMEPORT PRO</p>
             <h2 className="mt-3 font-display text-3xl font-black sm:text-4xl">
               Приоритет, аналитика и без рекламы
             </h2>
@@ -260,13 +260,13 @@ export default async function Home() {
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <a
                 href="/dashboard/subscriptions"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#10B981] px-7 text-sm font-black uppercase tracking-wide text-black transition hover:bg-[#34D399]"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#FF6A00] px-7 text-sm font-black uppercase tracking-wide text-black transition hover:bg-[#FF8A3D]"
               >
                 Оформить PRO
               </a>
               <a
                 href="/dashboard/credits-shop"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-7 text-sm font-bold text-white transition hover:border-[#10B981]/40"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-7 text-sm font-bold text-white transition hover:border-[#FF6A00]/40"
               >
                 Магазин товаров
               </a>
@@ -277,3 +277,4 @@ export default async function Home() {
     </main>
   );
 }
+
