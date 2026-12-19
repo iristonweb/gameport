@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import GlobalSearch from "./GlobalSearch";
 import { BookOpen, Bomb, Gamepad2, Gift, Home, LayoutDashboard, LogIn, Menu, Newspaper, Pin, PinOff, Radar, Search, Tag, Trophy, Wrench, X } from "lucide-react";
 type Item = { href: string; label: string; icon: any; group: string };
 const ITEMS: Item[] = [
@@ -23,7 +24,7 @@ function isActive(pathname: string, href: string) {
 function RailBody({ open, user, pathname, onNavigate }: { open: boolean; user: any; pathname: string; onNavigate?: () => void }) {
   const groups = Array.from(new Set(ITEMS.map((i) => i.group)));
   const openSearch = () => {
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+    window.dispatchEvent(new CustomEvent("gp:search-open"));
   };
   return (
     <div className="flex h-full flex-col">
@@ -112,6 +113,7 @@ export default function SideNav({ user }: { user: any }) {
   }, []);
   return (
     <>
+      <GlobalSearch />
       <motion.aside data-gp-rail="1" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
         animate={{ width: open ? 264 : 76 }} transition={{ type: "spring", stiffness: 320, damping: 34 }}
         className="fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-white/10 bg-[#0D1110]/95 backdrop-blur-xl lg:flex">
