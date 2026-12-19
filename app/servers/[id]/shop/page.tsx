@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "../../../../../packages/db/src/client";
+import { db } from "../../../../packages/db/src/client";
 import Link from "next/link";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
 export const runtime = "nodejs";
