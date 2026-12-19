@@ -67,7 +67,7 @@ export default function BoostPanel() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">{s.name}</p>
                 {ends
-                  ? <p className="label mt-1 text-[#34D399]">буст до {new Date(ends).toLocaleString("ru-RU")}</p>
+                  ? <p className="label mt-1 text-[#FF8A3D]">буст до {new Date(ends).toLocaleString("ru-RU")}</p>
                   : <p className="label mt-1">без активного буста</p>}
               </div>
               <button

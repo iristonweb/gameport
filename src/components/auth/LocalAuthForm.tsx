@@ -102,7 +102,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
           aria-pressed={mode === "register"}
           className={
             "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-3 text-sm font-bold transition " +
-            (mode === "register" ? "bg-[#10B981] text-black" : "bg-white/5 text-[#9AA3AF] hover:text-white")
+            (mode === "register" ? "bg-[#FF6A00] text-black" : "bg-white/5 text-[#9AA3AF] hover:text-white")
           }
         >
           <UserPlus className="h-4 w-4" />
@@ -140,7 +140,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
                 spellCheck={false}
                 required
                 placeholder="mail@example.com"
-                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#10B981]"
+                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#FF6A00]"
               />
             </label>
             <label className="grid gap-1.5">
@@ -156,7 +156,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
                 maxLength={24}
                 pattern="[A-Za-z0-9_]{3,24}"
                 placeholder="player_2026"
-                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#10B981]"
+                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#FF6A00]"
               />
             </label>
             <label className="grid gap-1.5">
@@ -167,7 +167,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
                 minLength={2}
                 maxLength={32}
                 placeholder="Ирок"
-                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#10B981]"
+                className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-base text-white outline-none transition focus:border-[#FF6A00]"
               />
             </label>
           </>
@@ -199,7 +199,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
             className={
               "rounded-md border p-3 text-sm font-bold " +
               (done
-                ? "border-[#10B981]/30 bg-[#10B981]/10 text-[#34D399]"
+                ? "border-[#FF6A00]/30 bg-[#FF6A00]/10 text-[#FF8A3D]"
                 : "border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FFB020]")
             }
           >

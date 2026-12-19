@@ -33,21 +33,21 @@ export default function RaidCalculator() {
     <div className="space-y-4">
       <label className="block">
         <span className="label">Цель</span>
-        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[#161A17]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0E2A1F]">
+        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D1110]">
           {TARGETS.map((t) => <option key={t.id} value={t.id}>{t.label} · {t.hp} HP</option>)}
         </select>
       </label>
       <label className="block">
         <span className="label">Взрывчатка</span>
-        <select value={ammoId} onChange={(e) => setAmmoId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[#161A17]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0E2A1F]">
+        <select value={ammoId} onChange={(e) => setAmmoId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D1110]">
           {AMMO.map((a) => <option key={a.id} value={a.id}>{a.label} · {a.dmg} урона</option>)}
         </select>
       </label>
-      <div className="rounded-lg bg-[#0E2A1F] p-4 text-center text-[#F2F1EA]">
-        <p className="label text-[#C9F24D]">нужно</p>
+      <div className="rounded-lg bg-[#0D1110] p-4 text-center text-[white]">
+        <p className="label text-[#F59E0B]">нужно</p>
         <p className="font-display text-4xl font-bold">{count}</p>
         <p className="label mt-1">{ammo.res}{count > 1 && !ammo.res.endsWith("а") ? "ов" : ""}</p>
-        <p className="mt-2 font-mono text-xs text-[#F2F1EA]/50">перебор урона: {waste} · сера ≈ {count * 10}</p>
+        <p className="mt-2 font-mono text-xs text-[white]/50">перебор урона: {waste} · сера ≈ {count * 10}</p>
       </div>
       <p className="label">Данные баланса патча 2026 — округление вверх</p>
     </div>

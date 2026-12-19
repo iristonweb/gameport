@@ -12,16 +12,16 @@ export default function ApiDocs() {
       <p className="mt-3 text-sm text-[#6B7268]">Публичный REST для статуса и виджетов. Без ключа, 60 запросов/мин на IP. Данные обновляются каждые 5 минут.</p>
       <div className="mt-8"><TryIt /></div>
       <div className="mt-8 space-y-4">
-        <div className="rounded-lg border border-[#161A17]/10 bg-white p-5"><div className="flex items-center gap-3"><span className="rounded bg-[#C9F24D] px-2 py-0.5 font-mono text-xs font-bold text-[#0E2A1F]">GET</span><code className="font-mono text-sm font-semibold">/api/v1.1/server/status</code></div><p className="mt-2 text-sm text-[#6B7268]">Онлайн, игроки, карта, пинг, голоса. Параметры: addr=ip:port или id=uuid.</p></div>
-        <div className="rounded-lg border border-[#161A17]/10 bg-white p-5"><div className="flex items-center gap-3"><span className="rounded bg-[#C9F24D] px-2 py-0.5 font-mono text-xs font-bold text-[#0E2A1F]">GET</span><code className="font-mono text-sm font-semibold">/api/v1.1/server/badge</code></div><p className="mt-2 text-sm text-[#6B7268]">SVG-виджет статуса. Те же параметры. Генератор кода - в разделе Виджеты.</p></div>
+        <div className="rounded-lg border border-[white]/10 bg-white p-5"><div className="flex items-center gap-3"><span className="rounded bg-[#F59E0B] px-2 py-0.5 font-mono text-xs font-bold text-[#0D1110]">GET</span><code className="font-mono text-sm font-semibold">/api/v1.1/server/status</code></div><p className="mt-2 text-sm text-[#6B7268]">Онлайн, игроки, карта, пинг, голоса. Параметры: addr=ip:port или id=uuid.</p></div>
+        <div className="rounded-lg border border-[white]/10 bg-white p-5"><div className="flex items-center gap-3"><span className="rounded bg-[#F59E0B] px-2 py-0.5 font-mono text-xs font-bold text-[#0D1110]">GET</span><code className="font-mono text-sm font-semibold">/api/v1.1/server/badge</code></div><p className="mt-2 text-sm text-[#6B7268]">SVG-виджет статуса. Те же параметры. Генератор кода - в разделе Виджеты.</p></div>
       </div>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Code title="cURL" code={CURL} /><Code title="Встраивание" code={EMBED} /><Code title="Lua" code={LUA} /><Code title="C# (Oxide/uMod)" code={CSHARP} />
       </div>
-      <div className="mt-8 rounded-lg border border-dashed border-[#161A17]/20 p-6"><p className="label mb-2">Следующая фаза</p><p className="text-sm text-[#6B7268]">POST /server/heartbeat (push для игр без A2S), GET /server/votes/check (плагин-награды), /shop/* (автодонат RCON). Нужны API-ключ и подтверждение владения.</p></div>
+      <div className="mt-8 rounded-lg border border-dashed border-[white]/20 p-6"><p className="label mb-2">Следующая фаза</p><p className="text-sm text-[#6B7268]">POST /server/heartbeat (push для игр без A2S), GET /server/votes/check (плагин-награды), /shop/* (автодонат RCON). Нужны API-ключ и подтверждение владения.</p></div>
     </div>
   );
 }
 function Code({ title, code }: { title: string; code: string }) {
-  return <div className="rounded-lg border border-[#161A17]/10 bg-white p-5"><p className="label mb-3">{title}</p><pre className="overflow-auto rounded-md bg-[#0E2A1F] p-4 font-mono text-xs leading-relaxed text-[#F2F1EA]">{code}</pre></div>;
+  return <div className="rounded-lg border border-[white]/10 bg-white p-5"><p className="label mb-3">{title}</p><pre className="overflow-auto rounded-md bg-[#0D1110] p-4 font-mono text-xs leading-relaxed text-[white]">{code}</pre></div>;
 }

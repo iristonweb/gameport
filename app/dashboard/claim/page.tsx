@@ -44,8 +44,8 @@ export default function ClaimPage() {
       <p className="mt-3 text-sm text-[#9AA3AF]">Подтвердите, что вы администратор сервера, чтобы управлять автодонатом и API-ключами.</p>
 
       {verified.length > 0 && (
-        <div className="mt-8 rounded-lg border border-[#34D399]/30 bg-[#34D399]/10 p-6">
-          <p className="label text-[#34D399]">Подтверждено</p>
+        <div className="mt-8 rounded-lg border border-[#FF8A3D]/30 bg-[#FF8A3D]/10 p-6">
+          <p className="label text-[#FF8A3D]">Подтверждено</p>
           <div className="mt-3 space-y-2">
             {verified.map((c) => (
               <div key={c.id} className="flex items-center justify-between rounded-md bg-white/5 p-3">

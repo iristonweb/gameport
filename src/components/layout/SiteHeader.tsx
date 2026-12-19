@@ -159,7 +159,7 @@ export default function SiteHeader({ user }: { user?: SessionUser | null }) {
                   <Link
                     href="/dashboard"
                     onClick={() => setOpen(false)}
-                    className="flex min-h-[48px] items-center gap-2 rounded-lg bg-[#10B981]/15 px-4 text-base font-black text-[#34D399] transition hover:bg-[#10B981]/25"
+                    className="flex min-h-[48px] items-center gap-2 rounded-lg bg-[#FF6A00]/15 px-4 text-base font-black text-[#FF8A3D] transition hover:bg-[#FF6A00]/25"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     Кабинет

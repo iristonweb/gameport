@@ -31,10 +31,10 @@ export default async function CreditsShopPage({ params }: { params: Promise<{ id
           <h1 className="font-display text-3xl font-black text-white sm:text-4xl">{srv.name}</h1>
           <p className="mt-2 text-sm text-[#9AA3AF]">Предметы, VIP и услуги этого сервера за кредиты GAMEPORT. Выдача через RCON после покупки.</p>
         </div>
-        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 px-4 py-3">
+        <div className="rounded-xl border border-[#FF6A00]/30 bg-[#FF6A00]/10 px-4 py-3">
           <p className="label mb-1 text-[#9AA3AF]">Ваш баланс</p>
           <p className="font-display text-2xl font-black text-white">
-            <Coins className="mr-1 inline h-5 w-5 text-[#10B981]" />
+            <Coins className="mr-1 inline h-5 w-5 text-[#FF6A00]" />
             {balance === null ? "-" : balance}
           </p>
           {!session && (
@@ -54,7 +54,7 @@ export default async function CreditsShopPage({ params }: { params: Promise<{ id
               <p className="label mb-1 text-[#9AA3AF]">{p.category}</p>
               <h2 className="font-display text-xl font-black text-white">{p.name}</h2>
               {p.description && <p className="mt-2 text-sm text-[#9AA3AF]">{p.description}</p>}
-              <p className="mt-3 font-display text-2xl font-black text-[#10B981]">{p.priceCredits} кредитов</p>
+              <p className="mt-3 font-display text-2xl font-black text-[#FF6A00]">{p.priceCredits} кредитов</p>
               {p.stock !== null && <p className="mt-1 text-xs text-[#6B7268]">Остаток: {p.stock}</p>}
               <CreditsBuyButton productId={p.id} priceCredits={p.priceCredits} name={p.name} />
             </div>

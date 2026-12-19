@@ -32,13 +32,13 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
         </div>
       )}
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-3">
-        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#10B981]/60">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
           <Search className="h-4 w-4 text-[#6B7268]" />
           <input value={q} onChange={(e) => { setQ(e.target.value); setVisible(24); }} placeholder="Название игры…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#6B7268]" />
         </div>
         <div className="flex flex-wrap gap-2">
           {genres.map((g) => (
-            <button key={g} onClick={() => { setGenre(g); setVisible(24); }} className={`min-h-[40px] rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${genre === g ? "border-[#10B981] bg-[#10B981]/15 text-[#34D399]" : "border-white/10 text-[#9AA3AF] hover:bg-white/5 hover:text-white"}`}>
+            <button key={g} onClick={() => { setGenre(g); setVisible(24); }} className={`min-h-[40px] rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${genre === g ? "border-[#FF6A00] bg-[#FF6A00]/15 text-[#FF8A3D]" : "border-white/10 text-[#9AA3AF] hover:bg-white/5 hover:text-white"}`}>
               {g === "ALL" ? "Все" : g}
             </button>
           ))}
@@ -55,22 +55,22 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((g, i) => (
               <motion.div key={g.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04, duration: 0.3 }}>
-                <Link href={`/games/${g.slug}`} className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#10B981]/40">
+                <Link href={`/games/${g.slug}`} className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40">
                   <div className="relative aspect-[16/9] overflow-hidden">
                     {g.cover ? (
                       <img src={g.cover} alt="" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
                     ) : (
-                      <div className="h-full w-full bg-gradient-to-br from-[#0E2A1F] via-[#121214] to-[#0D1110]" />
+                      <div className="h-full w-full bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0D1110]" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-transparent to-transparent" />
                     {g.featured && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/20 px-2.5 py-1 text-xs font-black text-[#F59E0B]"><Crown className="h-3 w-3" />TOP</span>}
                   </div>
                   <div className="p-4">
-                    <h2 className="font-display truncate text-lg font-black text-white group-hover:text-[#10B981]">{g.name}</h2>
+                    <h2 className="font-display truncate text-lg font-black text-white group-hover:text-[#FF6A00]">{g.name}</h2>
                     {g.description && <p className="mt-1 line-clamp-2 text-xs text-[#9AA3AF]">{g.description}</p>}
                     <div className="mt-3 flex items-center justify-between text-xs">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[#9AA3AF]"><ServerIcon className="h-3.5 w-3.5" />{g.servers}</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[#34D399]"><Users className="h-3.5 w-3.5" />{g.players}</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[#FF8A3D]"><Users className="h-3.5 w-3.5" />{g.players}</span>
                     </div>
                   </div>
                 </Link>
@@ -79,7 +79,7 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
           </div>
           {visible < filtered.length && (
             <div className="mt-8 text-center">
-              <button onClick={() => setVisible((v) => v + 24)} className="inline-flex min-h-[48px] items-center rounded-md border border-white/15 bg-white/5 px-6 py-3 text-base font-bold text-white transition hover:border-[#10B981]/50">
+              <button onClick={() => setVisible((v) => v + 24)} className="inline-flex min-h-[48px] items-center rounded-md border border-white/15 bg-white/5 px-6 py-3 text-base font-bold text-white transition hover:border-[#FF6A00]/50">
                 Показать ещё
               </button>
             </div>

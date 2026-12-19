@@ -108,7 +108,7 @@ export default function AddServerForm(_props: Props) {
   return (
     <form onSubmit={submit} className="grid gap-5 rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
       <div className="flex items-center gap-2">
-        <Server className="h-5 w-5 text-[#10B981]" />
+        <Server className="h-5 w-5 text-[#FF6A00]" />
         <h2 className="font-display text-xl font-black text-white">Новый сервер</h2>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -172,7 +172,7 @@ export default function AddServerForm(_props: Props) {
         </div>
       </div>
       {error && <p className="text-sm font-bold text-[#FFB3B3]" role="alert">{error}</p>}
-      <button type="submit" disabled={busy || !gameId} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#10B981] px-5 py-3 text-base font-black text-black transition hover:bg-[#34D399] disabled:opacity-50">
+      <button type="submit" disabled={busy || !gameId} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#FF6A00] px-5 py-3 text-base font-black text-black transition hover:bg-[#FF8A3D] disabled:opacity-50">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Server className="h-4 w-4" />}
         Добавить сервер
       </button>

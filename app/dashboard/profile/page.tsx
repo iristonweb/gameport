@@ -59,17 +59,17 @@ export default async function ProfilePage({
   return (
     <div className="space-y-6">
       {sp.bound === "1" && (
-        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
+        <div className="rounded-xl border border-[#FF6A00]/30 bg-[#FF6A00]/10 p-4 text-sm font-bold text-[#FF8A3D]">
           <CheckCircle2 className="mr-2 inline h-4 w-4" /> Steam успешно привязан к аккаунту.
         </div>
       )}
       {sp.discord === "1" && (
-        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
+        <div className="rounded-xl border border-[#FF6A00]/30 bg-[#FF6A00]/10 p-4 text-sm font-bold text-[#FF8A3D]">
           <CheckCircle2 className="mr-2 inline h-4 w-4" /> Discord привязан. Нажми «Проверить бонус» после вступления на сервер.
         </div>
       )}
       {sp.telegram === "1" && (
-        <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm font-bold text-[#34D399]">
+        <div className="rounded-xl border border-[#FF6A00]/30 bg-[#FF6A00]/10 p-4 text-sm font-bold text-[#FF8A3D]">
           <CheckCircle2 className="mr-2 inline h-4 w-4" /> Telegram привязан. Нажми «Проверить бонус» после подписки на канал.
         </div>
       )}
@@ -93,7 +93,7 @@ export default async function ProfilePage({
           </div>
           <div className="ml-auto">
             {steamBound ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#10B981]/15 px-3 py-1.5 text-xs font-black text-[#34D399]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FF6A00]/15 px-3 py-1.5 text-xs font-black text-[#FF8A3D]">
                 <CheckCircle2 className="h-3.5 w-3.5" /> STEAM BOUND
               </span>
             ) : (
@@ -113,7 +113,7 @@ export default async function ProfilePage({
             Голоса, кредиты, автодонат, VIP и владельческие панели работают только через подтверждённый SteamID.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={bindHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#10B981] px-5 py-3 text-base font-black text-black transition hover:bg-[#34D399]">
+            <a href={bindHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#FF6A00] px-5 py-3 text-base font-black text-black transition hover:bg-[#FF8A3D]">
               <Gamepad2 className="h-4 w-4" /> Привязать Steam
             </a>
             <a href="/dashboard/tickets" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-5 py-3 text-base font-bold text-white transition hover:border-[#FF6A00]/50">
@@ -125,7 +125,7 @@ export default async function ProfilePage({
       {steamBound && (
         <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
           <div className="mb-4 flex items-center gap-2">
-            <Gamepad2 className="h-5 w-5 text-[#10B981]" />
+            <Gamepad2 className="h-5 w-5 text-[#FF6A00]" />
             <h2 className="font-display text-xl font-black text-white">Steam-идентификация</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -135,11 +135,11 @@ export default async function ProfilePage({
             </div>
             <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
               <p className="label mb-1 text-[#9AA3AF]">Статус</p>
-              <p className="text-sm font-bold text-[#34D399]">Привязан и активен</p>
+              <p className="text-sm font-bold text-[#FF8A3D]">Привязан и активен</p>
             </div>
           </div>
           <div className="mt-5">
-            <a href={bindHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#10B981]/50">
+            <a href={bindHref} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#FF6A00]/50">
               <RefreshCw className="h-4 w-4" /> Обновить данные Steam
             </a>
           </div>

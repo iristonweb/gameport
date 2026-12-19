@@ -24,7 +24,7 @@ export default function ImageUploader({ value, onChange, kind, label }: {
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); }}
-        className={`relative aspect-video overflow-hidden rounded-lg border-2 border-dashed transition ${dragOver ? "border-[#10B981] bg-[#10B981]/10" : "border-white/20 bg-[#17171A]"}`}
+        className={`relative aspect-video overflow-hidden rounded-lg border-2 border-dashed transition ${dragOver ? "border-[#FF6A00] bg-[#FF6A00]/10" : "border-white/20 bg-[#17171A]"}`}
       >
         {value ? (
           <>
@@ -35,10 +35,10 @@ export default function ImageUploader({ value, onChange, kind, label }: {
           </>
         ) : (
           <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-2">
-            {uploading ? <Loader2 className="h-8 w-8 animate-spin text-[#10B981]" /> : (
+            {uploading ? <Loader2 className="h-8 w-8 animate-spin text-[#FF6A00]" /> : (
               <>
                 <Upload className="h-8 w-8 text-[#6B7268]" />
-                <span className="text-sm text-[#9AA3AF]">Перетащи или <span className="text-[#10B981]">выбери файл</span></span>
+                <span className="text-sm text-[#9AA3AF]">Перетащи или <span className="text-[#FF6A00]">выбери файл</span></span>
               </>
             )}
             <input type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) upload(e.target.files[0]); }} disabled={uploading} />

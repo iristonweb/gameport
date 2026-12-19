@@ -51,15 +51,15 @@ export default function CommandMenu() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-[#F2F1EA]/60 transition-colors hover:bg-white/10 hover:text-[#F2F1EA]"
+        className="flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-[white]/60 transition-colors hover:bg-white/10 hover:text-[white]"
       >
         <Search className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Поиск…</span>
         <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] sm:inline">⌘K</kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command className="rounded-lg border border-[#161A17]/10 bg-white shadow-2xl">
-          <CommandInput placeholder="Найти сервер, игру, раздел…" className="border-b border-[#161A17]/10" />
+        <Command className="rounded-lg border border-[white]/10 bg-white shadow-2xl">
+          <CommandInput placeholder="Найти сервер, игру, раздел…" className="border-b border-[white]/10" />
           <CommandList>
             <CommandEmpty className="py-6 text-center text-sm text-[#6B7268]">Ничего не найдено</CommandEmpty>
             {GROUPS.map((group) => (

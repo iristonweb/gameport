@@ -9,10 +9,10 @@ import StatCard from "@/components/dashboard/StatCard";
 import Avatar from "@/components/dashboard/Avatar";
 const QUICK: { href: string; label: string; icon: LucideIcon; accent: string }[] = [
   { href: "/dashboard/premium", label: "Оформить Premium", icon: Crown, accent: "#F59E0B" },
-  { href: "/dashboard/projects", label: "Мои серверы", icon: Server, accent: "#10B981" },
+  { href: "/dashboard/projects", label: "Мои серверы", icon: Server, accent: "#FF6A00" },
   { href: "/dashboard/shop", label: "Автодонат / бустеры", icon: Zap, accent: "#FF6A00" },
   { href: "/dashboard/billing", label: "История платежей", icon: Wallet, accent: "#9AA3AF" },
-  { href: "/dashboard/tickets", label: "Поддержка", icon: LifeBuoy, accent: "#10B981" },
+  { href: "/dashboard/tickets", label: "Поддержка", icon: LifeBuoy, accent: "#FF6A00" },
 ];
 export default async function DashboardHome() {
   const user = await getSessionUser();
@@ -35,13 +35,13 @@ export default async function DashboardHome() {
     role === "admin" || role === "owner" ? "admin" : (tier !== "free" ? "pro" : "none");
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0E2A1F] via-[#121214] to-[#17171A] p-6 md:p-8">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#10B981]/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#17171A] p-6 md:p-8">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#FF6A00]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-[#FF6A00]/15 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-5">
           <Avatar src={user.avatar} name={user.name} size={72} ring={ring} />
           <div className="min-w-0">
-            <p className="label mb-1 text-[#C9F24D]">С возвращением</p>
+            <p className="label mb-1 text-[#F59E0B]">С возвращением</p>
             <h2 className="font-display text-3xl font-black text-white md:text-4xl">{user.name}</h2>
             <p className="mt-1 text-sm text-[#9AA3AF]">
               {active ? <>Тариф <span className="font-bold text-[#F59E0B]">{tier.toUpperCase()}</span> · до {expLabel}</> : "Базовый аккаунт · оформи Premium для бонусов"}
@@ -49,13 +49,13 @@ export default async function DashboardHome() {
           </div>
           <div className="ml-auto flex flex-wrap gap-2">
             <Link href="/dashboard/premium" className="rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-[1.03]">Прокачать аккаунт</Link>
-            <Link href="/servers" className="rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-white transition-colors hover:border-[#10B981]/50">К мониторингу</Link>
+            <Link href="/servers" className="rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-white transition-colors hover:border-[#FF6A00]/50">К мониторингу</Link>
           </div>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard iconName="trophy" label="Голосов в сутки" value={perDay} hint={autoVote ? "автоголос включён" : "вручную"} accent="#F59E0B" />
-        <StatCard iconName="rocket" label="Бустеры" value={boosters} hint="для продвижения серверов" accent="#10B981" />
+        <StatCard iconName="rocket" label="Бустеры" value={boosters} hint="для продвижения серверов" accent="#FF6A00" />
         <StatCard iconName="crown" label="Тариф" value={tier === "free" ? "FREE" : tier.toUpperCase()} hint={active ? "активен" : "не активен"} accent="#FF6A00" />
         <StatCard iconName="shield-check" label="Роль" value={role.toUpperCase()} hint={role === "admin" || role === "owner" ? "доступ к админке" : "игрок портала"} accent={role === "admin" || role === "owner" ? "#FF6A00" : "#9AA3AF"} />
       </div>

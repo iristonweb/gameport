@@ -30,14 +30,14 @@ export default async function ProjectsPage() {
         ) : (
           <div className="space-y-3">
             {list.map((p) => (
-              <Link key={p.id} href="/servers" className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#17171A] p-4 transition hover:border-[#10B981]/40 hover:bg-white/[0.04]">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#C9F24D] ring-1 ring-white/10">
+              <Link key={p.id} href="/servers" className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#17171A] p-4 transition hover:border-[#FF6A00]/40 hover:bg-white/[0.04]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#F59E0B] ring-1 ring-white/10">
                   {p.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <h3 className="font-display truncate text-lg font-bold text-white">{p.name}</h3>
-                    {p.verified && <Shield className="h-4 w-4 shrink-0 text-[#10B981]" />}
+                    {p.verified && <Shield className="h-4 w-4 shrink-0 text-[#FF6A00]" />}
                   </div>
                   <p className="label mt-0.5 text-[#6B7268]">{p.verified ? "проверенный проект" : "на модерации"}</p>
                 </div>
@@ -67,7 +67,7 @@ export default async function ProjectsPage() {
             ["03", "Получай игроков", "Сервер попадает в мониторинг с автодонатом и API."],
           ].map(([n, t, d]) => (
             <li key={n} className="rounded-lg border border-white/10 bg-[#17171A] p-4">
-              <p className="font-display text-2xl font-black text-[#C9F24D]">{n}</p>
+              <p className="font-display text-2xl font-black text-[#F59E0B]">{n}</p>
               <h3 className="font-display mt-2 text-lg font-bold text-white">{t}</h3>
               <p className="mt-1 text-sm text-[#9AA3AF]">{d}</p>
             </li>

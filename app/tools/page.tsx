@@ -24,10 +24,10 @@ export default function ToolsPage() {
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {TOOLS.map((t) => (
-          <section key={t.num} className="card-shadow flex flex-col rounded-xl border border-[#161A17]/10 bg-white">
+          <section key={t.num} className="card-shadow flex flex-col rounded-xl border border-[white]/10 bg-white">
             <div className="hairline flex items-start justify-between px-6 py-5">
               <div>
-                <p className="font-display text-lg font-bold text-[#C9F24D]">{t.num}</p>
+                <p className="font-display text-lg font-bold text-[#F59E0B]">{t.num}</p>
                 <h2 className="font-display mt-1 text-2xl font-bold">{t.title}</h2>
                 <p className="mt-2 text-sm text-[#6B7268]">{t.desc}</p>
               </div>

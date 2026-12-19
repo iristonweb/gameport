@@ -46,13 +46,13 @@ export default function AdminServersClient({ initialServers, games, initialTotal
           <h1 className="font-display text-4xl font-black text-white">Управление серверами</h1>
           <p className="mt-2 text-sm text-[#9AA3AF]">Всего: {total}</p>
         </div>
-        <button onClick={() => { setEditing(null); setModalOpen(true); }} className="inline-flex items-center gap-2 rounded-md bg-[#10B981] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#059669]">
+        <button onClick={() => { setEditing(null); setModalOpen(true); }} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#059669]">
           <Plus className="h-4 w-4" />Добавить сервер
         </button>
       </div>
 
       <div className="mb-6 flex flex-wrap gap-3 rounded-xl border border-white/10 bg-[#121214] p-4">
-        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#10B981]/60">
+        <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
           <Search className="h-4 w-4 text-[#6B7268]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && fetchServers(1, q, gameFilter)} placeholder="Поиск..." className="w-full bg-transparent text-base text-white outline-none" />
         </div>
@@ -63,7 +63,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
         <button onClick={() => fetchServers(1, q, gameFilter)} className="rounded-md bg-white/10 px-5 py-2 text-sm font-bold text-white hover:bg-white/15">Найти</button>
       </div>
 
-      {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-[#10B981]" /></div> : (
+      {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-[#FF6A00]" /></div> : (
         <div className="overflow-hidden rounded-xl border border-white/10">
           <table className="w-full">
             <thead className="border-b border-white/10 bg-[#17171A]">
@@ -80,7 +80,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
                 <tr key={s.id} className={`border-b border-white/5 transition hover:bg-white/5 ${i % 2 === 0 ? "bg-[#121214]" : "bg-[#17171A]"}`}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      {s.logo ? <img src={s.logo} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-gradient-to-br from-[#10B981]/20 to-[#10B981]/5" />}
+                      {s.logo ? <img src={s.logo} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-gradient-to-br from-[#FF6A00]/20 to-[#FF6A00]/5" />}
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white">{s.name}</span>
@@ -92,7 +92,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
                   </td>
                   <td className="px-4 py-3 text-sm text-[#9AA3AF]">{games.find((g) => g.id === s.gameId)?.name ?? "-"}</td>
                   <td className="px-4 py-3 font-mono text-sm text-[#9AA3AF]">{s.address}:{s.port}</td>
-                  <td className="px-4 py-3 text-center font-mono text-sm font-bold text-[#34D399]">{s.currentPlayers}/{s.maxPlayers}</td>
+                  <td className="px-4 py-3 text-center font-mono text-sm font-bold text-[#FF8A3D]">{s.currentPlayers}/{s.maxPlayers}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
                       <button onClick={() => { setEditing(s); setModalOpen(true); }} className="rounded p-1.5 text-[#9AA3AF] hover:bg-white/10 hover:text-white"><Edit2 className="h-4 w-4" /></button>

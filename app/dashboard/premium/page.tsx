@@ -1,4 +1,4 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
 import { getActivePremium, TIERS, type TierId } from "@/lib/premium";
@@ -73,7 +73,7 @@ export default async function PremiumStatusPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-display text-lg font-black text-white">{(h.amount / 100).toFixed(0)} {RUB}</p>
-                  <p className={"label mt-1 " + (h.status === "fulfilled" ? "text-[#34D399]" : h.status === "paid" ? "text-[#FFB020]" : "text-[#9AA3AF]")}>{h.status}</p>
+                  <p className={"label mt-1 " + (h.status === "fulfilled" ? "text-[#FF8A3D]" : h.status === "paid" ? "text-[#FFB020]" : "text-[#9AA3AF]")}>{h.status}</p>
                 </div>
               </div>
             ))}

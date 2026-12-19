@@ -30,7 +30,7 @@ export default async function LoginPage({
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <div className="order-2 lg:order-1">
-          <p className="label mb-3 text-[#C9F24D]">Идентификация</p>
+          <p className="label mb-3 text-[#F59E0B]">Идентификация</p>
           <h1 className="font-display text-5xl font-black leading-[0.95] text-white sm:text-6xl lg:text-7xl">
             Вход
             <br />
@@ -72,14 +72,14 @@ export default async function LoginPage({
           </p>
         </div>
         <div className="order-1 space-y-4 lg:order-2">
-          <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/5 p-3 text-sm font-bold text-[#34D399]">
+          <div className="rounded-xl border border-[#FF6A00]/30 bg-[#FF6A00]/5 p-3 text-sm font-bold text-[#FF8A3D]">
             <LifeBuoy className="mr-2 inline h-4 w-4" />
             Локальный вход - работает без Steam
           </div>
           <LocalAuthForm next={next} />
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-[#121214] p-4">
-              <div className="mb-2 inline-grid h-9 w-9 place-items-center rounded-lg bg-[#10B981]/15 text-[#10B981]">
+              <div className="mb-2 inline-grid h-9 w-9 place-items-center rounded-lg bg-[#FF6A00]/15 text-[#FF6A00]">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <p className="font-display text-base font-black text-white">Steam primary</p>

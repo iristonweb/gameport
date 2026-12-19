@@ -21,20 +21,20 @@ export default function NickGenerator() {
   };
   return (
     <div>
-      <button onClick={() => setNicks(gen())} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0E2A1F] px-4 py-2.5 text-sm font-bold text-[#F2F1EA] hover:bg-[#143828]">
+      <button onClick={() => setNicks(gen())} className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0D1110] px-4 py-2.5 text-sm font-bold text-[white] hover:bg-[#17171A]">
         <RefreshCw className="h-4 w-4" /> Сгенерировать
       </button>
       <ul className="mt-4 space-y-2">
         {nicks.map((n) => (
           <li key={n}>
-            <button onClick={() => copy(n)} className="flex w-full items-center justify-between rounded-md border border-[#161A17]/10 bg-[#F2F1EA]/50 px-3 py-2 font-mono text-sm transition-colors hover:border-[#0E2A1F]">
+            <button onClick={() => copy(n)} className="flex w-full items-center justify-between rounded-md border border-[white]/10 bg-[white]/50 px-3 py-2 font-mono text-sm transition-colors hover:border-[#0D1110]">
               <span>{n}</span>
-              {copied === n ? <Check className="h-4 w-4 text-[#0E2A1F]" /> : <Copy className="h-4 w-4 text-[#6B7268]" />}
+              {copied === n ? <Check className="h-4 w-4 text-[#0D1110]" /> : <Copy className="h-4 w-4 text-[#6B7268]" />}
             </button>
           </li>
         ))}
       </ul>
-      <p className="label mt-4">клан-тег: <span className="text-[#161A17]">{pick(CLANS)}</span></p>
+      <p className="label mt-4">клан-тег: <span className="text-[white]">{pick(CLANS)}</span></p>
     </div>
   );
 }

@@ -175,7 +175,7 @@ export default async function BillingPage() {
                 <span
                   className={
                     "shrink-0 font-mono text-sm font-black " +
-                    (txn.amount >= 0 ? "text-[#34D399]" : "text-[#FFB3B3]")
+                    (txn.amount >= 0 ? "text-[#FF8A3D]" : "text-[#FFB3B3]")
                   }
                 >
                   {formatAmount(txn.amount)}

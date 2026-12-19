@@ -3,7 +3,7 @@ import { ArrowLeft, Scale } from "lucide-react";
 export default function LegalPage({ label, title, updated, children }: { label: string; title: string; updated: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/" className="label mb-8 inline-flex items-center gap-2 hover:text-[#0E2A1F]">
+      <Link href="/" className="label mb-8 inline-flex items-center gap-2 hover:text-[#0D1110]">
         <ArrowLeft className="h-4 w-4" /> На главную
       </Link>
       <header className="hairline mb-8 pb-4">
@@ -19,7 +19,7 @@ export function LegalSection({ num, title, children }: { num: string; title: str
   return (
     <section>
       <h2 className="font-display flex items-baseline gap-3 text-2xl font-bold">
-        <span className="text-[#C9F24D]">{num}</span> {title}
+        <span className="text-[#F59E0B]">{num}</span> {title}
       </h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#2A312B]">{children}</div>
     </section>

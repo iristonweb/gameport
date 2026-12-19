@@ -45,7 +45,7 @@ export default function ServerVoteButton({ serverId }: { serverId: string }) {
           disabled={state === "busy" || state === "voted"}
           className={
             "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md px-5 py-3 text-base font-black transition disabled:opacity-60 " +
-            (state === "voted" ? "bg-[#10B981]/20 text-[#34D399] ring-1 ring-[#10B981]/40" : "bg-[#10B981] text-black hover:bg-[#34D399]")
+            (state === "voted" ? "bg-[#FF6A00]/20 text-[#FF8A3D] ring-1 ring-[#FF6A00]/40" : "bg-[#FF6A00] text-black hover:bg-[#FF8A3D]")
           }
         >
           {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trophy className="h-4 w-4" />}

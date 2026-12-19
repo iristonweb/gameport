@@ -20,8 +20,8 @@ export default function PromoPage() {
       <div className="mt-8 rounded-lg border border-white/10 bg-[#121214] p-6">
         <div className="flex gap-2"><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="WINTER2026" className="flex-1 rounded-md border border-white/10 bg-[#17171A] px-3 py-2 font-mono text-sm text-white uppercase outline-none focus:border-[#FF6A00]" />
           <button onClick={check} disabled={!code} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black disabled:opacity-40"><Tag className="h-4 w-4" />Применить</button></div>
-        {msg && <p className={"label mt-3 " + (result ? "text-[#34D399]" : "text-[#FF6A00]")}>{msg}</p>}
-        {result && <p className="mt-2 text-sm text-white">Скидка: <span className="font-bold text-[#34D399]">{result.discount}{result.type === "percentage" ? "%" : " ₽"}</span></p>}
+        {msg && <p className={"label mt-3 " + (result ? "text-[#FF8A3D]" : "text-[#FF6A00]")}>{msg}</p>}
+        {result && <p className="mt-2 text-sm text-white">Скидка: <span className="font-bold text-[#FF8A3D]">{result.discount}{result.type === "percentage" ? "%" : " ₽"}</span></p>}
       </div>
     </div>
   );

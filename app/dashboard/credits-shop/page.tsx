@@ -120,8 +120,8 @@ export default function OwnerCreditsShopPage() {
               <input value={form.rconCommand} onChange={(e) => setForm({ ...form, rconCommand: e.target.value })} placeholder="give vip {steamId} 30" maxLength={500} className="min-h-[44px] w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 font-mono text-base text-white outline-none focus:border-[#FF6A00]" />
             </label>
             {err && <p className="text-sm font-bold text-[#FFB3B3]">{err}</p>}
-            {msg && <p className="text-sm font-bold text-[#34D399]">{msg}</p>}
-            <button type="submit" disabled={busy || !serverId} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#10B981] px-5 py-2.5 text-base font-black text-black disabled:opacity-50">
+            {msg && <p className="text-sm font-bold text-[#FF8A3D]">{msg}</p>}
+            <button type="submit" disabled={busy || !serverId} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-base font-black text-black disabled:opacity-50">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Добавить товар
             </button>
           </form>
@@ -137,7 +137,7 @@ export default function OwnerCreditsShopPage() {
                       <p className="text-sm font-bold text-white">{p.name}</p>
                       <p className="text-xs text-[#6B7268]">{p.category} · {p.rconCommand ? "RCON" : "ручная выдача"}</p>
                     </div>
-                    <span className="font-mono text-sm font-black text-[#10B981]">{p.priceCredits} кр.</span>
+                    <span className="font-mono text-sm font-black text-[#FF6A00]">{p.priceCredits} кр.</span>
                   </div>
                 ))}
               </div>

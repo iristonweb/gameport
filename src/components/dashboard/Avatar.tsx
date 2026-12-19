@@ -1,7 +1,7 @@
 type Props = { src?: string | null; name?: string | null; size?: number; ring?: "none" | "pro" | "vip" | "admin" };
 const RING: Record<string, string> = {
   none: "ring-1 ring-white/10",
-  pro: "ring-2 ring-[#10B981]/60",
+  pro: "ring-2 ring-[#FF6A00]/60",
   vip: "ring-2 ring-[#F59E0B]/70",
   admin: "ring-2 ring-[#FF6A00]/80",
 };
@@ -22,7 +22,7 @@ export default function Avatar({ src, name, size = 44, ring = "none" }: Props) {
   }
   return (
     <div style={{ ...s, fontSize: Math.round(size * 0.4) }}
-      className={"grid shrink-0 place-items-center rounded-full bg-[#16241C] font-display font-black text-[#C9F24D] " + (RING[ring] || RING.none)}>
+      className={"grid shrink-0 place-items-center rounded-full bg-[#16241C] font-display font-black text-[#F59E0B] " + (RING[ring] || RING.none)}>
       {initials(name)}
     </div>
   );

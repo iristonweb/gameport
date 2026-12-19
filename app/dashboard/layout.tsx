@@ -42,7 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           : tier !== "free"
             ? tier.toUpperCase()
             : "USER";
-  const badgeColor = role === "admin" || role === "owner" ? "#FF6A00" : tier !== "free" ? "#10B981" : "#6B7268";
+  const badgeColor = role === "admin" || role === "owner" ? "#FF6A00" : tier !== "free" ? "#FF6A00" : "#6B7268";
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:py-10">
       <div className="hairline mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 sm:mb-8">

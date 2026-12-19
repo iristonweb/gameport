@@ -44,31 +44,31 @@ export default async function ProjectsPage() {
             Проекты проходят модерацию: мы проверяем историю администрации, скорость выдачи доната и отзывы игроков. Значок щита — знак доверия.
           </p>
         </div>
-        <Link href="/dashboard/projects" className="label flex items-center gap-1 hover:text-[#0E2A1F]">
+        <Link href="/dashboard/projects" className="label flex items-center gap-1 hover:text-[#0D1110]">
           Стать партнёром <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {items.map((p) => (
-          <article key={p.id} className="card-shadow flex flex-col rounded-xl border border-[#161A17]/10 bg-white p-6 transition-transform hover:-translate-y-0.5">
+          <article key={p.id} className="card-shadow flex flex-col rounded-xl border border-[white]/10 bg-white p-6 transition-transform hover:-translate-y-0.5">
             <div className="flex items-start justify-between">
-              <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#0E2A1F] font-display text-xl font-bold text-[#C9F24D]">
+              <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#0D1110] font-display text-xl font-bold text-[#F59E0B]">
                 {p.name.slice(0, 1).toUpperCase()}
               </span>
               {p.verified && (
-                <span className="flex items-center gap-1.5 rounded bg-[#C9F24D] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0E2A1F]">
+                <span className="flex items-center gap-1.5 rounded bg-[#F59E0B] px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0D1110]">
                   <Shield className="h-3 w-3" /> Проверен
                 </span>
               )}
             </div>
             <h2 className="font-display mt-4 text-3xl font-bold">{p.name}</h2>
             {p.description && <p className="mt-2 text-sm leading-relaxed text-[#6B7268]">{p.description}</p>}
-            <div className="mt-5 flex items-center gap-6 border-t border-[#161A17]/10 pt-4">
+            <div className="mt-5 flex items-center gap-6 border-t border-[white]/10 pt-4">
               <div><p className="font-display text-xl font-bold">{p.servers}</p><p className="label">серверов</p></div>
               <div><p className="font-display text-xl font-bold">{p.votes.toLocaleString("ru-RU")}</p><p className="label">голосов</p></div>
               <div className="ml-auto flex gap-2">
-                {p.website && <a href={p.website} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[#161A17]/10 hover:bg-[#F2F1EA]" title="Сайт проекта"><Globe className="h-4 w-4 text-[#6B7268]" /></a>}
-                {p.discord && <a href={p.discord} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[#161A17]/10 hover:bg-[#F2F1EA]" title="Discord"><MessageSquare className="h-4 w-4 text-[#6B7268]" /></a>}
+                {p.website && <a href={p.website} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[white]/10 hover:bg-[white]" title="Сайт проекта"><Globe className="h-4 w-4 text-[#6B7268]" /></a>}
+                {p.discord && <a href={p.discord} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-md border border-[white]/10 hover:bg-[white]" title="Discord"><MessageSquare className="h-4 w-4 text-[#6B7268]" /></a>}
               </div>
             </div>
           </article>

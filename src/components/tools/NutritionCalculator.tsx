@@ -32,26 +32,26 @@ export default function NutritionCalculator() {
         {FOODS.map((f) => {
           const n = portions[f.name] ?? 0;
           return (
-            <li key={f.name} className="flex items-center justify-between gap-2 rounded-md border border-[#161A17]/10 px-3 py-1.5">
+            <li key={f.name} className="flex items-center justify-between gap-2 rounded-md border border-[white]/10 px-3 py-1.5">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{f.name}</p>
                 <p className="label">{f.kcal} ккал · {f.water > 0 ? "+" : ""}{f.water} вода</p>
               </div>
               <div className="flex items-center gap-1.5">
-                <button onClick={() => setPortions((p) => ({ ...p, [f.name]: Math.max(0, n - 1) }))} className="grid h-7 w-7 place-items-center rounded border border-[#161A17]/15 text-sm font-bold hover:bg-[#F2F1EA]">−</button>
+                <button onClick={() => setPortions((p) => ({ ...p, [f.name]: Math.max(0, n - 1) }))} className="grid h-7 w-7 place-items-center rounded border border-[white]/15 text-sm font-bold hover:bg-[white]">−</button>
                 <span className="w-6 text-center font-mono text-sm font-bold">{n}</span>
-                <button onClick={() => setPortions((p) => ({ ...p, [f.name]: n + 1 }))} className="grid h-7 w-7 place-items-center rounded border border-[#161A17]/15 text-sm font-bold hover:bg-[#F2F1EA]">+</button>
+                <button onClick={() => setPortions((p) => ({ ...p, [f.name]: n + 1 }))} className="grid h-7 w-7 place-items-center rounded border border-[white]/15 text-sm font-bold hover:bg-[white]">+</button>
               </div>
             </li>
           );
         })}
       </ul>
-      <div className="space-y-2 rounded-lg bg-[#0E2A1F] p-4 font-mono text-sm text-[#F2F1EA]">
-        <div className="flex justify-between"><span className="text-[#F2F1EA]/60">калории</span><span>{totals.kcal} / {needKcal} ккал</span></div>
-        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#C9F24D]" style={{ width: `${Math.min(100, (totals.kcal / needKcal) * 100)}%` }} /></div>
-        <div className="flex justify-between pt-1"><span className="text-[#F2F1EA]/60">вода</span><span>{Math.round(totals.water * 10)} / {needWater} мл</span></div>
+      <div className="space-y-2 rounded-lg bg-[#0D1110] p-4 font-mono text-sm text-[white]">
+        <div className="flex justify-between"><span className="text-[white]/60">калории</span><span>{totals.kcal} / {needKcal} ккал</span></div>
+        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#F59E0B]" style={{ width: `${Math.min(100, (totals.kcal / needKcal) * 100)}%` }} /></div>
+        <div className="flex justify-between pt-1"><span className="text-[white]/60">вода</span><span>{Math.round(totals.water * 10)} / {needWater} мл</span></div>
         <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#38BDF8]" style={{ width: `${Math.min(100, (totals.water * 10 / needWater) * 100)}%` }} /></div>
-        <p className="pt-1 text-xs text-[#F2F1EA]/50">вес рюкзака ≈ {totals.weight.toFixed(1)} кг</p>
+        <p className="pt-1 text-xs text-[white]/50">вес рюкзака ≈ {totals.weight.toFixed(1)} кг</p>
       </div>
     </div>
   );

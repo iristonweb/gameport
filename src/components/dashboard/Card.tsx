@@ -19,7 +19,7 @@ type EmptyProps = {
 const cx = (...a: any[]) => a.filter(Boolean).join(" ");
 export function SectionCard(p: SectionProps) {
   const Icon = p.icon;
-  const accent = p.accent || "#10B981";
+  const accent = p.accent || "#FF6A00";
   return (
     <section className={cx("rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6", p.className)}>
       {(p.title || Icon || p.action) ? (

@@ -92,7 +92,7 @@ export default function AdminClient() {
       {tab === "settings" && env && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(env).map(([k, v]) => (
-            <div key={k} className="rounded-lg border border-white/10 bg-[#121214] p-4"><p className="label mb-1">{k}</p><p className={"font-bold " + (v ? "text-[#34D399]" : "text-[#FF4D4D]")}>{v ? "configured" : "missing"}</p></div>
+            <div key={k} className="rounded-lg border border-white/10 bg-[#121214] p-4"><p className="label mb-1">{k}</p><p className={"font-bold " + (v ? "text-[#FF8A3D]" : "text-[#FF4D4D]")}>{v ? "configured" : "missing"}</p></div>
           ))}
           <button onClick={async () => { const r = await fetch("/api/admin/notify-test", { method: "POST" }); setMsg(r.ok ? "Тест отправлен" : "Ошибка"); }} className="rounded-lg border border-[#FF6A00]/40 bg-[#FF6A00]/10 p-4 text-sm font-bold text-[#FF6A00]">Тест уведомления</button>
         </div>
@@ -151,20 +151,20 @@ export default function AdminClient() {
                         {["free","premium","pro","max"].map((x) => <option key={x} value={x}>{x}</option>)}
                       </select>
                       <button title="MAX навсегда" onClick={() => grant(r.id, "max", true)} className="rounded bg-[#FF6A00]/20 px-1.5 py-1 text-xs font-bold text-[#FF6A00]">MAX∞</button>
-                      <button title="бустеры" onClick={() => addBoosters(r.id, r.boosters ?? 0)} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Rocket className="h-3.5 w-3.5" /></button>
+                      <button title="бустеры" onClick={() => addBoosters(r.id, r.boosters ?? 0)} className="rounded bg-[#FF8A3D]/20 p-1.5 text-[#FF8A3D]"><Rocket className="h-3.5 w-3.5" /></button>
                     </>}
                     {tab === "giveaways" && r.status === "active" && <button title="draw" onClick={() => act("PATCH", { id: r.id, action: "draw" })} className="rounded bg-[#FF6A00]/20 p-1.5 text-[#FF6A00]"><Gift className="h-3.5 w-3.5" /></button>}
-                    {tab === "blog" && !r.published && <button title="publish" onClick={() => act("PATCH", { id: r.id, action: "publish" })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>}
+                    {tab === "blog" && !r.published && <button title="publish" onClick={() => act("PATCH", { id: r.id, action: "publish" })} className="rounded bg-[#FF8A3D]/20 p-1.5 text-[#FF8A3D]"><Check className="h-3.5 w-3.5" /></button>}
                     {tab === "promo" && <>
-                      <button title={r.isActive ? "deactivate" : "activate"} onClick={() => act("PATCH", { id: r.id, action: r.isActive ? "deactivate" : "activate" })} className={"rounded p-1.5 " + (r.isActive ? "bg-[#FFB020]/20 text-[#FFB020]" : "bg-[#34D399]/20 text-[#34D399]")}><Rocket className="h-3.5 w-3.5" /></button>
+                      <button title={r.isActive ? "deactivate" : "activate"} onClick={() => act("PATCH", { id: r.id, action: r.isActive ? "deactivate" : "activate" })} className={"rounded p-1.5 " + (r.isActive ? "bg-[#FFB020]/20 text-[#FFB020]" : "bg-[#FF8A3D]/20 text-[#FF8A3D]")}><Rocket className="h-3.5 w-3.5" /></button>
                       <button title="del" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
                     </>}
                     {tab === "tickets" && r.status !== "closed" && <>
-                      <button title="answer" onClick={() => { const a = prompt("Ответ пользователю", r.response ?? ""); if (a !== null) act("PATCH", { action: "respond", id: r.id, response: a }); }} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>
+                      <button title="answer" onClick={() => { const a = prompt("Ответ пользователю", r.response ?? ""); if (a !== null) act("PATCH", { action: "respond", id: r.id, response: a }); }} className="rounded bg-[#FF8A3D]/20 p-1.5 text-[#FF8A3D]"><Check className="h-3.5 w-3.5" /></button>
                       <button title="close" onClick={() => act("PATCH", { action: "close", id: r.id })} className="rounded bg-[#9AA3AF]/20 p-1.5 text-[#9AA3AF]"><Trash2 className="h-3.5 w-3.5" /></button>
                     </>}
                     {tab === "moderation" && r.status === "pending" && <>
-                      <button title="approve" onClick={() => act("PATCH", { action: "approve", id: r.id })} className="rounded bg-[#34D399]/20 p-1.5 text-[#34D399]"><Check className="h-3.5 w-3.5" /></button>
+                      <button title="approve" onClick={() => act("PATCH", { action: "approve", id: r.id })} className="rounded bg-[#FF8A3D]/20 p-1.5 text-[#FF8A3D]"><Check className="h-3.5 w-3.5" /></button>
                       <button title="reject" onClick={() => { const n = prompt("Причина отклонения (опц.)", ""); act("PATCH", { action: "reject", id: r.id, note: n }); }} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>
                     </>}
                     {(tab === "blog" || tab === "servers") && <button title="del" onClick={() => del(r.id)} className="rounded bg-[#FF4D4D]/20 p-1.5 text-[#FF4D4D]"><Trash2 className="h-3.5 w-3.5" /></button>}

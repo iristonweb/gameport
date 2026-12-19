@@ -69,7 +69,7 @@ export default function ProfileSocialPanel(props: Props) {
   return (
     <div className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
       <div className="mb-4 flex items-center gap-2">
-        <MessageCircle className="h-5 w-5 text-[#10B981]" />
+        <MessageCircle className="h-5 w-5 text-[#FF6A00]" />
         <h2 className="font-display text-xl font-black text-white">Сообщество и бонусы</h2>
       </div>
       <p className="mb-5 text-sm text-[#9AA3AF]">
@@ -88,7 +88,7 @@ export default function ProfileSocialPanel(props: Props) {
             <h3 className="font-display text-lg font-black text-white">Discord</h3>
           </div>
           {props.discordBound ? (
-            <p className="text-sm text-[#34D399]">Привязан: {props.discordUsername ?? props.discordId}</p>
+            <p className="text-sm text-[#FF8A3D]">Привязан: {props.discordUsername ?? props.discordId}</p>
           ) : (
             <p className="text-sm text-[#9AA3AF]">Не привязан.</p>
           )}
@@ -109,7 +109,7 @@ export default function ProfileSocialPanel(props: Props) {
               type="button"
               disabled={!props.discordConfigured || !props.discordBound || busy !== null}
               onClick={() => void check("discord")}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#10B981]/50 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#FF6A00]/50 disabled:opacity-50"
             >
               {busy === "discord" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Проверить бонус
@@ -128,11 +128,11 @@ export default function ProfileSocialPanel(props: Props) {
         </div>
         <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Send className="h-4 w-4 text-[#10B981]" />
+            <Send className="h-4 w-4 text-[#FF6A00]" />
             <h3 className="font-display text-lg font-black text-white">Telegram</h3>
           </div>
           {props.telegramBound ? (
-            <p className="text-sm text-[#34D399]">Привязан: @{props.telegramUsername ?? "unknown"}</p>
+            <p className="text-sm text-[#FF8A3D]">Привязан: @{props.telegramUsername ?? "unknown"}</p>
           ) : (
             <p className="text-sm text-[#9AA3AF]">Не привязан.</p>
           )}
@@ -150,7 +150,7 @@ export default function ProfileSocialPanel(props: Props) {
               type="button"
               disabled={!props.telegramConfigured || !props.telegramBound || busy !== null}
               onClick={() => void check("telegram")}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#10B981]/50 disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#FF6A00]/50 disabled:opacity-50"
             >
               {busy === "telegram" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Проверить бонус
@@ -163,7 +163,7 @@ export default function ProfileSocialPanel(props: Props) {
         <p className="font-display text-2xl font-black text-white">
           {props.socialBonusVotes} <span className="text-base text-[#9AA3AF]">/ {props.socialBonusCap}</span>
         </p>
-        {msg && <p className="mt-2 text-sm font-bold text-[#34D399]">{msg}</p>}
+        {msg && <p className="mt-2 text-sm font-bold text-[#FF8A3D]">{msg}</p>}
         {err && <p className="mt-2 text-sm font-bold text-[#FFB3B3]" role="alert">{err}</p>}
         {!props.steamBound && (
           <p className="mt-2 text-sm text-[#9AA3AF]">

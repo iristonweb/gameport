@@ -58,7 +58,7 @@ export default function SubscriptionsPage() {
               <p className="font-display text-2xl font-black text-white">{t.title}</p>
               <p className="font-display mt-4 text-4xl font-black text-white">{price} {RUB}<span className="text-base font-medium text-[#9AA3AF]"> / {period === "year" ? "год" : "мес"}</span></p>
               <ul className="mt-6 space-y-2 text-sm text-[#9AA3AF]">
-                {t.features.map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-[#34D399]" />{f}</li>)}
+                {t.features.map((f) => <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-[#FF8A3D]" />{f}</li>)}
               </ul>
               <button onClick={() => buy(tier)} disabled={busy !== null} className={"mt-8 w-full rounded-md px-4 py-3 text-sm font-bold text-black disabled:opacity-40 " + (t.accent ? "shine bg-[#FF6A00] hover:bg-[#FF8A3D]" : "bg-white/10 text-white hover:bg-white/15")}>
                 {busy === tier ? "Переход к оплате..." : "Подключить " + t.title}

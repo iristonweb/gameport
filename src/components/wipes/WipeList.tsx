@@ -43,35 +43,35 @@ export default function WipeList({ items }: { items: Wipe[] }) {
             key={g}
             onClick={() => setGame(g)}
             className={`rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
-              game === g ? "border-[#0E2A1F] bg-[#0E2A1F] text-[#F2F1EA]" : "border-[#161A17]/10 text-[#6B7268] hover:bg-[#F2F1EA]"
+              game === g ? "border-[#0D1110] bg-[#0D1110] text-[white]" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
             }`}
           >
             {g === "ALL" ? "Все игры" : g}
           </button>
         ))}
       </div>
-      <div className="overflow-hidden rounded-lg border border-[#161A17]/10 bg-white">
+      <div className="overflow-hidden rounded-lg border border-[white]/10 bg-white">
         {future.map((w, i) => {
           const left = +new Date(w.when) - now;
           return (
-            <div key={w.id} className={`flex flex-wrap items-center gap-4 px-5 py-4 ${i !== future.length - 1 ? "border-b border-[#161A17]/8" : ""}`}>
+            <div key={w.id} className={`flex flex-wrap items-center gap-4 px-5 py-4 ${i !== future.length - 1 ? "border-b border-[white]/8" : ""}`}>
               <div className="w-24 shrink-0">
                 <p className="font-display text-xl font-bold leading-none">{new Date(w.when).getDate()} {new Date(w.when).toLocaleDateString("ru-RU", { month: "short" })}</p>
                 <p className="label mt-1">{new Date(w.when).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} МСК</p>
               </div>
-              <span className="shrink-0 rounded bg-[#161A17]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
+              <span className="shrink-0 rounded bg-[white]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
               <div className="min-w-0 flex-1">
-                <Link href={`/servers/${w.serverId}`} className="font-display block truncate text-lg font-bold hover:text-[#0E2A1F]/70">{w.server}</Link>
+                <Link href={`/servers/${w.serverId}`} className="font-display block truncate text-lg font-bold hover:text-[#0D1110]/70">{w.server}</Link>
                 {w.description && <p className="label mt-0.5">{w.description}</p>}
               </div>
               <span className="label hidden sm:block">{TYPE_LABEL[w.type] ?? w.type}</span>
-              <span className={`w-28 shrink-0 text-right font-mono text-sm font-bold tabular-nums ${left < 86400000 ? "text-[#B45309]" : "text-[#0E2A1F]"}`}>
+              <span className={`w-28 shrink-0 text-right font-mono text-sm font-bold tabular-nums ${left < 86400000 ? "text-[#B45309]" : "text-[#0D1110]"}`}>
                 через {fmtLeft(left)}
               </span>
               <button
                 onClick={() => setSubscribed((s) => { const n = new Set(s); n.has(w.id) ? n.delete(w.id) : n.add(w.id); return n; })}
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border transition-colors ${
-                  subscribed.has(w.id) ? "border-[#C9F24D] bg-[#C9F24D] text-[#0E2A1F]" : "border-[#161A17]/10 text-[#6B7268] hover:bg-[#F2F1EA]"
+                  subscribed.has(w.id) ? "border-[#F59E0B] bg-[#F59E0B] text-[#0D1110]" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
                 }`}
                 title="Напомнить за час до вайпа"
               >
@@ -90,11 +90,11 @@ export default function WipeList({ items }: { items: Wipe[] }) {
       {past.length > 0 && (
         <>
           <p className="label mb-3 mt-8">Недавно прошли</p>
-          <div className="overflow-hidden rounded-lg border border-[#161A17]/10 bg-white opacity-60">
+          <div className="overflow-hidden rounded-lg border border-[white]/10 bg-white opacity-60">
             {past.map((w) => (
-              <div key={w.id} className="flex flex-wrap items-center gap-4 border-b border-[#161A17]/8 px-5 py-3 last:border-0">
+              <div key={w.id} className="flex flex-wrap items-center gap-4 border-b border-[white]/8 px-5 py-3 last:border-0">
                 <p className="label w-24 shrink-0">{new Date(w.when).toLocaleDateString("ru-RU")}</p>
-                <span className="shrink-0 rounded bg-[#161A17]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
+                <span className="shrink-0 rounded bg-[white]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold">{w.server}</p>
                 <span className="label">вайп прошёл</span>
               </div>
