@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
@@ -35,12 +35,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     await db.execute(sql`
       INSERT INTO home_stats_cache (id, total_servers, total_players, active_servers, updated_at)
-      SELECT
-        1,
-        COUNT(*)::int,
-        COALESCE(SUM(current_players), 0)::int,
-        COUNT(*) FILTER (WHERE status = 'online')::int,
-        now()
+      SELECT 1, COUNT(*)::int, COALESCE(SUM(current_players),0)::int,
+             COUNT(*) FILTER (WHERE status='online')::int, now()
       FROM servers
       ON CONFLICT (id) DO UPDATE SET
         total_servers = EXCLUDED.total_servers,
@@ -49,30 +45,22 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         updated_at = now();
     `);
     await db.execute(sql`
-      INSERT INTO game_catalog_cache (
-        game_id, slug, name, cover_image, server_count, total_players, is_featured, updated_at
-      )
-      SELECT
-        g.id::text, g.slug, g.name, g.cover_image,
-        COUNT(s.id)::int,
-        COALESCE(SUM(s.current_players), 0)::int,
-        COALESCE(g.is_featured, false),
-        now()
-      FROM games g
-      LEFT JOIN servers s ON s.game_id = g.id
+      INSERT INTO game_catalog_cache (game_id, slug, name, cover_image, server_count, total_players, is_featured, updated_at)
+      SELECT g.id::text, g.slug, g.name, g.cover_image,
+             COUNT(s.id)::int, COALESCE(SUM(s.current_players),0)::int,
+             COALESCE(g.is_featured,false), now()
+      FROM games g LEFT JOIN servers s ON s.game_id = g.id
       GROUP BY g.id, g.slug, g.name, g.cover_image, g.is_featured
       ON CONFLICT (game_id) DO UPDATE SET
-        slug = EXCLUDED.slug,
-        name = EXCLUDED.name,
-        cover_image = EXCLUDED.cover_image,
-        server_count = EXCLUDED.server_count,
-        total_players = EXCLUDED.total_players,
-        is_featured = EXCLUDED.is_featured,
-        updated_at = now();
+        slug = EXCLUDED.slug, name = EXCLUDED.name, cover_image = EXCLUDED.cover_image,
+        server_count = EXCLUDED.server_count, total_players = EXCLUDED.total_players,
+        is_featured = EXCLUDED.is_featured, updated_at = now();
     `);
     await db.execute(sql`DELETE FROM server_catalog_cache;`);
+    // Диверсификация: rn = место сервера внутри своей игры;
+    // итоговый rank = сначала лучшие серверы самых популярных игр, затем вторые и т.д.
     await db.execute(sql`
-      WITH scored AS (
+      WITH per_game AS (
         SELECT
           s.id::text AS server_id,
           jsonb_build_object(
@@ -83,22 +71,30 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
             'game_name', g.name, 'game_cover', g.cover_image
           ) AS payload,
           ROW_NUMBER() OVER (
+            PARTITION BY s.game_id
             ORDER BY
               CASE WHEN s.status = 'online' THEN 0 ELSE 1 END,
               COALESCE(s.activity_score, 0) DESC,
               COALESCE(s.current_players, 0) DESC,
               COALESCE(s.votes, 0) DESC,
               s.updated_at DESC
-          ) AS rank
+          ) AS rn,
+          COALESCE(SUM(s.current_players) OVER (PARTITION BY s.game_id), 0) AS game_players,
+          COALESCE(s.current_players, 0) AS cur_players
         FROM servers s
         LEFT JOIN games g ON g.id = s.game_id
         WHERE COALESCE(s.max_players, 0) > 0
           AND s.status <> 'maintenance'
       )
       INSERT INTO server_catalog_cache (server_id, rank, payload, updated_at)
-      SELECT server_id, rank, payload, now()
-      FROM scored
-      WHERE rank <= 500
+      SELECT
+        server_id,
+        (ROW_NUMBER() OVER (ORDER BY rn ASC, game_players DESC, cur_players DESC))::int AS rank,
+        payload,
+        now()
+      FROM per_game
+      WHERE rn <= 25
+      LIMIT 500
       ON CONFLICT (server_id) DO UPDATE SET
         rank = EXCLUDED.rank, payload = EXCLUDED.payload, updated_at = now();
     `);
