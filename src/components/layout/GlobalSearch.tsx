@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Gamepad2, Radar, Search, Users, Wifi, X } from "lucide-react";
 type G = { id: string; slug: string; name: string; cover: string | null; server_count: number; total_players: number };
-type S = { id: string; name: string; address: string; port: number; game_name: string | null; game_cover: string | null; players: number; max_players: number; status: string; map: string | null; ping: number | null; votes: number; vip: boolean };
+type S = { id: string; name: string; address: string; port: number; game_name: string | null; game_cover: string | null; players: number; max_players: number; status: string; map: string | null; ping: number | null; votes: number; vip: boolean; suspect: boolean };
 type Row = { kind: "game"; href: string; g: G } | { kind: "server"; href: string; s: S };
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 export default function GlobalSearch() {
@@ -106,6 +106,9 @@ export default function GlobalSearch() {
                         <span className={"block truncate text-sm font-semibold " + (on ? "text-[#FF6A00]" : "text-white")}>{title}</span>
                         <span className="block truncate font-mono text-[11px] text-[#6B7268]">{sub}</span>
                       </span>
+                      {!isGame && r.s.suspect && (
+                        <span title="Аномальный онлайн - возможен бот-фарм, в рейтинг не входит" className="shrink-0 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#F59E0B]">боты?</span>
+                      )}
                       {!isGame && (
                         <span className={"shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase " + (r.s.status === "online" ? "bg-[#FF6A00]/15 text-[#FF6A00]" : "bg-white/5 text-[#6B7268]")}>
                           {r.s.status === "online" ? "on" : "off"}
@@ -143,6 +146,7 @@ export default function GlobalSearch() {
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">{active.s.game_name ?? "Сервер"}</p>
                       <p className="mt-1 line-clamp-2 text-sm font-bold text-white">{active.s.name}</p>
                       <p className="mt-1 font-mono text-[11px] text-[#6B7268]">{active.s.address}:{active.s.port}</p>
+                      {active.s.suspect && <p className="mt-2 rounded border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-2 py-1 text-[11px] text-[#F59E0B]">Аномальный онлайн: возможен бот-фарм. В общий рейтинг и статистику не входит.</p>}
                       <div className="mt-3 space-y-1.5 text-sm">
                         <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#6B7268]"><Users className="h-3.5 w-3.5" />Игроки</span><span className="font-mono text-white">{active.s.players}/{active.s.max_players}</span></p>
                         <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#6B7268]"><Wifi className="h-3.5 w-3.5" />Пинг</span><span className="font-mono text-white">{active.s.ping == null ? "-" : active.s.ping + " мс"}</span></p>

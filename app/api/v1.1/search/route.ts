@@ -9,7 +9,7 @@ type Srv = {
   id: string; name: string; address: string; port: number;
   game_name: string | null; game_cover: string | null;
   players: number; max_players: number; status: string;
-  map: string | null; ping: number | null; votes: number; vip: boolean;
+  map: string | null; ping: number | null; votes: number; vip: boolean; suspect: boolean;
 };
 
 export async function GET(req: NextRequest) {
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
         players: Number(p.current_players ?? 0), max_players: Number(p.max_players ?? 0),
         status: String(p.status ?? "offline"), map: p.map ?? null,
         ping: p.ping_ms == null ? null : Number(p.ping_ms),
-        votes: Number(p.votes ?? 0), vip: p.is_vip === true,
+        votes: Number(p.votes ?? 0), vip: p.is_vip === true, suspect: p.players_suspect === true,
       };
     }).filter((s) => s.id);
 
@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
           players: Number(r.current_players ?? 0), max_players: Number(r.max_players ?? 0),
           status: String(r.status ?? "offline"), map: r.map ?? null,
           ping: r.ping_ms == null ? null : Number(r.ping_ms),
-          votes: Number(r.votes ?? 0), vip: r.is_vip === true,
+          votes: Number(r.votes ?? 0), vip: r.is_vip === true, suspect: false,
         });
         if (servers.length >= 8) break;
       }
