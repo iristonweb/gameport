@@ -54,12 +54,12 @@ export async function GET(req: NextRequest) {
       const have = new Set(servers.map((s) => s.id));
       const lr = await db.execute(sql`
         SELECT s.id, s.name, s.address, s.port, s.current_players, s.max_players,
-               s.status, s.map, s.ping_ms, s.votes, s.is_vip,
+               s.status, s.map, s.ping_ms, s.votes, s.is_vip, s.players_suspect,
                g.name AS game_name, g.cover_image AS game_cover
         FROM servers s LEFT JOIN games g ON g.id = s.game_id
         WHERE (s.name ILIKE ${like} OR s.address ILIKE ${like} OR g.name ILIKE ${like})
           AND s.status = 'online'
-        ORDER BY s.current_players DESC
+        ORDER BY CASE WHEN s.players_suspect THEN 1 ELSE 0 END, s.current_players DESC
         LIMIT 16
       `);
       for (const r of (((lr as any).rows ?? lr) as any[])) {
@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
           players: Number(r.current_players ?? 0), max_players: Number(r.max_players ?? 0),
           status: String(r.status ?? "offline"), map: r.map ?? null,
           ping: r.ping_ms == null ? null : Number(r.ping_ms),
-          votes: Number(r.votes ?? 0), vip: r.is_vip === true, suspect: false,
+          votes: Number(r.votes ?? 0), vip: r.is_vip === true, suspect: r.players_suspect === true,
         });
         if (servers.length >= 8) break;
       }
