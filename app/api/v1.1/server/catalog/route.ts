@@ -51,7 +51,7 @@ function mapPayload(p: Payload) {
 export async function GET() {
   try {
     const res = await db.execute(sql`
-      SELECT payload FROM server_catalog_cache ORDER BY rank ASC LIMIT 500
+      SELECT payload FROM server_catalog_cache ORDER BY rank ASC LIMIT 2000
     `);
     const rows = (res as unknown as { rows?: Array<{ payload?: unknown }> }).rows ?? [];
     if (Array.isArray(rows) && rows.length > 0) {

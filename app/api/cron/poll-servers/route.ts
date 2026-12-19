@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
@@ -31,10 +31,11 @@ function auth(req: NextRequest): boolean {
   const x = Buffer.from(p), y = Buffer.from(s);
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
+type Hit = { id: string; cur: number; mx: number; mp: string | null; pg: number | null };
 export async function GET(req: NextRequest) {
   if (!auth(req)) return NextResponse.json({ ok: false, error: "FORBIDDEN" }, { status: 403 });
   const started = Date.now();
-  const size = Math.min(150, Math.max(10, Number(req.nextUrl.searchParams.get("size") ?? 150)));
+  const size = Math.min(250, Math.max(10, Number(req.nextUrl.searchParams.get("size") ?? 200)));
   const res = await db.execute(sql`
     SELECT s.id, s.address, s.port, s.query_port, g.slug
     FROM servers s JOIN games g ON g.id = s.game_id
@@ -42,7 +43,9 @@ export async function GET(req: NextRequest) {
     LIMIT ${size}
   `);
   const rows = ((res as any).rows ?? res) as Array<any>;
-  let online = 0, offline = 0, skipped = 0;
+  const hits: Hit[] = [];
+  const dead: string[] = [];
+  let skipped = 0;
   const queue = [...rows];
   async function worker() {
     while (queue.length) {
@@ -51,26 +54,39 @@ export async function GET(req: NextRequest) {
       const type = GD[String(r.slug ?? "")];
       if (!type) { skipped++; continue; }
       const port = Number(r.query_port ?? r.port);
-      const out = await probeA2s({ type, host: String(r.address), port, label: r.address + ":" + port }, 2000);
+      const out = await probeA2s({ type, host: String(r.address), port, label: r.address + ":" + port }, 1500);
       if (out.ok) {
-        const max = Math.max(0, Number(out.maxPlayers ?? 0));
-        const cur = Math.min(max || Number(out.players ?? 0), Number(out.players ?? 0));
-        await db.execute(sql`
-          UPDATE servers SET status='online', current_players=${cur}, max_players=${max},
-            map=${out.map}, ping_ms=${out.ping}, updated_at=now() WHERE id=${r.id}
-        `);
-        await db.execute(sql`
-          INSERT INTO server_status_snapshots (server_id, players, status, ping_ms)
-          VALUES (${r.id}, ${cur}, 'online', ${out.ping})
-        `);
-        online++;
+        const mx = Math.max(0, Number(out.maxPlayers ?? 0));
+        const raw = Math.max(0, Number(out.players ?? 0));
+        hits.push({ id: String(r.id), cur: mx > 0 ? Math.min(mx, raw) : raw, mx, mp: out.map ?? null, pg: out.ping ?? null });
       } else {
-        await db.execute(sql`UPDATE servers SET status='offline', current_players=0, updated_at=now() WHERE id=${r.id}`);
-        offline++;
+        dead.push(String(r.id));
       }
     }
   }
-  await Promise.all(Array.from({ length: 30 }, worker));
-  await db.execute(sql`DELETE FROM server_status_snapshots WHERE timestamp < now() - interval '7 days'`);
-  return NextResponse.json({ ok: true, polled: rows.length, online, offline, skipped, ms: Date.now() - started });
+  await Promise.all(Array.from({ length: 40 }, worker));
+  const pollMs = Date.now() - started;
+  if (hits.length) {
+    const vals = sql.join(hits.map(h => sql`(${h.id}::uuid, ${h.cur}::int, ${h.mx}::int, ${h.mp}::text, ${h.pg}::int)`), sql`, `);
+    await db.execute(sql`
+      UPDATE servers s
+      SET status = 'online', current_players = v.cur, max_players = v.mx,
+          map = v.mp, ping_ms = v.pg, updated_at = now()
+      FROM (VALUES ${vals}) AS v(id, cur, mx, mp, pg)
+      WHERE s.id = v.id
+    `);
+    await db.execute(sql`
+      INSERT INTO server_status_snapshots (server_id, players, status, ping_ms)
+      SELECT v.id, v.cur, 'online', v.pg FROM (VALUES ${vals}) AS v(id, cur, mx, mp, pg)
+    `);
+  }
+  if (dead.length) {
+    const ids = sql.join(dead.map(id => sql`${id}::uuid`), sql`, `);
+    await db.execute(sql`
+      UPDATE servers SET status = 'offline', current_players = 0, updated_at = now()
+      WHERE id IN (${ids})
+    `);
+  }
+  try { await db.execute(sql`DELETE FROM server_status_snapshots WHERE timestamp < now() - interval '7 days'`); } catch {}
+  return NextResponse.json({ ok: true, polled: rows.length, online: hits.length, offline: dead.length, skipped, pollMs, totalMs: Date.now() - started });
 }

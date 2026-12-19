@@ -45,15 +45,8 @@ export default async function Home() {
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
-            backgroundImage: [
-              'linear-gradient(90deg, rgba(10,10,11,0.94) 0%, rgba(10,10,11,0.78) 42%, rgba(10,10,11,0.55) 100%)',
-              'url("/hero.jpg")',
-              'url("/hero-bg.jpg")',
-              'url("/images/hero.jpg")',
-              'url("/bg-hero.jpg")',
-              'url("https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/252490/page_bg_generated_v6b.jpg")',
-              'linear-gradient(135deg,#1A1208 0%,#121214 55%,#0D1110 100%)',
-            ].join(","),
+            backgroundImage:
+              "linear-gradient(90deg, rgba(10,10,11,0.90) 0%, rgba(10,10,11,0.68) 45%, rgba(10,10,11,0.40) 100%), url('/hero-survival.png'), linear-gradient(135deg,#1A1208 0%,#121214 55%,#0D1110 100%)",
           }}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(255,106,0,0.16),transparent_55%)]" />
