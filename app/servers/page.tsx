@@ -2,6 +2,7 @@
 import { loadCatalog, type CatalogRow } from "@/lib/catalog";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const metadata = {
   title: "Серверы - GAMEPORT",
   description: "Живой каталог игровых серверов: онлайн, пинг, голоса и рейтинг.",

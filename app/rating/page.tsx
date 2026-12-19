@@ -3,6 +3,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const metadata = {
   title: "Рейтинг GAMEPORT - как работает топ серверов",
   description: "Прозрачная формула рейтинга: онлайн, голоса, аптайм, бусты и VIP. Топ по каждой игре.",

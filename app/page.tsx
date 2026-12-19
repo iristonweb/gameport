@@ -1,8 +1,9 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const metadata = {
   title: "GAMEPORT - живой мониторинг игровых серверов",
   description: "Rust, DayZ, CS2, Zomboid и 50+ игр. Реальный онлайн, пинг и история - без фейков.",
