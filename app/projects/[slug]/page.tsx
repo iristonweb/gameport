@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sql } from "drizzle-orm";
-import { ArrowLeft, ArrowUpRight, Globe, MessageSquare, Plug, Server, Shield, ShoppingCart, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Globe, MessageSquare, Plug, Radar, Server, Shield, ShoppingCart, Trophy, Users } from "lucide-react";
 import { db } from "../../../packages/db/src/client";
 export const dynamic = "force-dynamic";
 type Project = {
@@ -111,6 +111,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {project.description ?? "Описание проекта пока не добавлено. GAMEPORT показывает только реальные серверы этой сети."}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
+            <Link
+              href={`/servers?project=${project.slug}`}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
+            >
+              <Radar className="h-4 w-4" /> Открыть в мониторинге
+            </Link>
             {project.website && (
               <a href={project.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-[#9AA3AF] transition hover:border-[#FF6A00]/40 hover:text-white">
                 <Globe className="h-4 w-4" /> Сайт проекта
