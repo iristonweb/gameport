@@ -17,7 +17,6 @@ const KNOWN_BRANDS = [
   "MIRAGE",
   "ATLAS",
   "RUST ROOM",
-  "FACEPUNCH",
   "PIPEPUNCH",
   "CYANIDE",
   "KINGDOM",
@@ -31,9 +30,51 @@ const KNOWN_BRANDS = [
   "RASSVET",
   "TERRITORY",
 ];
-const SOCIAL_DOMAINS = new Set([
+const KNOWN_SET = new Set(KNOWN_BRANDS.map(x => x.toUpperCase()));
+const BAD_EXPLICIT_SLUGS = new Set([
+  "discord-gg",
+  "discord",
+  "magic",
+  "public",
+  "server",
+  "community",
+  "clan",
+  "team",
+  "youtube",
+  "twitch",
+  "telegram",
+  "vk",
+  "reddit-com",
+  "facepunch",
+  "rustburg-gg",
+  "pbsgameteam-com",
+]);
+const BAD_EXPLICIT_NAMES = new Set([
+  "DISCORD.GG",
+  "DISCORD",
+  "MAGIC",
+  "PUBLIC",
+  "SERVER",
+  "COMMUNITY",
+  "CLAN",
+  "TEAM",
+  "YOUTUBE",
+  "TWITCH",
+  "TELEGRAM",
+  "VK",
+  "REDDIT.COM",
+  "REDDIT",
+  "FACEPUNCH",
+  "VALVE",
+  "BOHEMIA",
+  "STEAM",
+  "RUSTBURG.GG",
+  "PBSGAMETEAM.COM",
+]);
+const SOCIAL_OR_VENDOR_DOMAINS = new Set([
   "discord.gg",
   "discord.com",
+  "discordapp.com",
   "t.me",
   "telegram.me",
   "vk.com",
@@ -44,10 +85,16 @@ const SOCIAL_DOMAINS = new Set([
   "instagram.com",
   "facebook.com",
   "x.com",
+  "twitter.com",
+  "reddit.com",
+  "redd.it",
+  "steamcommunity.com",
+  "steampowered.com",
+  "facepunch.com",
+  "valvesoftware.com",
+  "bohemiainteractive.com",
 ]);
-const BAD_PROJECT_NAMES = new Set([
-  "DISCORD.GG",
-  "DISCORD",
+const GENERIC_WORDS = new Set([
   "MAGIC",
   "PUBLIC",
   "SERVER",
@@ -58,11 +105,27 @@ const BAD_PROJECT_NAMES = new Set([
   "RPG",
   "PVE",
   "PVP",
-  "YOUTUBE",
-  "TWITCH",
-  "TELEGRAM",
-  "VK",
+  "VANILLA",
+  "WIPE",
+  "OFFICIAL",
+  "BEST",
+  "TOP",
+  "NEW",
 ]);
+const VENDOR_PREFIXES = [
+  "DISCORD",
+  "REDDIT",
+  "FACEPUNCH",
+  "VALVE",
+  "BOHEMIA",
+  "STEAM",
+  "TWITCH",
+  "YOUTUBE",
+  "TELEGRAM",
+  "INSTAGRAM",
+  "FACEBOOK",
+  "TWITTER",
+];
 function slugify(value: string) {
   return String(value)
     .toLowerCase()
@@ -70,15 +133,30 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 70);
 }
+function isBadBrand(brand: string): boolean {
+  const u = brand.toUpperCase();
+  const d = brand.toLowerCase();
+  if (BAD_EXPLICIT_NAMES.has(u)) return true;
+  if (GENERIC_WORDS.has(u)) return true;
+  if (SOCIAL_OR_VENDOR_DOMAINS.has(d)) return true;
+  return VENDOR_PREFIXES.some(p => u === p || u.startsWith(p + "."));
+}
 function brandOf(name: string): string | null {
   const upper = String(name || "").toUpperCase();
   for (const brand of KNOWN_BRANDS) {
-    if (upper.includes(brand)) return brand;
+    if (upper.includes(brand)) {
+      const normalized = brand.toUpperCase();
+      return isBadBrand(normalized) ? null : normalized;
+    }
   }
-  const domainMatch = String(name || "").match(/([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:gg|com|ru|net|org|io|club|fun|space|cloud))/i);
+  const domainMatch = String(name || "").match(
+    /([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:gg|com|ru|net|org|io|club|fun|space|cloud|co|me|tv))/i
+  );
   if (domainMatch) {
     const domain = domainMatch[1].toLowerCase();
-    if (!SOCIAL_DOMAINS.has(domain)) return domainMatch[1].toUpperCase();
+    if (SOCIAL_OR_VENDOR_DOMAINS.has(domain)) return null;
+    const upperDomain = domainMatch[1].toUpperCase();
+    return isBadBrand(upperDomain) ? null : upperDomain;
   }
   return null;
 }
@@ -88,31 +166,44 @@ async function main() {
     ssl: { rejectUnauthorized: false },
   });
   await c.connect();
-  // Repair: удаляем мусорные сети, которые мог создать старый heuristic-seed.
-  const delServers = await c.query(`
+  // 1. Repair: удаляем мусорные сети и отвязываем серверы.
+  const badSlugs = Array.from(BAD_EXPLICIT_SLUGS);
+  const badNames = Array.from(BAD_EXPLICIT_NAMES);
+  const unlink = await c.query(`
     DELETE FROM servers s
     USING projects p
     WHERE s.project_id = p.id
       AND (
-        lower(p.slug) IN ('discord-gg', 'discord', 'magic', 'public', 'server', 'community', 'clan', 'team', 'youtube', 'twitch', 'telegram', 'vk')
-        OR upper(p.name) IN ('DISCORD.GG', 'DISCORD', 'MAGIC', 'PUBLIC', 'SERVER', 'COMMUNITY', 'CLAN', 'TEAM', 'YOUTUBE', 'TWITCH', 'TELEGRAM', 'VK')
-        OR p.name ILIKE 'DISCORD%'
+        lower(p.slug) = ANY($1::text[])
+        OR upper(p.name) = ANY($2::text[])
+        OR p.name ILIKE '%DISCORD%'
+        OR p.name ILIKE '%REDDIT%'
+        OR p.name ILIKE '%FACEPUNCH%'
+        OR p.name ILIKE '%TWITCH%'
+        OR p.name ILIKE '%YOUTUBE%'
+        OR p.name ILIKE '%TELEGRAM%'
       )
-  `);
+  `, [badSlugs, badNames]);
   const delProjects = await c.query(`
     DELETE FROM projects
     WHERE
-      lower(slug) IN ('discord-gg', 'discord', 'magic', 'public', 'server', 'community', 'clan', 'team', 'youtube', 'twitch', 'telegram', 'vk')
-      OR upper(name) IN ('DISCORD.GG', 'DISCORD', 'MAGIC', 'PUBLIC', 'SERVER', 'COMMUNITY', 'CLAN', 'TEAM', 'YOUTUBE', 'TWITCH', 'TELEGRAM', 'VK')
-      OR name ILIKE 'DISCORD%'
-  `);
-  console.log(`REPAIR unlinked_servers=${delServers.rowCount} deleted_projects=${delProjects.rowCount}`);
+      lower(slug) = ANY($1::text[])
+      OR upper(name) = ANY($2::text[])
+      OR name ILIKE '%DISCORD%'
+      OR name ILIKE '%REDDIT%'
+      OR name ILIKE '%FACEPUNCH%'
+      OR name ILIKE '%TWITCH%'
+      OR name ILIKE '%YOUTUBE%'
+      OR name ILIKE '%TELEGRAM%'
+  `, [badSlugs, badNames]);
+  console.log(`REPAIR unlinked_servers=${unlink.rowCount} deleted_projects=${delProjects.rowCount}`);
+  // 2. Берём только честные живые серверы.
   const rows = (await c.query(`
     SELECT s.id::text AS id, s.name, s.current_players, g.name AS game_name
     FROM servers s
     JOIN games g ON g.id = s.game_id
     WHERE s.status = 'online'
-      AND NOT s.players_suspect
+      AND NOT COALESCE(s.players_suspect, false)
       AND COALESCE(s.current_players, 0) > 0
     ORDER BY s.current_players DESC
     LIMIT 2000
@@ -120,15 +211,24 @@ async function main() {
   const groups = new Map<string, { ids: string[]; players: number; games: Set<string> }>();
   for (const r of rows) {
     const brand = brandOf(String(r.name ?? ""));
-    if (!brand || BAD_PROJECT_NAMES.has(brand.toUpperCase())) continue;
+    if (!brand || isBadBrand(brand)) continue;
     const g = groups.get(brand) ?? { ids: [], players: 0, games: new Set<string>() };
     g.ids.push(String(r.id));
     g.players += Number(r.current_players ?? 0);
     g.games.add(String(r.game_name ?? "Игра"));
     groups.set(brand, g);
   }
+  // 3. Пороги:
+  //    - известные комьюнити-бренды: минимум 2 сервера и 20 игроков;
+  //    - доменные сети: минимум 3 сервера и 50 игроков.
   const eligible = [...groups.entries()]
-    .filter(([, g]) => g.ids.length >= 2 && g.players >= 20)
+    .filter(([brand, g]) => {
+      if (isBadBrand(brand)) return false;
+      const known = KNOWN_SET.has(brand.toUpperCase());
+      const minServers = known ? 2 : 3;
+      const minPlayers = known ? 20 : 50;
+      return g.ids.length >= minServers && g.players >= minPlayers;
+    })
     .sort((a, b) => b[1].players - a[1].players)
     .slice(0, 12);
   const owner = (await c.query(`
@@ -172,7 +272,7 @@ async function main() {
       UPDATE servers
       SET project_id = $1::uuid
       WHERE id = ANY($2::uuid[])
-        AND NOT players_suspect
+        AND NOT COALESCE(players_suspect, false)
     `, [projectId, g.ids]);
     linked += Number(upd.rowCount ?? 0);
     console.log(`PROJECT ${brand}: servers=${g.ids.length} players=${g.players} linked=${upd.rowCount}`);
@@ -180,11 +280,26 @@ async function main() {
   const totals = await c.query(`SELECT COUNT(*)::int AS projects FROM projects`);
   const linkedTotals = await c.query(`SELECT COUNT(*)::int AS servers FROM servers WHERE project_id IS NOT NULL`);
   const badLeft = await c.query(`
-    SELECT COUNT(*)::int AS n FROM projects
-    WHERE lower(slug) IN ('discord-gg','magic') OR name ILIKE 'DISCORD%' OR upper(name) = 'MAGIC'
+    SELECT COUNT(*)::int AS n
+    FROM projects
+    WHERE lower(slug) = ANY($1::text[])
+       OR upper(name) = ANY($2::text[])
+       OR name ILIKE '%DISCORD%'
+       OR name ILIKE '%REDDIT%'
+       OR name ILIKE '%FACEPUNCH%'
+  `, [badSlugs, badNames]);
+  const low = await c.query(`
+    SELECT p.slug, p.name, COUNT(s.id)::int AS server_count
+    FROM projects p
+    LEFT JOIN servers s ON s.project_id = p.id
+    GROUP BY p.id
+    HAVING COUNT(s.id) < 2
+    ORDER BY COUNT(s.id) ASC
+    LIMIT 20
   `);
   console.log(`SEED_RESULT created=${created} updated=${updated} linked=${linked}`);
   console.log(`PROJECTS_TOTAL=${totals.rows[0].projects} SERVERS_WITH_PROJECT=${linkedTotals.rows[0].servers} BAD_LEFT=${badLeft.rows[0].n}`);
+  console.log(`LOW_PROJECTS=${JSON.stringify(low.rows)}`);
   await c.end();
 }
 main().catch(e => {
