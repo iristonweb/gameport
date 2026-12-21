@@ -1,1 +1,0 @@
-- [Orval parameter collisions](orval-parameter-collision.md) — GET path and query parameters can generate duplicate `<OperationId>Params` exports in the API Zod package.

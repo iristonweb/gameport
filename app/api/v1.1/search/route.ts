@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { db } from "../../../../packages/db/src/client";
+import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,11 @@ type Srv = {
 };
 
 export async function GET(req: NextRequest) {
+  const reqIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!(await rateLimit("api:v1.1:api:v1:1:search:" + sha256(reqIp), 120, 60000))) {
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
+
   const q = (req.nextUrl.searchParams.get("q") ?? "").trim().slice(0, 64);
   if (q.length < 2) return NextResponse.json({ games: [], servers: [] });
   const like = `%${q}%`;
