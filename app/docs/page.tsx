@@ -77,7 +77,7 @@ export default function DocsPage() {
           <div className="mt-5 rounded-xl border border-white/10 bg-[#121214] p-5">
             <p className="label mb-3 text-[#FF6A00]">Пример запроса бейджа</p>
             <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
-              <code>{'GET /api/v1.1/server/badge?address=145.239.10.10&port=28015'}</code>
+              <code>{'GET /api/v1.1/server/badge?addr=145.239.10.10:28015'}</code>
             </pre>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2">

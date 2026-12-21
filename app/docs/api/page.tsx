@@ -120,7 +120,7 @@ export default function DocsApiPage() {
             <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
               <p className="label mb-3 text-[#FF6A00]">Статус сервера</p>
               <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
-                <code>{'curl -s "https://gameport-tau.vercel.app/api/v1.1/server/status?address=145.239.10.10&port=28015"'}</code>
+                <code>{'curl -s "https://gameport-tau.vercel.app/api/v1.1/server/status?addr=145.239.10.10:28015"'}</code>
               </pre>
             </div>
           </div>
