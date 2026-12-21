@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
+import { TIERS } from "@/lib/premium";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function authorized(req: NextRequest): boolean {
@@ -108,6 +109,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       ON CONFLICT (server_id) DO UPDATE SET
         rank = EXCLUDED.rank, payload = EXCLUDED.payload, updated_at = now();
     `);
+    const tierKeys = Object.keys(TIERS);
+    if (tierKeys.length > 0) {
+      const cases = sql.join(tierKeys.map((k) => sql`WHEN ${k} THEN ${Number((TIERS as Record<string, any>)[k]?.bonusVotes ?? 0)}`), sql` `);
+      await db.execute(sql`
+        UPDATE users SET bonus_votes = CASE premium_tier ${cases} ELSE 0 END
+        WHERE bonus_votes <> (CASE premium_tier ${cases} ELSE 0 END)
+      `);
+    }
     await logRun("ok", String(Date.now() - started));
     return NextResponse.json({ ok: true, durationMs: Date.now() - started });
   } catch (e: unknown) {

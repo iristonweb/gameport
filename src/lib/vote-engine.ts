@@ -1,6 +1,7 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { users, servers, voteHistory, transactions } from "../../packages/db/src/schema";
+import { getEffectiveBonusVotes } from "./vote-budget";
 const BASE_CREDITS_PER_VOTE = 5;
 const VOTE_COOLDOWN_HOURS = 12;
 const MAX_DAILY_VOTES = 10;
@@ -51,7 +52,9 @@ export async function canVote(userId: string, serverId: string): Promise<{ allow
     .select({ count: sql<number>`count(*)::int` })
     .from(voteHistory)
     .where(and(eq(voteHistory.userId, userId), gte(voteHistory.votedAt, dayStart)));
-  if ((daily?.count ?? 0) >= MAX_DAILY_VOTES) return { allowed: false, reason: "DAILY_LIMIT" };
+  const paidBudget = 1 + (await getEffectiveBonusVotes(userId));
+  const dailyLimit = Math.max(MAX_DAILY_VOTES, paidBudget);
+  if ((daily?.count ?? 0) >= dailyLimit) return { allowed: false, reason: "DAILY_LIMIT" };
   return { allowed: true };
 }
 // neon-http has NO interactive transactions: use single-statement atomic UPDATE + separate inserts.

@@ -35,10 +35,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "ALREADY_VOTED_TODAY" }, { status: 409 });
   }
   await db.update(servers).set({ votes: sql`COALESCE(${servers.votes}, 0) + 1` }).where(eq(servers.id, serverId));
-  let creditsEarned = 0; let balance = 0;
+  let creditsEarned = 0; let balance = 0; let rewardError: string | null = null; let cooldownRemainingMs = 0;
   try {
     const vr = await executeVote(user.id, serverId, "manual");
-    if (vr.ok) { creditsEarned = vr.creditsEarned; balance = vr.newBalance; }
+    if (vr.ok) { creditsEarned = vr.creditsEarned; balance = vr.newBalance; } else { rewardError = vr.error ?? "REWARD_SKIPPED"; cooldownRemainingMs = vr.cooldownRemainingMs ?? 0; }
   } catch (e) { console.error("[vote] credit grant failed", e instanceof Error ? e.message : e); }
-  return NextResponse.json({ ok: true, votes: (srv.votes ?? 0) + 1, budget, used: used + 1, creditsEarned, balance });
+  return NextResponse.json({ ok: true, votes: (srv.votes ?? 0) + 1, budget, used: used + 1, creditsEarned, balance, rewardError, cooldownRemainingMs });
 }
