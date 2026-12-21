@@ -13,7 +13,7 @@ type Wipe = {
 };
 async function getWipes(): Promise<Wipe[]> {
   try {
-    const now = new Date(Date.now() - 6 * 3600000);
+    const now = new Date(Date.now() - 30 * 86400000);
     const rows = await db
       .select({ w: wipes, s: servers, g: games })
       .from(wipes)
