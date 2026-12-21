@@ -40,6 +40,7 @@ export const servers = pgTable('servers', {
   address: text('address').notNull(),
   port: integer('port').notNull(),
   queryPort: integer('query_port'),
+  rconPort: integer('rcon_port'),
   rconPassword: text('rcon_password'),
   status: serverStatusEnum('status').default('offline'),
   currentPlayers: integer('current_players').default(0),
@@ -57,6 +58,7 @@ export const servers = pgTable('servers', {
   votes: integer('votes').default(0),
   pingMs: integer('ping_ms'),
   activityScore: real('activity_score').default(0),
+  playersSuspect: boolean('players_suspect').default(false),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }, (t) => ({

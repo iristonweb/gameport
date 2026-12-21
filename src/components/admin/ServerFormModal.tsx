@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import ImageUploader from "./ImageUploader";
-type Server = { id?: string; name: string; gameId: string; address: string; port: number; maxPlayers: number; isVip?: boolean; banner?: string | null; logo?: string | null; description?: string | null; };
+type Server = { id?: string; name: string; gameId: string; address: string; port: number; rconPort?: number | null; maxPlayers: number; isVip?: boolean; banner?: string | null; logo?: string | null; description?: string | null; };
 export default function ServerFormModal({ open, onClose, games, server, onSave }: { open: boolean; onClose: () => void; games: { id: string; name: string }[]; server: Server | null; onSave: (data: Server) => Promise<void> }) {
   const [form, setForm] = useState<Server>({ name: "", gameId: games[0]?.id ?? "", address: "", port: 28015, maxPlayers: 100, isVip: false, banner: null, logo: null, description: "" });
   const [saving, setSaving] = useState(false);
@@ -24,7 +24,8 @@ export default function ServerFormModal({ open, onClose, games, server, onSave }
             <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="IP адрес" className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
             <input type="number" value={form.port} onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
           </div>
-          <input type="number" value={form.maxPlayers} onChange={(e) => setForm({ ...form, maxPlayers: Number(e.target.value) })} placeholder="Max players" className="w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
+          <input type="number" value={form.rconPort ?? ""} onChange={(e) => setForm({ ...form, rconPort: e.target.value === "" ? null : Number(e.target.value) })} placeholder="RCON port (blank = game port)" className="w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
+<input type="number" value={form.maxPlayers} onChange={(e) => setForm({ ...form, maxPlayers: Number(e.target.value) })} placeholder="Max players" className="w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
           <textarea value={form.description ?? ""} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} placeholder="Описание" className="w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]" />
           <div className="flex items-center gap-2">
             <input type="checkbox" id="isVip" checked={!!form.isVip} onChange={(e) => setForm({ ...form, isVip: e.target.checked })} className="h-4 w-4 rounded" />

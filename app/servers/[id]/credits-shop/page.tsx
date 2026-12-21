@@ -14,7 +14,7 @@ export default async function CreditsShopPage({ params }: { params: Promise<{ id
   const [srv] = await db.select({ id: servers.id, name: servers.name }).from(servers).where(eq(servers.id, id)).limit(1);
   if (!srv) notFound();
   let products: Awaited<ReturnType<typeof listProducts>> = [];
-  try { products = await listProducts(id); } catch {}
+  try { products = (await listProducts(id)).filter((p) => Number(p.priceCredits) > 0); } catch {}
   const session = await getCheckedSessionUser();
   let balance: number | null = null;
   if (session) {

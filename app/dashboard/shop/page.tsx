@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 type Server = { id: string; name: string };
-type Product = { id: string; serverId: string; name: string; description: string | null; price: number; category: string | null; rconCommand: string | null };
+type Product = { id: string; serverId: string; name: string; description: string | null; priceRub: number | null; category: string | null; rconCommand: string | null };
 type Key = { id: string; prefix: string; label: string; createdAt: string; serverId: string };
 type Payment = { id: string; serverId: string; amount: number; status: string; paidAt: string | null; productName?: string };
 export default function ShopPage() {
@@ -30,7 +30,7 @@ export default function ShopPage() {
     await fetch("/api/v1.1/shop/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serverId: selected, ...form }),
+      body: JSON.stringify({ serverId: selected, name: form.name, description: form.description || undefined, priceRub: Math.round(Number(form.price) * 100), category: form.category, rconCommand: form.rconCommand || undefined }),
     });
     setForm({ name: "", description: "", price: 100, category: "vip", rconCommand: "" });
     await load();
@@ -102,7 +102,7 @@ export default function ShopPage() {
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-[white]/10 bg-[white] p-3">
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="text-xs text-[#6B7268]">{(p.price / 100).toFixed(0)} {"\u20BD"} · {p.category}</p>
+                      <p className="text-xs text-[#6B7268]">{(Number(p.priceRub ?? 0) / 100).toFixed(0)} {"\u20BD"} · {p.category}</p>
                     </div>
                     <button onClick={() => deleteProduct(p.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Удалить</button>
                   </div>

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { db } from "../../../../packages/db/src/client";
 import Link from "next/link";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
+import FiatBuyButton from "@/components/shop/FiatBuyButton";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -47,7 +48,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
   }
   const products = rowsOf(await db.execute(sql`
     SELECT * FROM shop_products
-    WHERE server_id = ${id} AND is_active = true
+    WHERE server_id = ${id} AND is_active = true AND COALESCE(price_rub, 0) > 0
     ORDER BY COALESCE(price_rub, 0) ASC
   `));
   const fmt = (n: number) => n.toLocaleString("ru-RU");
@@ -76,7 +77,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => {
                 const title = str(p.name ?? p.title, "Товар");
-                const rub = num(p.price_rub ?? p.price);
+                const rub = num(p.price_rub) / 100;
                 const credits = num(p.price_credits);
                 const cat = str(p.category, "item");
                 return (
@@ -94,12 +95,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
                         <p className="font-display text-2xl font-black text-[#FF6A00]">{fmt(rub)} ₽</p>
                         {credits > 0 && <p className="mt-0.5 text-xs text-[#9AA3AF]">или {fmt(credits)} кредитов</p>}
                       </div>
-                      <Link
-                        href={`/login?next=/servers/${id}/shop`}
-                        className="rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
-                      >
-                        Купить
-                      </Link>
+                      <FiatBuyButton serverId={id} productId={String(p.id)} label="Купить" />
                     </div>
                   </div>
                 );

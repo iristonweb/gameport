@@ -105,7 +105,7 @@ export async function sendRconCommand(
   const [row] = await db.select().from(servers).where(eq(servers.id, serverId)).limit(1);
   if (!row) return { success: false, error: "SERVER_NOT_FOUND" };
   const host = String(row.address ?? "").trim();
-  const port = Number(row.port ?? 0);
+  const port = Number(row.rconPort ?? row.port ?? 0);
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
     return { success: false, error: "RCON_ENDPOINT_INVALID" };
   }

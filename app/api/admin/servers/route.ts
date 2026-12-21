@@ -14,6 +14,7 @@ const schema = z.object({
   address: z.string().min(5),
   port: z.coerce.number().int().min(1).max(65535),
   queryPort: z.coerce.number().int().optional(),
+  rconPort: z.coerce.number().int().min(1).max(65535).nullable().optional(),
   rconPassword: z.string().optional(),
   maxPlayers: z.coerce.number().int().min(1),
   isVip: z.boolean().optional(),
