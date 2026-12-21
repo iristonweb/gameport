@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "../../../../../../packages/db/src/client";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { sha256 } from "@/lib/security/rate-limit";
+import { guardPublicRead } from "@/lib/api-guard";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function unpack(res: unknown): any[] {
@@ -24,12 +25,9 @@ function mapProduct(p: any) {
   };
 }
 export async function GET(_: Request, ctx: any) {
-  // gp:anon-rate-limit
-    const __h = _.headers;
-    const __ip = __h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? (__h.get("x-real-ip") ?? "unknown");
-    if (!(await rateLimit("api:api:v1:1:shop:serverId:products:" + sha256(__ip), 120, 60000))) {
-      return NextResponse.json({ error: "RATE_LIMITED", retryAfterMs: 60000 }, { status: 429 });
-    }
+  // gp:public-read-guard
+  const __guard = await guardPublicRead("v1.1:shop:server-products");
+  if (!__guard.ok) return __guard.response;
 
   try {
     const params = await ctx?.params;

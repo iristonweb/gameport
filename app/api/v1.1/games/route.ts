@@ -5,6 +5,7 @@ import { games } from "../../../../packages/db/src/schema";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { sha256 } from "@/lib/security/rate-limit";
 import { headers } from "next/headers";
+import { guardPublicRead } from "@/lib/api-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,12 +19,9 @@ function sanitizeError(error: unknown): string {
 }
 
 export async function GET() {
-  // gp:anon-rate-limit
-    const __h = await headers();
-    const __ip = __h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? (__h.get("x-real-ip") ?? "unknown");
-    if (!(await rateLimit("api:api:v1:1:games:" + sha256(__ip), 120, 60000))) {
-      return NextResponse.json({ error: "RATE_LIMITED", retryAfterMs: 60000 }, { status: 429 });
-    }
+  // gp:public-read-guard
+  const __guard = await guardPublicRead("v1.1:games");
+  if (!__guard.ok) return __guard.response;
 
   try {
     const rows = await db

@@ -1,13 +1,36 @@
 # GAMEPORT REST API inventory (generated)
 
-Generated: 2026-12-21T22:45:28.504Z
+Generated: 2026-12-21T22:57:55.797Z
 
 Source of truth. Generated from real files under `app/api/**/route.ts`.
 
-Signals:
+## Authentication
+
+Public read endpoints accept an optional server API key:
+
+```http
+Authorization: Bearer gp_live_<hex>
+```
+
+or:
+
+```http
+X-Api-Key: gp_live_<hex>
+```
+
+Limits on guarded public reads:
+
+- anonymous: 120 requests/min per IP
+- valid key: 1000 requests/min per server key
+- invalid key: 401 INVALID_API_KEY
+
+## Signals
+
 - `session` = Steam/local session guard
-- `apikey` = X-Api-Key verification signal
-- `hmac` = signature verification signal
+- `apikey` = API key verification signal
+- `key-tier` = public read guard with anonymous/keyed limits
+- `secret` = shared secret / HMAC / worker secret signal
+- `hmac` = signature-related code signal
 - `anon:N/min` = anonymous IP throttle
 - `brute:N/min` = credential brute-force throttle
 - `rate` = existing custom rate limit
@@ -20,28 +43,28 @@ Signals:
 | GET | `/api/admin/export` | session |
 | POST | `/api/admin/notify-test` | session |
 | PATCH, DELETE | `/api/admin/server-quick` | session |
-| GET, POST, PUT, DELETE | `/api/admin/servers` | rate, zod |
-| GET | `/api/admin/settings` | session |
+| GET, POST, PUT, DELETE | `/api/admin/servers` | session, rate, zod |
+| GET | `/api/admin/settings` | session, secret |
 | POST, GET | `/api/admin/subscriptions` | session, rate, zod |
-| POST | `/api/admin/upload` | rate |
+| POST | `/api/admin/upload` | session, rate |
 | GET, POST | `/api/auth/discord/callback` | public |
 | GET, POST | `/api/auth/logout` | public |
 | GET | `/api/auth/steam/callback` | session |
 | GET | `/api/auth/steam/login` | public |
 | GET | `/api/auth/telegram/callback` | session, hmac |
-| GET, POST | `/api/cron/daily-refresh` | public |
-| GET | `/api/cron/poll-servers` | public |
-| GET | `/api/cron/refresh-cache` | public |
-| GET, POST | `/api/cron/retry-delivery` | public |
-| GET | `/api/diag/db` | public |
-| GET | `/api/diag/session` | session |
+| GET, POST | `/api/cron/daily-refresh` | secret |
+| GET | `/api/cron/poll-servers` | secret |
+| GET | `/api/cron/refresh-cache` | secret |
+| GET, POST | `/api/cron/retry-delivery` | secret |
+| GET | `/api/diag/db` | secret |
+| GET | `/api/diag/session` | session, secret |
 | GET | `/api/health` | public |
 | POST | `/api/v1.1/auth/login` | rate, zod |
 | POST | `/api/v1.1/auth/register` | rate, zod |
 | GET | `/api/v1.1/deploy` | public |
-| GET | `/api/v1.1/diag/a2s` | rate, zod |
-| GET | `/api/v1.1/games` | anon:120/min |
-| GET | `/api/v1.1/health` | anon:120/min |
+| GET | `/api/v1.1/diag/a2s` | secret, rate, zod |
+| GET | `/api/v1.1/games` | key-tier |
+| GET | `/api/v1.1/health` | key-tier |
 | GET, PATCH | `/api/v1.1/me` | session, rate, zod |
 | GET, POST, PUT, PATCH, DELETE | `/api/v1.1/me/avatar` | public |
 | POST | `/api/v1.1/me/email` | session, rate, zod |
@@ -58,14 +81,14 @@ Signals:
 | GET | `/api/v1.1/server/badge` | rate, zod |
 | POST | `/api/v1.1/server/boost` | rate, zod |
 | GET | `/api/v1.1/server/boosts` | session, anon:120/min |
-| GET | `/api/v1.1/server/catalog` | anon:120/min |
+| GET | `/api/v1.1/server/catalog` | key-tier |
 | POST | `/api/v1.1/server/claim/check` | zod |
 | POST | `/api/v1.1/server/claim/start` | rate, zod |
 | GET | `/api/v1.1/server/claims` | anon:120/min |
 | POST | `/api/v1.1/server/media` | rate, zod |
 | GET | `/api/v1.1/server/mine` | session, anon:120/min |
 | GET | `/api/v1.1/server/status` | rate, zod |
-| GET | `/api/v1.1/shop/[serverId]/products` | anon:120/min |
+| GET | `/api/v1.1/shop/[serverId]/products` | key-tier |
 | POST | `/api/v1.1/shop/checkout` | session, rate, zod |
 | POST | `/api/v1.1/shop/credits/checkout` | rate, zod |
 | GET, POST | `/api/v1.1/shop/credits/products` | anon:120/min, zod |
@@ -84,30 +107,24 @@ Signals:
 
 ## Remaining gaps
 
-### Public GET without anonymous throttle
-- `/api/v1.1/deploy`
-- `/api/v1.1/referrals/me`
+### Public GET without throttle or key tier
+- none
 
-### Credential routes without brute-force throttle
+### Auth/me mutation without session or brute-force throttle
+- `/api/v1.1/auth/login` (POST)
+- `/api/v1.1/auth/register` (POST)
 - `/api/v1.1/me/avatar` (GET, POST, PUT, PATCH, DELETE)
+- `/api/v1.1/me/social/bonus/check` (POST)
 
-### Mutation endpoints without session/apikey signal
-- `/api/admin/servers`
-- `/api/admin/upload`
-- `/api/auth/discord/callback`
-- `/api/auth/logout`
-- `/api/cron/daily-refresh`
-- `/api/cron/retry-delivery`
-- `/api/v1.1/auth/login`
-- `/api/v1.1/auth/register`
-- `/api/v1.1/me/avatar`
-- `/api/v1.1/me/social/bonus/check`
-- `/api/v1.1/server/boost`
-- `/api/v1.1/server/claim/check`
-- `/api/v1.1/server/claim/start`
-- `/api/v1.1/server/media`
-- `/api/v1.1/shop/credits/checkout`
-- `/api/v1.1/shop/credits/products`
-- `/api/v1.1/webhooks/robokassa`
-- `/api/v1/premium/autovote`
-- `/api/v1/server/vote`
+### Internal routes without session/apikey/secret/hmac/rate signal
+- `/api/v1.1/deploy` (GET)
+- `/api/v1.1/webhooks/robokassa` (POST)
+
+## Known dead parallel topology
+
+Root `lib/` and `components/` are still tracked. Two live imports remain:
+
+- `app/blog/[slug]/page.tsx` -> `components/gameport/SanitizedHtml`
+- `tests/unit/db/dedupe.test.ts` -> `lib/db/dedupe`
+
+They must be moved to `src/` before the root directories can be purged.
