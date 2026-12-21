@@ -2,16 +2,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { payments, paymentItems, servers, products, users } from "../../packages/db/src/schema";
 import { withRcon } from "./rcon";
-import { createDecipheriv } from "node:crypto";
+import { resolveRconPassword } from "./rcon-compat";
 
-const ENC_KEY = process.env.RCON_ENCRYPTION_KEY;
-function decryptRcon(ciphertext: string): string {
-  if (!ENC_KEY) throw new Error("Интеграция временно недоступна. Попробуй позже.");
-  const buf = Buffer.from(ciphertext, "base64");
-  const d = createDecipheriv("aes-256-gcm", Buffer.from(ENC_KEY, "hex"), buf.subarray(0, 16));
-  d.setAuthTag(buf.subarray(16, 32));
-  return Buffer.concat([d.update(buf.subarray(32)), d.final()]).toString("utf8");
-}
 
 export async function grantPro(paymentId: string): Promise<void> {
   const [pay] = await db.select().from(payments).where(eq(payments.id, paymentId)).limit(1);
@@ -32,9 +24,10 @@ export async function deliverPayment(paymentId: string, attempt: number): Promis
   const [srv] = await db.select().from(servers).where(eq(servers.id, pay.serverId)).limit(1);
   if (!srv) throw new Error("server_missing");
   if (!srv.rconPassword) throw new Error("rcon_not_configured");
-  const password = decryptRcon(srv.rconPassword);
+  const password = resolveRconPassword(srv.rconPassword);
+  if (!password) throw new Error("rcon_not_configured");
   const items = await db.select({ i: paymentItems, p: products }).from(paymentItems).leftJoin(products, eq(paymentItems.productId, products.id)).where(eq(paymentItems.paymentId, paymentId));
-  await withRcon(srv.address, srv.queryPort ?? srv.port, password, async (c) => {
+  await withRcon(srv.address, srv.port, password, async (c) => {
     for (const { i, p } of items) {
       if (i.deliveredAt) continue;
       const cmd = (p?.rconCommand ?? "").replace("{steamId}", pay.userId?.replace("steam:", "") ?? "").replace("{userId}", pay.userId ?? "");

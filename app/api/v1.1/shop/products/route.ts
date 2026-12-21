@@ -3,6 +3,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
 import { isOwnerOfServer } from "@/lib/claims";
+import { isRconTemplateSafe } from "@/lib/shop";
 import { db } from "../../../../../packages/db/src/client";
 import { products } from "../../../../../packages/db/src/schema";
 
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
   const b = Create.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "INVALID" }, { status: 400 });
   if (!(await isOwnerOfServer(user.id, b.data.serverId))) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  if (!isRconTemplateSafe(b.data.rconCommand)) return NextResponse.json({ error: "UNSAFE_RCON_TEMPLATE" }, { status: 400 });
   await db.insert(products).values({ serverId: b.data.serverId, name: b.data.name, description: b.data.description, price: b.data.price, category: b.data.category, rconCommand: b.data.rconCommand });
   return NextResponse.json({ ok: true });
 }

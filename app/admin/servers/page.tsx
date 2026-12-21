@@ -1,20 +1,26 @@
+import { redirect } from "next/navigation";
+import { desc, sql } from "drizzle-orm";
 import AdminServersClient from "@/components/admin/AdminServersClient";
+import { getCheckedSessionUser } from "@/lib/auth/session-server";
+import { resolveAdmin } from "@/lib/admin";
 import { db } from "../../../packages/db/src/client";
 import { servers, games } from "../../../packages/db/src/schema";
-import { desc } from "drizzle-orm";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Admin / Servers - GAMEPORT", robots: { index: false } };
 export default async function Page() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.email) redirect("/api/auth/signin");
-  const adminEmails = (process.env.ADMIN_EMAILS ?? "").split(",").map(e => e.trim().toLowerCase());
-  if (adminEmails.length > 0 && !adminEmails.includes(session.user.email.toLowerCase())) redirect("/");
+  const user = await getCheckedSessionUser();
+  if (!user) redirect("/login?next=/admin/servers");
+  if (!(await resolveAdmin(user))) redirect("/dashboard");
   const [serverRows, gameRows] = await Promise.all([
     db.select().from(servers).orderBy(desc(servers.createdAt)).limit(50),
     db.select({ id: games.id, name: games.name }).from(games).orderBy(games.name),
   ]);
-  const totalResult = await db.select({ c: servers.id }).from(servers);
-  return <AdminServersClient initialServers={serverRows as any} games={gameRows} initialTotal={totalResult.length} />;
+  const [cnt] = await db.select({ c: sql<number>`count(*)::int` }).from(servers);
+  return (
+    <AdminServersClient
+      initialServers={serverRows as never}
+      games={gameRows}
+      initialTotal={Number(cnt?.c ?? 0)}
+    />
+  );
 }

@@ -5,6 +5,7 @@ import { requireRealSteam } from "@/lib/auth/guard";
 import { isOwnerOfServer } from "@/lib/claims";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { listProducts } from "@/lib/shop-engine";
+import { isRconTemplateSafe } from "@/lib/shop";
 import { db } from "../../../../../../packages/db/src/client";
 import { servers, shopProducts, users } from "../../../../../../packages/db/src/schema";
 export const runtime = "nodejs";
@@ -38,6 +39,9 @@ export async function POST(req: NextRequest) {
   const parsed = Create.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "INVALID" }, { status: 400 });
   const b = parsed.data;
+  if (!isRconTemplateSafe(b.rconCommand)) {
+    return NextResponse.json({ error: "UNSAFE_RCON_TEMPLATE" }, { status: 400 });
+  }
   const [srv] = await db.select({ id: servers.id }).from(servers).where(eq(servers.id, b.serverId)).limit(1);
   if (!srv) return NextResponse.json({ error: "SERVER_NOT_FOUND" }, { status: 404 });
   const [me] = await db.select({ role: users.role }).from(users).where(eq(users.id, user.id)).limit(1);
