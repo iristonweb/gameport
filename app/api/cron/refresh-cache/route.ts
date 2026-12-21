@@ -29,7 +29,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (!authorized(req)) return NextResponse.json({ ok: false, error: "FORBIDDEN" }, { status: 403 });
   const started = Date.now();
   try {
-    // Помечаем аномальный онлайн: >=150 игроков И выше разумного потолка игры.
+    // Deterministic bot-farm flags live in src/lib/rating.ts (SUSPECT_SQL): slot overflow >150% + engine ceilings.
     await db.execute(sql.raw(SUSPECT_SQL));
     await db.execute(sql`UPDATE servers SET players_suspect = false WHERE status <> 'online'`);
     await db.execute(sql.raw(RATING_SQL));
