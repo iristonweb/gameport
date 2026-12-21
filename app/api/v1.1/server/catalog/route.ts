@@ -3,6 +3,9 @@ import { sql } from "drizzle-orm";
 import { db } from "../../../../../packages/db/src/client";
 import { loadCatalog } from "@/lib/catalog";
 import { sanitizeCatalogResponseRows } from "@/lib/catalog-sanitize";
+import { rateLimit } from "@/lib/security/rate-limit";
+import { sha256 } from "@/lib/security/rate-limit";
+import { headers } from "next/headers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const EDGE = "public, s-maxage=60, stale-while-revalidate=300";
@@ -49,6 +52,13 @@ function mapPayload(p: Payload) {
   };
 }
 export async function GET() {
+  // gp:anon-rate-limit
+    const __h = await headers();
+    const __ip = __h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? (__h.get("x-real-ip") ?? "unknown");
+    if (!(await rateLimit("api:api:v1:1:server:catalog:" + sha256(__ip), 120, 60000))) {
+      return NextResponse.json({ error: "RATE_LIMITED", retryAfterMs: 60000 }, { status: 429 });
+    }
+
   try {
     const res = await db.execute(sql`
       SELECT payload FROM server_catalog_cache ORDER BY rank ASC LIMIT 2000

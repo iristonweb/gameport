@@ -8,6 +8,7 @@ import { isRconTemplateSafe } from "@/lib/shop";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { db } from "../../../../../packages/db/src/client";
 import { shopProducts, serverClaims } from "../../../../../packages/db/src/schema";
+import { headers } from "next/headers";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const Create = z.object({
@@ -22,6 +23,13 @@ const Create = z.object({
 });
 const Delete = z.object({ productId: z.uuid() });
 export async function GET() {
+  // gp:anon-rate-limit
+    const __h = await headers();
+    const __ip = __h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? (__h.get("x-real-ip") ?? "unknown");
+    if (!(await rateLimit("api:api:v1:1:shop:products:" + sha256(__ip), 120, 60000))) {
+      return NextResponse.json({ error: "RATE_LIMITED", retryAfterMs: 60000 }, { status: 429 });
+    }
+
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   if (await resolveAdmin(user)) {

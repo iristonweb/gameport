@@ -21,6 +21,13 @@ const Create = z.object({
   maxPerUser: z.number().int().min(1).max(1000).optional(),
 });
 export async function GET(req: NextRequest) {
+  // gp:anon-rate-limit
+    const __h = req.headers;
+    const __ip = __h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? (__h.get("x-real-ip") ?? "unknown");
+    if (!(await rateLimit("api:api:v1:1:shop:credits:products:" + sha256(__ip), 120, 60000))) {
+      return NextResponse.json({ error: "RATE_LIMITED", retryAfterMs: 60000 }, { status: 429 });
+    }
+
   const serverId = req.nextUrl.searchParams.get("serverId");
   if (!serverId || !z.string().uuid().safeParse(serverId).success) {
     return NextResponse.json({ error: "INVALID_SERVER" }, { status: 400 });
