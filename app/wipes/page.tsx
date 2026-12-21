@@ -22,7 +22,6 @@ async function getWipes(): Promise<Wipe[]> {
       .where(gte(wipes.wipeDate, now))
       .orderBy(asc(wipes.wipeDate))
       .limit(60);
-    if (rows.length === 0) throw new Error("empty");
     return rows.map((r) => ({
       id: r.w.id, serverId: r.s.id, server: r.s.name,
       game: (r.g?.name ?? "DAYZ").toUpperCase(), gameSlug: r.g?.slug ?? "dayz",
@@ -31,28 +30,29 @@ async function getWipes(): Promise<Wipe[]> {
       description: r.w.description,
     }));
   } catch {
-    const now = Date.now();
-    const day = 86400000;
-    const mk = (id: string, serverId: string, server: string, game: string, slug: string, days: number, type: string, description: string | null): Wipe =>
-      ({ id, serverId, server, game, gameSlug: slug, when: new Date(now + days * day).toISOString(), type, description });
-    return [
-      mk("w1", "4", "7DTD [RU] Horde", "7 DAYS TO DIE", "7dtd", 5, "full", "Полный вайп мира, сохранение уровней"),
-      mk("w2", "1", "Rust [RU] Monthly", "RUST", "rust", 9, "map", "Вайп карты, чертежи сохраняются"),
-      mk("w3", "8", "DayZForever #2 Hardcore", "DAYZ", "dayz", 22, "full", "Вайп + обновление экономики"),
-      mk("w4", "2", "Iron Frontier", "RUST", "rust", 17, "full", "Полный вайп: карта и чертежи"),
-      mk("w5", "3", "ТЕРРИТОРИЯ PvE | Чернорусь", "DAYZ", "dayz", 33, "none", "Вайпа не будет: сервер no-wipe"),
-    ];
+    return [];
   }
 }
 export default async function WipesPage() {
   const items = await getWipes();
   const upcoming = items.filter((w) => new Date(w.when).getTime() > Date.now());
   const next = upcoming[0];
+  if (items.length === 0) {
+    return (
+      <div data-wipes-state="empty" className="mx-auto max-w-[1400px] px-6 py-20 text-center">
+        <CalendarClock className="mx-auto h-8 w-8 text-[#6B7268]" />
+        <p className="font-display mt-4 text-2xl font-black text-white">Расписание вайпов пока пустое</p>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-[#9AA3AF]">
+          GAMEPORT показывает только даты, которые владельцы серверов указывают публично. Как только такие данные появятся, календарь заполнится автоматически.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-12">
       <div className="hairline mb-10 flex items-end justify-between pb-4">
         <div>
-          <p className="label mb-2 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-[#B45309]" /> Расписание / чистые старты</p>
+          <p className="label mb-2 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-[#FF6A00]" /> Расписание / чистые старты</p>
           <h1 className="font-display text-5xl font-bold md:text-6xl">Календарь вайпов</h1>
           <p className="mt-3 max-w-xl text-sm text-[#6B7268]">
             Собрали официальные даты вайпов из проектов. Даты обновляются владельцами серверов — добавь свой сервер, чтобы попасть в календарь.
