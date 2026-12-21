@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session-server";
@@ -9,7 +9,7 @@ import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const GrantSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.string().min(3).max(64),
   tier: z.enum(["free", "premium", "pro", "max"]),
   duration: z.enum(["1m", "3m", "6m", "1y"]).optional(),
   reason: z.string().max(255).optional(),

@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   if (!srv) return NextResponse.json({ error: "SERVER_NOT_FOUND" }, { status: 404 });
   let allowed = false;
   const [me] = await db.select({ role: users.role }).from(users).where(eq(users.id, user.id)).limit(1);
-  if (me?.role === "admin" || me?.role === "owner") allowed = true;
+  if (me?.role === "admin") allowed = true;
   if (!allowed && srv.projectId) {
     const [p] = await db.select({ ownerId: projects.ownerId }).from(projects).where(eq(projects.id, srv.projectId)).limit(1);
     if (p?.ownerId === user.id) allowed = true;

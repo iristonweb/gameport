@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   const [srv] = await db.select({ id: servers.id }).from(servers).where(eq(servers.id, b.serverId)).limit(1);
   if (!srv) return NextResponse.json({ error: "SERVER_NOT_FOUND" }, { status: 404 });
   const [me] = await db.select({ role: users.role }).from(users).where(eq(users.id, user.id)).limit(1);
-  const isAdmin = me?.role === "admin" || me?.role === "owner";
+  const isAdmin = me?.role === "admin";
   if (!isAdmin && !(await isOwnerOfServer(user.id, b.serverId))) {
     return NextResponse.json({ error: "OWNER_REQUIRED" }, { status: 403 });
   }

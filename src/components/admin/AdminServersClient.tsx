@@ -46,7 +46,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
           <h1 className="font-display text-4xl font-black text-white">Управление серверами</h1>
           <p className="mt-2 text-sm text-[#9AA3AF]">Всего: {total}</p>
         </div>
-        <button onClick={() => { setEditing(null); setModalOpen(true); }} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#059669]">
+        <button onClick={() => { setEditing(null); setModalOpen(true); }} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-black hover:bg-[#FF8A3D]">
           <Plus className="h-4 w-4" />Добавить сервер
         </button>
       </div>
@@ -84,7 +84,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white">{s.name}</span>
-                          {s.isVip && <span className="rounded bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-black text-[#F59E0B]">VIP</span>}
+                          {s.isVip && <span className="rounded bg-[#FFB020]/20 px-1.5 py-0.5 text-[10px] font-black text-[#FFB020]">VIP</span>}
                         </div>
                         <span className="text-xs text-[#6B7268]">{s.id.slice(0, 8)}...</span>
                       </div>

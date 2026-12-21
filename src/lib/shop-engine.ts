@@ -118,7 +118,7 @@ export async function placeOrder(
     await refundCredits(userId, totalCredits, `Refund: order creation failed for ${product.name}`, undefined);
     return { ok: false, error: "ORDER_CREATION_FAILED" };
   }
-  void deliverOrder(order.id, userId, String(user.steamId ?? ""), product, totalCredits).catch(() => {});
+  await deliverOrder(order.id, userId, String(user.steamId ?? ""), product, totalCredits).catch(() => {});
   const [updatedUser] = await db
     .select({ credits: users.credits })
     .from(users)

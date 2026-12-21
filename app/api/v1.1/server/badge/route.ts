@@ -27,14 +27,14 @@ export async function GET(req: NextRequest) {
     }
     const online = row?.status === "online";
     const label = row ? `${row.currentPlayers ?? 0}/${row.maxPlayers ?? 0}` : "n/a";
-    const dot = online ? "#C9F24D" : "#6B7268";
+    const dot = online ? "#FF6A00" : "#6B7268";
     const status = online ? "ONLINE" : "OFFLINE";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="190" height="30" role="img" aria-label="GAMEPORT server status">
-  <rect width="190" height="30" rx="6" fill="#0E2A1F"/>
+  <rect width="190" height="30" rx="6" fill="#0A0A0B"/>
   <circle cx="16" cy="15" r="5" fill="${dot}"/>
-  <text x="30" y="19" font-family="monospace" font-size="11" fill="#F2F1EA" font-weight="bold">GAMEPORT</text>
+  <text x="30" y="19" font-family="monospace" font-size="11" fill="#F5F6F7" font-weight="bold">GAMEPORT</text>
   <text x="104" y="19" font-family="monospace" font-size="11" fill="${dot}">${status}</text>
-  <text x="158" y="19" font-family="monospace" font-size="11" fill="#F2F1EA">${esc(label)}</text>
+  <text x="158" y="19" font-family="monospace" font-size="11" fill="#F5F6F7">${esc(label)}</text>
 </svg>`;
     return new NextResponse(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=60" } });
   } catch {

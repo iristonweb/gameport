@@ -16,3 +16,9 @@ Dockerfile
 *.log
 .env
 .env.local
+.gameport-backups
+logs
+docs
+scripts
+tests
+e2e

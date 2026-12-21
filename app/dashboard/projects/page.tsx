@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
           <div className="space-y-3">
             {list.map((p) => (
               <Link key={p.id} href="/servers" className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#17171A] p-4 transition hover:border-[#FF6A00]/40 hover:bg-white/[0.04]">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#16241C] font-display text-lg font-black text-[#F59E0B] ring-1 ring-white/10">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#1A1208] font-display text-lg font-black text-[#FFB020] ring-1 ring-white/10">
                   {p.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -47,7 +47,7 @@ export default async function ProjectsPage() {
                     <p className="label text-[#6B7268]">серверов</p>
                   </div>
                   <div className="text-right">
-                    <p className="flex items-center gap-1 font-mono text-sm font-bold text-white"><Trophy className="h-3 w-3 text-[#F59E0B]" />{p.votes}</p>
+                    <p className="flex items-center gap-1 font-mono text-sm font-bold text-white"><Trophy className="h-3 w-3 text-[#FFB020]" />{p.votes}</p>
                     <p className="label text-[#6B7268]">голосов</p>
                   </div>
                 </div>
@@ -67,7 +67,7 @@ export default async function ProjectsPage() {
             ["03", "Получай игроков", "Сервер попадает в мониторинг с автодонатом и API."],
           ].map(([n, t, d]) => (
             <li key={n} className="rounded-lg border border-white/10 bg-[#17171A] p-4">
-              <p className="font-display text-2xl font-black text-[#F59E0B]">{n}</p>
+              <p className="font-display text-2xl font-black text-[#FFB020]">{n}</p>
               <h3 className="font-display mt-2 text-lg font-bold text-white">{t}</h3>
               <p className="mt-1 text-sm text-[#9AA3AF]">{d}</p>
             </li>

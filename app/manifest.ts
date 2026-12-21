@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#0A0A0B",
-    theme_color: "#FF6A00",
+    theme_color: "#0A0A0B",
     categories: ["games", "utilities"],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

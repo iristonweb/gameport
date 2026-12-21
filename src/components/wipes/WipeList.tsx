@@ -43,7 +43,7 @@ export default function WipeList({ items }: { items: Wipe[] }) {
             key={g}
             onClick={() => setGame(g)}
             className={`rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
-              game === g ? "border-[#0D1110] bg-[#0D1110] text-[white]" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
+              game === g ? "border-[#FF6A00] bg-[#FF6A00]/15 text-[#FF8A3D]" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
             }`}
           >
             {g === "ALL" ? "Все игры" : g}
@@ -61,17 +61,17 @@ export default function WipeList({ items }: { items: Wipe[] }) {
               </div>
               <span className="shrink-0 rounded bg-[white]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
               <div className="min-w-0 flex-1">
-                <Link href={`/servers/${w.serverId}`} className="font-display block truncate text-lg font-bold hover:text-[#0D1110]/70">{w.server}</Link>
+                <Link href={`/servers/${w.serverId}`} className="font-display block truncate text-lg font-bold hover:text-[#FF6A00]">{w.server}</Link>
                 {w.description && <p className="label mt-0.5">{w.description}</p>}
               </div>
               <span className="label hidden sm:block">{TYPE_LABEL[w.type] ?? w.type}</span>
-              <span className={`w-28 shrink-0 text-right font-mono text-sm font-bold tabular-nums ${left < 86400000 ? "text-[#B45309]" : "text-[#0D1110]"}`}>
+              <span className={`w-28 shrink-0 text-right font-mono text-sm font-bold tabular-nums ${left < 86400000 ? "text-[#FFB020]" : "text-white"}`}>
                 через {fmtLeft(left)}
               </span>
               <button
                 onClick={() => setSubscribed((s) => { const n = new Set(s); n.has(w.id) ? n.delete(w.id) : n.add(w.id); return n; })}
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border transition-colors ${
-                  subscribed.has(w.id) ? "border-[#F59E0B] bg-[#F59E0B] text-[#0D1110]" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
+                  subscribed.has(w.id) ? "border-[#FF6A00] bg-[#FF6A00] text-black" : "border-[white]/10 text-[#6B7268] hover:bg-[white]"
                 }`}
                 title="Напомнить за час до вайпа"
               >

@@ -46,7 +46,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             {s.logo ? (
               <img src={s.logo} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover ring-1 ring-white/20" />
             ) : (
-              <span className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[#16241C] font-display text-3xl font-black text-[#F59E0B] ring-1 ring-white/20">
+              <span className="grid h-20 w-20 shrink-0 place-items-center rounded-xl #1A1208 font-display text-3xl font-black text-[#FFB020] ring-1 ring-white/20">
                 {(s.name ?? "S").slice(0, 1).toUpperCase()}
               </span>
             )}
@@ -55,11 +55,11 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
                 <span className={`h-2.5 w-2.5 rounded-full ${s.online ? "bg-[#FF6A00]" : "bg-[#6B7268]/40"}`} />
                 <p className="label text-[#9AA3AF]">{(s.gameName ?? "Игра").toUpperCase()} · {s.mode}</p>
                 {Boolean((s as any).suspect) && (
-                <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="rounded-full bg-[#F59E0B]/15 px-2.5 py-1 text-xs font-black text-[#F59E0B]">
+                <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">
                   боты?
                 </span>
               )}
-              {s.vip && <span className="rounded-full bg-[#F59E0B]/15 px-2.5 py-1 text-xs font-black text-[#F59E0B]">VIP</span>}
+              {s.vip && <span className="rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">VIP</span>}
               </div>
               <h1 className="font-display truncate text-4xl font-black text-white md:text-5xl">{s.name ?? "Сервер"}</h1>
               <p className="label mt-2 text-[#6B7268]">Проверен: {s.checked}</p>
@@ -80,7 +80,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
           <OnlineChart points={points} />
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <ServerVoteButton serverId={s.id} />
-            <Link href={`/servers/${s.id}/credits-shop`} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-5 py-3 text-base font-black text-[#F59E0B] transition hover:bg-[#F59E0B]/20">
+            <Link href={`/servers/${s.id}/credits-shop`} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#FFB020]/40 bg-[#FFB020]/10 px-5 py-3 text-base font-black text-[#FFB020] transition hover:bg-[#FFB020]/20">
               <ShoppingBag className="h-4 w-4" /> Магазин за кредиты
             </Link>
           </div>
@@ -96,7 +96,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
               <Meta icon={<Shield className="h-4 w-4" />} k="Статус" v={s.vip ? "VIP · Проверен" : "Проверен"} />
             </div>
             <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#F59E0B]" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D]" style={{ width: `${pct}%` }} />
             </div>
           </div>
           <div className="rounded-xl border border-white/10 bg-[#121214] p-6">
@@ -104,9 +104,9 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             <p className="text-sm leading-relaxed text-[#9AA3AF]">{s.description}</p>
           </div>
           <div className="rounded-xl border border-[#FF6A00]/30 bg-[#0D1110] p-6">
-            <p className="label mb-2 text-[#F59E0B]">Автодонат</p>
+            <p className="label mb-2 text-[#FFB020]">Автодонат</p>
             <p className="text-sm leading-relaxed text-[white]/70">VIP, киты и транспорт выдаются через RCON сразу после оплаты.</p>
-            <Link href={`/servers/${s.id}/shop`} className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-[#F59E0B] px-4 py-2 text-sm font-bold text-[#0D1110] transition hover:bg-[#d8ff5e]">Открыть магазин</Link>
+            <Link href={`/servers/${s.id}/shop`} className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]">Открыть магазин</Link>
           </div>
         </div>
       </div>

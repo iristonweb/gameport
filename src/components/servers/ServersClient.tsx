@@ -39,8 +39,8 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               </Link>
               <p className="label mt-0.5 truncate text-[#6B7268]">{s.game} · {s.map}</p>
             </div>
-            {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="shrink-0 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#F59E0B]">боты?</span>}
-{s.vip && <Crown className="h-4 w-4 shrink-0 text-[#F59E0B]" />}
+            {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="shrink-0 rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">боты?</span>}
+{s.vip && <Crown className="h-4 w-4 shrink-0 text-[#FFB020]" />}
           </div>
         );
       },
@@ -57,7 +57,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               <span className="text-[#6B7268]">/{s.maxPlayers}</span>
             </p>
             <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#F59E0B] transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D] transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );
@@ -69,7 +69,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       cell: (info: CellContext<ServerRow, unknown>) => {
         const v = info.row.original.ping;
         if (v == null) return <span className="font-mono text-sm text-[#6B7268]">-</span>;
-        const cls = v < 40 ? "text-[#FF8A3D]" : v < 80 ? "text-[#F59E0B]" : "text-[#FF6A00]";
+        const cls = v < 40 ? "text-[#FF8A3D]" : v < 80 ? "text-[#FFB020]" : "text-[#FF6A00]";
         return <span className={`font-mono text-sm ${cls}`}>{v} мс</span>;
       },
     },
@@ -77,7 +77,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       accessorKey: "votes", header: "Голоса",
       cell: (info: CellContext<ServerRow, unknown>) => (
         <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-white">
-          <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" />{info.row.original.votes}
+          <Trophy className="h-3.5 w-3.5 text-[#FFB020]" />{info.row.original.votes}
         </span>
       ),
     },
@@ -85,12 +85,12 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       accessorKey: "rating", header: "Рейтинг",
       cell: (info: CellContext<ServerRow, unknown>) => {
         const r = info.row.original.rating ?? 0;
-        const tone = r >= 60 ? "text-[#FF6A00]" : r >= 35 ? "text-[#F59E0B]" : "text-[#9AA3AF]";
+        const tone = r >= 60 ? "text-[#FF6A00]" : r >= 35 ? "text-[#FFB020]" : "text-[#9AA3AF]";
         return (
           <div className="w-24">
             <p className={`font-mono text-sm font-bold ${tone}`}>{r}</p>
             <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#F59E0B]" style={{ width: `${Math.min(100, r)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D]" style={{ width: `${Math.min(100, r)}%` }} />
             </div>
           </div>
         );
@@ -124,12 +124,12 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
         <p className="label hidden text-[#6B7268] md:block">Проверки каждые 5 минут · сортировка по активности</p>
       </div>
       {state === "error" && (
-        <div className="mb-8 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-6">
-          <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#F59E0B]">
+        <div className="mb-8 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-6">
+          <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#FFB020]">
             <AlertTriangle className="h-4 w-4" /> Каталог временно недоступен
           </div>
           <p className="text-sm text-[#FCE7B0]">База мониторинга не ответила. Это не значит, что серверов нет - попробуй обновить.</p>
-          <button type="button" onClick={() => router.refresh()} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#F59E0B] px-5 py-2.5 text-base font-black text-black transition hover:bg-[#FBBF24]">
+          <button type="button" onClick={() => router.refresh()} className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#FFB020] px-5 py-2.5 text-base font-black text-black transition hover:bg-[#FBBF24]">
             <RefreshCw className="h-4 w-4" /> Обновить каталог
           </button>
         </div>
@@ -257,7 +257,7 @@ function RowActions({ server }: { server: ServerRow }) {
         <Play className="h-4 w-4 text-[#9AA3AF]" />
       </a>
       {voteState === "bind" ? (
-        <Link href="/dashboard/profile" className="flex h-9 items-center gap-1.5 rounded-md bg-[#F59E0B] px-3 text-xs font-bold uppercase tracking-wide text-black transition hover:bg-[#FBBF24]">
+        <Link href="/dashboard/profile" className="flex h-9 items-center gap-1.5 rounded-md bg-[#FFB020] px-3 text-xs font-bold uppercase tracking-wide text-black transition hover:bg-[#FBBF24]">
           Привязать Steam
         </Link>
       ) : (

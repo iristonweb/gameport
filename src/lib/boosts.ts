@@ -59,9 +59,5 @@ export async function expireOldBoosts(): Promise<number> {
     .set({ status: "expired" })
     .where(and(eq(serverBoosts.status, "active"), lt(serverBoosts.endsAt, now)))
     .returning({ id: serverBoosts.id });
-  await db
-    .update(servers)
-    .set({ isVip: false })
-    .where(sql`${servers.id} NOT IN (SELECT DISTINCT ${serverBoosts.serverId} FROM ${serverBoosts} WHERE ${serverBoosts.status} = 'active' AND ${serverBoosts.endsAt} > ${now})`);
   return expired.length;
 }

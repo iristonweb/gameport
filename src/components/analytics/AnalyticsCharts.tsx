@@ -15,7 +15,7 @@ export default function AnalyticsCharts({ snapshots, votes, servers }: { snapsho
   const byDay = new Map<string, number>();
   for (const v of votes) byDay.set(v.day, (byDay.get(v.day) ?? 0) + 1);
   const barData = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, n]) => ({ day: day.slice(5), votes: n }));
-  const colors = ["#FF6A00", "#FFB020", "#FF8A3D", "#4CC3FF", "#FF4D4D"];
+  const colors = ["#FF6A00", "#FFB020", "#FF8A3D", "#C7CDD6", "#FF4D4D"];
   return (
     <div className="mt-8 space-y-8">
       <div className="rounded-lg border border-white/10 bg-[#121214] p-5">

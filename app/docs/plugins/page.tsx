@@ -10,11 +10,11 @@ const PLUGINS = [
 export default function PluginsDocsPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/docs/api" className="label mb-8 inline-flex items-center gap-2 hover:text-[#0D1110]">
+      <Link href="/docs/api" className="label mb-8 inline-flex items-center gap-2 hover:text-[#FF6A00]">
         <ArrowLeft className="h-4 w-4" /> Документация API
       </Link>
       <div className="hairline mb-8 pb-4">
-        <p className="label mb-2 flex items-center gap-2"><Puzzle className="h-4 w-4 text-[#B45309]" /> Интеграции / сторона сервера</p>
+        <p className="label mb-2 flex items-center gap-2"><Puzzle className="h-4 w-4 text-[#FFB020]" /> Интеграции / сторона сервера</p>
         <h1 className="font-display text-5xl font-bold">Плагины</h1>
         <p className="mt-3 text-sm text-[#6B7268]">Серверные плагины связывают игру с мониторингом и автодонатом. Скачивание — из кабинета владельца после подтверждения сервера.</p>
       </div>
@@ -30,7 +30,7 @@ export default function PluginsDocsPage() {
         ))}
       </div>
       <div className="mt-8 rounded-xl bg-[#0D1110] p-6 text-[white]">
-        <p className="label text-[#F59E0B]">Требования</p>
+        <p className="label text-[#FFB020]">Требования</p>
         <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-[white]/70">
           <li>Сервер добавлен и подтверждён в мониторинге</li>
           <li>Активный API-ключ с правом <code className="font-mono text-xs">server:push</code></li>

@@ -33,12 +33,12 @@ export default function TicketForm() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Тема: оплата, сервер, розыгрыш…"
-          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#0D1110]"
+          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
         />
         <select
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
-          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0D1110]"
+          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]"
         >
           <option value="low">Приоритет: низкий</option>
           <option value="normal">Приоритет: обычный</option>
@@ -50,18 +50,18 @@ export default function TicketForm() {
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Опиши ситуацию: что делал, что ожидал, что получилось. Чем точнее — тем быстрее поможем."
         rows={4}
-        className="w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#0D1110]"
+        className="w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
       />
       <div className="flex items-center gap-4">
         <button
           type="submit"
           disabled={state === "loading"}
-          className="flex items-center gap-2 rounded-md bg-[#0D1110] px-5 py-2.5 text-sm font-bold text-[white] hover:bg-[#17171A] disabled:opacity-50"
+          className="flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-black hover:bg-[#FF8A3D] disabled:opacity-50"
         >
           <Send className="h-4 w-4" /> {state === "loading" ? "Отправляем…" : "Отправить тикет"}
         </button>
-        {state === "done" && <span className="text-sm font-semibold text-[#0D1110]">Тикет создан — мы уже читаем</span>}
-        {state === "error" && <span className="text-sm font-semibold text-[#B45309]">Не удалось отправить — попробуй ещё раз</span>}
+        {state === "done" && <span className="text-sm font-semibold text-[#FF8A3D]">Тикет создан — мы уже читаем</span>}
+        {state === "error" && <span className="text-sm font-semibold text-[#FFB020]">Не удалось отправить — попробуй ещё раз</span>}
       </div>
     </form>
   );

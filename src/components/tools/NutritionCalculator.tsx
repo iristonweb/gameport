@@ -48,9 +48,9 @@ export default function NutritionCalculator() {
       </ul>
       <div className="space-y-2 rounded-lg bg-[#0D1110] p-4 font-mono text-sm text-[white]">
         <div className="flex justify-between"><span className="text-[white]/60">калории</span><span>{totals.kcal} / {needKcal} ккал</span></div>
-        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#F59E0B]" style={{ width: `${Math.min(100, (totals.kcal / needKcal) * 100)}%` }} /></div>
+        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FFB020]" style={{ width: `${Math.min(100, (totals.kcal / needKcal) * 100)}%` }} /></div>
         <div className="flex justify-between pt-1"><span className="text-[white]/60">вода</span><span>{Math.round(totals.water * 10)} / {needWater} мл</span></div>
-        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#38BDF8]" style={{ width: `${Math.min(100, (totals.water * 10 / needWater) * 100)}%` }} /></div>
+        <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FFB020]" style={{ width: `${Math.min(100, (totals.water * 10 / needWater) * 100)}%` }} /></div>
         <p className="pt-1 text-xs text-[white]/50">вес рюкзака ≈ {totals.weight.toFixed(1)} кг</p>
       </div>
     </div>

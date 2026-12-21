@@ -35,7 +35,7 @@ export default function ServerFormModal({ open, onClose, games, server, onSave }
         </div>
         <div className="mt-6 flex justify-end gap-3">
           <button onClick={onClose} className="rounded-md border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/10">Отмена</button>
-          <button onClick={async () => { setSaving(true); try { await onSave(form); onClose(); } finally { setSaving(false); } }} disabled={saving} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#059669] disabled:opacity-50">
+          <button onClick={async () => { setSaving(true); try { await onSave(form); onClose(); } finally { setSaving(false); } }} disabled={saving} className="inline-flex items-center gap-2 rounded-md bg-[#FF6A00] px-5 py-2.5 text-sm font-bold text-black hover:bg-[#FF8A3D] disabled:opacity-50">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {server ? "Сохранить" : "Добавить"}
           </button>
