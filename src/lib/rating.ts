@@ -47,3 +47,29 @@ export const RATING_SQL = "WITH snap AS (SELECT server_id, COUNT(*)::int AS tota
 
 /** Deterministic bot-farm detection. Shared by cron/refresh-cache and scripts/db/reflag-suspect.ts. */
 export const SUSPECT_SQL = "UPDATE servers s SET players_suspect = ( (COALESCE(s.max_players,0) > 0 AND COALESCE(s.current_players,0)::numeric > s.max_players::numeric * 1.5) OR COALESCE(s.current_players,0) > CASE g.slug WHEN 'cs16' THEN 32 WHEN 'css' THEN 64 WHEN 'cs2' THEN 64 WHEN 'tf2' THEN 33 WHEN 'l4d2' THEN 32 WHEN 'gmod' THEN 128 WHEN 'rust' THEN 2000 WHEN 'dayz' THEN 127 WHEN 'arma3' THEN 200 WHEN 'hll' THEN 100 WHEN 'squad' THEN 100 WHEN 'postscriptum' THEN 100 WHEN 'mordhau' THEN 80 WHEN 'chivalry2' THEN 64 WHEN 'insurgency' THEN 64 WHEN 'nmrih' THEN 16 WHEN 'svencoop' THEN 32 WHEN 'kf2' THEN 32 WHEN 'ns2' THEN 32 WHEN 'rs2' THEN 64 WHEN 'ro2' THEN 64 WHEN 'blackmesa' THEN 32 WHEN 'drg' THEN 8 WHEN 'ror2' THEN 16 ELSE 256 END ) FROM games g WHERE g.id = s.game_id AND s.status = 'online'";
+
+/** TS mirror of SUSPECT_SQL. Keep in sync with the SQL above. */
+export const SUSPECT_OVERFLOW_RATIO = 1.5;
+export const SUSPECT_DEFAULT_CEILING = 256;
+export const SUSPECT_CEILINGS: Record<string, number> = {
+  cs16: 32, css: 64, cs2: 64,
+  tf2: 33, l4d2: 32, gmod: 128,
+  rust: 2000, dayz: 127, arma3: 200,
+  hll: 100, squad: 100, postscriptum: 100,
+  mordhau: 80, chivalry2: 64, insurgency: 64,
+  nmrih: 16, svencoop: 32, kf2: 32,
+  ns2: 32, rs2: 64, ro2: 64,
+  blackmesa: 32, drg: 8, ror2: 16,
+};
+
+export function isSuspectOnline(input: {
+  slug?: string | null;
+  players?: number | null;
+  maxPlayers?: number | null;
+}): boolean {
+  const players = Math.max(0, Math.floor(Number(input.players ?? 0)) || 0);
+  const max = Math.max(0, Math.floor(Number(input.maxPlayers ?? 0)) || 0);
+  if (max > 0 && players > max * SUSPECT_OVERFLOW_RATIO) return true;
+  const ceiling = SUSPECT_CEILINGS[String(input.slug ?? "")] ?? SUSPECT_DEFAULT_CEILING;
+  return players > ceiling;
+}

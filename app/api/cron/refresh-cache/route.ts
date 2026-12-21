@@ -30,22 +30,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const started = Date.now();
   try {
     // Помечаем аномальный онлайн: >=150 игроков И выше разумного потолка игры.
-    await db.execute(sql`
-      UPDATE servers s SET players_suspect = (
-        s.current_players >= 150 AND s.current_players > CASE g.slug
-          WHEN 'cs16' THEN 64 WHEN 'css' THEN 64 WHEN 'cs2' THEN 64
-          WHEN 'tf2' THEN 64 WHEN 'l4d2' THEN 32 WHEN 'gmod' THEN 128
-          WHEN 'rust' THEN 2000 WHEN 'dayz' THEN 127 WHEN 'arma3' THEN 200
-          WHEN 'hll' THEN 100 WHEN 'squad' THEN 100 WHEN 'postscriptum' THEN 100
-          WHEN 'mordhau' THEN 80 WHEN 'chivalry2' THEN 64 WHEN 'insurgency' THEN 64
-          WHEN 'nmrih' THEN 16 WHEN 'svencoop' THEN 32 WHEN 'kf2' THEN 32
-          WHEN 'ns2' THEN 32 WHEN 'rs2' THEN 64 WHEN 'ro2' THEN 64
-          WHEN 'blackmesa' THEN 32 WHEN 'drg' THEN 8 WHEN 'ror2' THEN 16
-          ELSE 256 END
-      )
-      FROM games g
-      WHERE g.id = s.game_id AND s.status = 'online'
-    `);
+    await db.execute(sql.raw(SUSPECT_SQL));
     await db.execute(sql`UPDATE servers SET players_suspect = false WHERE status <> 'online'`);
     await db.execute(sql.raw(RATING_SQL));
     await db.execute(sql`
