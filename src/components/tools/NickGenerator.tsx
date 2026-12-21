@@ -29,14 +29,14 @@ export default function NickGenerator() {
       <ul className="mt-4 space-y-2">
         {nicks.map((n) => (
           <li key={n}>
-            <button onClick={() => copy(n)} className="flex w-full items-center justify-between rounded-md border border-[white]/10 bg-[white]/50 px-3 py-2 font-mono text-sm transition-colors hover:border-[#FF6A00]">
+            <button onClick={() => copy(n)} className="flex w-full items-center justify-between rounded-md border border-white/10 bg-[#121214]/60 px-3 py-2 font-mono text-sm transition-colors hover:border-[#FF6A00]">
               <span>{n}</span>
               {copied === n ? <Check className="h-4 w-4 text-[#FF8A3D]" /> : <Copy className="h-4 w-4 text-[#6B7268]" />}
             </button>
           </li>
         ))}
       </ul>
-      <p className="label mt-4">клан-тег: <span className="text-[white]">{clan}</span></p>
+      <p className="label mt-4">клан-тег: <span className="text-white">{clan}</span></p>
     </div>
   );
 }

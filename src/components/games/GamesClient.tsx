@@ -27,7 +27,7 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
         <p className="mt-3 max-w-2xl text-sm text-[#9AA3AF]">Живые серверы по играм: онлайн, пинг и история. Без фейков и подмены данных.</p>
       </div>
       {state === "error" && (
-        <div className="mb-6 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4 text-sm font-bold text-[#F59E0B]">
+        <div className="mb-6 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-4 text-sm font-bold text-[#FFB020]">
           Каталог игр временно недоступен. Обнови страницу через минуту.
         </div>
       )}
@@ -60,10 +60,10 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
                     {g.cover ? (
                       <img src={g.cover} alt="" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
                     ) : (
-                      <div className="h-full w-full bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0D1110]" />
+                      <div className="h-full w-full bg-gradient-to-br from-[#0A0A0B] via-[#121214] to-[#0A0A0B]" />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-transparent to-transparent" />
-                    {g.featured && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/20 px-2.5 py-1 text-xs font-black text-[#F59E0B]"><Crown className="h-3 w-3" />TOP</span>}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-transparent to-transparent" />
+                    {g.featured && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#FFB020]/20 px-2.5 py-1 text-xs font-black text-[#FFB020]"><Crown className="h-3 w-3" />TOP</span>}
                   </div>
                   <div className="p-4">
                     <h2 className="font-display truncate text-lg font-black text-white group-hover:text-[#FF6A00]">{g.name}</h2>

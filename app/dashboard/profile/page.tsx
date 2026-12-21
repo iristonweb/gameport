@@ -97,7 +97,7 @@ export default async function ProfilePage({
                 <CheckCircle2 className="h-3.5 w-3.5" /> STEAM BOUND
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B]/15 px-3 py-1.5 text-xs font-black text-[#F59E0B]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#FFB020]/15 px-3 py-1.5 text-xs font-black text-[#FFB020]">
                 <AlertTriangle className="h-3.5 w-3.5" /> NEEDS STEAM
               </span>
             )}

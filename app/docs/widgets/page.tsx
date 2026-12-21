@@ -17,9 +17,9 @@ export default function Widgets() {
       <p className="label mb-2">Владельцам серверов</p>
       <h1 className="font-display text-5xl font-bold">Виджеты</h1>
       <p className="mt-3 text-sm text-[#6B7268]">Живой статус вашего сервера на сайте, форуме или в Discord. Обновляется каждые 5 минут, без ключа.</p>
-      <div className="mt-8 rounded-lg border border-[white]/10 bg-white p-6">
+      <div className="mt-8 rounded-lg border border-white/10 bg-[#121214] p-6">
         <p className="label mb-3">Адрес сервера</p>
-        <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="ip:port, например 145.239.149.79:2302" className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 font-mono text-sm outline-none focus:border-[#FF6A00]" />
+        <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="ip:port, например 145.239.149.79:2302" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 font-mono text-sm outline-none focus:border-[#FF6A00]" />
         {addr && (
           <div className="mt-6">
             <p className="label mb-3">Предпросмотр</p>
@@ -30,9 +30,9 @@ export default function Widgets() {
       {snippets.length > 0 && (
         <div className="mt-6 space-y-4">
           {snippets.map((s) => (
-            <div key={s.key} className="rounded-lg border border-[white]/10 bg-white p-5">
+            <div key={s.key} className="rounded-lg border border-white/10 bg-[#121214] p-5">
               <div className="mb-3 flex items-center justify-between"><p className="label">{s.label}</p><button onClick={() => copy(s.key, s.code)} className="rounded-md bg-[#FF6A00] px-3 py-1 text-xs font-bold text-black hover:bg-[#FF8A3D]">{copied === s.key ? "Скопировано" : "Копировать"}</button></div>
-              <pre className="overflow-auto rounded-md bg-[#0D1110] p-4 font-mono text-xs text-[white]">{s.code}</pre>
+              <pre className="overflow-auto rounded-md bg-[#121214] p-4 font-mono text-xs text-white">{s.code}</pre>
             </div>
           ))}
         </div>

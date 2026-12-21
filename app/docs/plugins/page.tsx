@@ -20,18 +20,18 @@ export default function PluginsDocsPage() {
       </div>
       <div className="space-y-4">
         {PLUGINS.map((p) => (
-          <div key={p.name} className="card-shadow rounded-xl border border-[white]/10 bg-white p-6">
+          <div key={p.name} className="card-shadow rounded-xl border border-white/10 bg-[#121214] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-2xl font-bold">{p.name}</h2>
-              <span className="rounded bg-[white]/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{p.game}</span>
+              <span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{p.game}</span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-[#6B7268]">{p.desc}</p>
           </div>
         ))}
       </div>
-      <div className="mt-8 rounded-xl bg-[#0D1110] p-6 text-[white]">
+      <div className="mt-8 rounded-xl bg-[#121214] p-6 text-white ring-1 ring-white/10">
         <p className="label text-[#FFB020]">Требования</p>
-        <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-[white]/70">
+        <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-white/70">
           <li>Сервер добавлен и подтверждён в мониторинге</li>
           <li>Активный API-ключ с правом <code className="font-mono text-xs">server:push</code></li>
           <li>Открытый query-порт (A2S) для сверки данных</li>

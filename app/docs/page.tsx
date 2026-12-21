@@ -60,10 +60,10 @@ export default function DocsPage() {
           </div>
           <div className="mt-6 rounded-xl border border-white/10 bg-[#121214] p-5">
             <p className="label mb-3 text-[#FF6A00]">Пример: проверка статуса</p>
-            <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+            <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
               <code>{'curl -s https://gameport-tau.vercel.app/api/v1.1/health'}</code>
             </pre>
-            <pre className="mt-3 overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+            <pre className="mt-3 overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
               <code>{'{ "ok": true, "version": "v1.1", "time": "..." }'}</code>
             </pre>
           </div>
@@ -76,7 +76,7 @@ export default function DocsPage() {
           </p>
           <div className="mt-5 rounded-xl border border-white/10 bg-[#121214] p-5">
             <p className="label mb-3 text-[#FF6A00]">Пример запроса бейджа</p>
-            <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+            <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
               <code>{'GET /api/v1.1/server/badge?addr=145.239.10.10:28015'}</code>
             </pre>
           </div>

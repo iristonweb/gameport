@@ -33,21 +33,21 @@ export default function RaidCalculator() {
     <div className="space-y-4">
       <label className="block">
         <span className="label">Цель</span>
-        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]">
+        <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="mt-1.5 w-full rounded-md border border-white/15 bg-[#121214] px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]">
           {TARGETS.map((t) => <option key={t.id} value={t.id}>{t.label} · {t.hp} HP</option>)}
         </select>
       </label>
       <label className="block">
         <span className="label">Взрывчатка</span>
-        <select value={ammoId} onChange={(e) => setAmmoId(e.target.value)} className="mt-1.5 w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]">
+        <select value={ammoId} onChange={(e) => setAmmoId(e.target.value)} className="mt-1.5 w-full rounded-md border border-white/15 bg-[#121214] px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]">
           {AMMO.map((a) => <option key={a.id} value={a.id}>{a.label} · {a.dmg} урона</option>)}
         </select>
       </label>
-      <div className="rounded-lg bg-[#0D1110] p-4 text-center text-[white]">
+      <div className="rounded-lg bg-[#121214] p-4 text-center text-white">
         <p className="label text-[#FFB020]">нужно</p>
         <p className="font-display text-4xl font-bold">{count}</p>
         <p className="label mt-1">{ammo.res}{count > 1 && !ammo.res.endsWith("а") ? "ов" : ""}</p>
-        <p className="mt-2 font-mono text-xs text-[white]/50">перебор урона: {waste} · сера ≈ {count * 10}</p>
+        <p className="mt-2 font-mono text-xs text-white/50">перебор урона: {waste} · сера ≈ {count * 10}</p>
       </div>
       <p className="label">Данные баланса патча 2026 — округление вверх</p>
     </div>

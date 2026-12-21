@@ -16,7 +16,7 @@ export default function ToolsPage() {
     <div className="mx-auto max-w-[1400px] px-6 py-12">
       <div className="hairline mb-10 flex items-end justify-between pb-4">
         <div>
-          <p className="label mb-2 flex items-center gap-2"><Wrench className="h-4 w-4 text-[#B45309]" /> Инструменты / выживальщику</p>
+          <p className="label mb-2 flex items-center gap-2"><Wrench className="h-4 w-4 text-[#FFB020]" /> Инструменты / выживальщику</p>
           <h1 className="font-display text-5xl font-bold md:text-6xl">Утилиты</h1>
           <p className="mt-3 max-w-xl text-sm text-[#6B7268]">Всё работает прямо в браузере, без отправки данных. Новые инструменты добавляем по запросам из тикетов.</p>
         </div>
@@ -24,10 +24,10 @@ export default function ToolsPage() {
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {TOOLS.map((t) => (
-          <section key={t.num} className="card-shadow flex flex-col rounded-xl border border-[white]/10 bg-white">
+          <section key={t.num} className="card-shadow flex flex-col rounded-xl border border-white/10 bg-[#121214]">
             <div className="hairline flex items-start justify-between px-6 py-5">
               <div>
-                <p className="font-display text-lg font-bold text-[#F59E0B]">{t.num}</p>
+                <p className="font-display text-lg font-bold text-[#FFB020]">{t.num}</p>
                 <h2 className="font-display mt-1 text-2xl font-bold">{t.title}</h2>
                 <p className="mt-2 text-sm text-[#6B7268]">{t.desc}</p>
               </div>

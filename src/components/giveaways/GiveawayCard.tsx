@@ -38,7 +38,7 @@ export default function GiveawayCard({ g, loggedIn }: { g: GW; loggedIn: boolean
     else setState("idle");
   };
   return (
-    <article className="card-shadow flex flex-col rounded-lg border border-[white]/10 bg-white p-5 transition-transform hover:-translate-y-0.5">
+    <article className="card-shadow flex flex-col rounded-lg border border-white/10 bg-[#121214] p-5 transition-transform hover:-translate-y-0.5">
       <div className="flex items-center justify-between">
         <span className="label">{active ? "активный" : "завершён"}</span>
         <span className="flex items-center gap-1 text-xs text-[#6B7268]"><Users className="h-3.5 w-3.5" /> {g.participants.toLocaleString("ru-RU")}</span>
@@ -48,20 +48,20 @@ export default function GiveawayCard({ g, loggedIn }: { g: GW; loggedIn: boolean
       <div className="mt-auto pt-5">
         <div className="mb-3 flex items-end justify-between">
           <p className="label">{active ? "до итогов" : "итоги подведены"}</p>
-          <p className={`font-mono text-lg font-bold tabular-nums ${active ? "text-[#0D1110]" : "text-[#6B7268]"}`}>{left}</p>
+          <p className={`font-mono text-lg font-bold tabular-nums ${active ? "text-[#0A0A0B]" : "text-[#6B7268]"}`}>{left}</p>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-[white]">
-          <div className={`h-full rounded-full transition-all ${active ? "w-2/3 bg-[#F59E0B]" : "w-full bg-[white]/20"}`} />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[#17171A]">
+          <div className={`h-full rounded-full transition-all ${active ? "w-2/3 bg-[#FFB020]" : "w-full bg-white/10"}`} />
         </div>
         <button
           onClick={join}
           disabled={!active || state === "joined"}
           className={`mt-4 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-bold transition-colors ${
             state === "joined"
-              ? "bg-[#F59E0B] text-[#0D1110]"
+              ? "bg-[#FFB020] text-[#0A0A0B]"
               : active
-                ? "bg-[#0D1110] text-[white] hover:bg-[#17171A]"
-                : "cursor-default bg-[white]/8 text-[#6B7268]"
+                ? "bg-[#121214] text-white hover:bg-[#17171A]"
+                : "cursor-default bg-white/5 text-[#6B7268]"
           }`}
         >
           {state === "joined" ? (<><Check className="h-4 w-4" /> Ты в розыгрыше</>) :

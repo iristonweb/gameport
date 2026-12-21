@@ -104,7 +104,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
             <p className="mt-4 text-xs text-[#6B7268]">Для покупки войдите через Steam - оплата спишется с баланса GAMEPORT или пройдёт через платёжный шлюз.</p>
           </>
         )}
-        <div className="mt-10 rounded-xl border border-[#F59E0B]/20 bg-[#F59E0B]/5 p-6">
+        <div className="mt-10 rounded-xl border border-[#FFB020]/20 bg-[#FFB020]/5 p-6">
           <h2 className="font-display text-xl font-bold">Как работает автодонат</h2>
           <ol className="mt-3 space-y-2 text-sm text-[#9AA3AF]">
             <li>1. Пополняете баланс или платите картой через платёжный шлюз.</li>

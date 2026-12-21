@@ -33,12 +33,12 @@ export default function TicketForm() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Тема: оплата, сервер, розыгрыш…"
-          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
+          className="rounded-md border border-white/15 bg-[#121214] px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
         />
         <select
           value={priority}
           onChange={(e) => setPriority(e.target.value)}
-          className="rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]"
+          className="rounded-md border border-white/15 bg-[#121214] px-3 py-2.5 text-sm outline-none focus:border-[#FF6A00]"
         >
           <option value="low">Приоритет: низкий</option>
           <option value="normal">Приоритет: обычный</option>
@@ -50,7 +50,7 @@ export default function TicketForm() {
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Опиши ситуацию: что делал, что ожидал, что получилось. Чем точнее — тем быстрее поможем."
         rows={4}
-        className="w-full rounded-md border border-[white]/15 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
+        className="w-full rounded-md border border-white/15 bg-[#121214] px-3 py-2.5 text-sm outline-none placeholder:text-[#6B7268] focus:border-[#FF6A00]"
       />
       <div className="flex items-center gap-4">
         <button

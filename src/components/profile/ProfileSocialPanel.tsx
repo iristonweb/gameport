@@ -77,7 +77,7 @@ export default function ProfileSocialPanel(props: Props) {
         Бонус работает только при привязанном Steam.
       </p>
       {!props.steamBound && (
-        <div className="mb-5 rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-3 text-sm font-bold text-[#F59E0B]">
+        <div className="mb-5 rounded-lg border border-[#FFB020]/30 bg-[#FFB020]/10 p-3 text-sm font-bold text-[#FFB020]">
           Steam не привязан. Привяжи его выше - после этого бонусы начнут начисляться.
         </div>
       )}

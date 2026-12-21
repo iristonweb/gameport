@@ -140,8 +140,8 @@ export default async function BillingPage() {
         />
       </div>
       {summary && summary.streak > 0 && (
-        <div className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4">
-          <p className="text-sm font-bold text-[#F59E0B]">
+        <div className="rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-4">
+          <p className="text-sm font-bold text-[#FFB020]">
             Серия голосов: {summary.streak} дней подряд. Множитель ×{summary.multiplier}
           </p>
         </div>

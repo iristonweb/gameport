@@ -17,10 +17,10 @@ export default async function TicketsPage() {
         {tickets && tickets.length > 0 ? (
           <div className="space-y-2">
             {tickets.map((t) => (
-              <div key={t.id} className="rounded-lg border border-[white]/10 px-4 py-3">
+              <div key={t.id} className="rounded-lg border border-white/10 px-4 py-3">
                 <div className="flex items-center justify-between gap-4">
                   <p className="text-sm font-semibold">{t.subject}</p>
-                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${t.status === "open" ? "bg-[#F59E0B] text-[#0D1110]" : t.status === "closed" ? "bg-[white]/10 text-[#6B7268]" : "bg-[#0D1110] text-[white]"}`}>
+                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${t.status === "open" ? "bg-[#FFB020] text-[#0A0A0B]" : t.status === "closed" ? "bg-white/10 text-[#6B7268]" : "bg-[#121214] text-white"}`}>
                     {STATUS[t.status] ?? t.status}
                   </span>
                 </div>

@@ -30,7 +30,7 @@ export default async function LoginPage({
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
         <div className="order-2 lg:order-1">
-          <p className="label mb-3 text-[#F59E0B]">Идентификация</p>
+          <p className="label mb-3 text-[#FFB020]">Идентификация</p>
           <h1 className="font-display text-5xl font-black leading-[0.95] text-white sm:text-6xl lg:text-7xl">
             Вход
             <br />
@@ -45,8 +45,8 @@ export default async function LoginPage({
               {error}
             </div>
           ) : null}
-          <div className="mt-6 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 p-4">
-            <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#F59E0B]">
+          <div className="mt-6 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-4">
+            <div className="mb-2 inline-flex items-center gap-2 text-sm font-black text-[#FFB020]">
               <Network className="h-4 w-4" />
               Steam не открывается?
             </div>
@@ -93,7 +93,7 @@ export default async function LoginPage({
               <p className="mt-1 text-xs text-[#9AA3AF]">Email/логин + пароль без подтверждения почты.</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#121214] p-4">
-              <div className="mb-2 inline-grid h-9 w-9 place-items-center rounded-lg bg-[#F59E0B]/15 text-[#F59E0B]">
+              <div className="mb-2 inline-grid h-9 w-9 place-items-center rounded-lg bg-[#FFB020]/15 text-[#FFB020]">
                 <Crown className="h-4 w-4" />
               </div>
               <p className="font-display text-base font-black text-white">PRO ready</p>

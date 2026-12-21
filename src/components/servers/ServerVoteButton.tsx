@@ -35,7 +35,7 @@ export default function ServerVoteButton({ serverId }: { serverId: string }) {
   return (
     <div className="grid gap-2">
       {state === "bind" ? (
-        <Link href="/dashboard/profile" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#F59E0B] px-5 py-3 text-base font-black text-black transition hover:bg-[#FBBF24]">
+        <Link href="/dashboard/profile" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#FFB020] px-5 py-3 text-base font-black text-black transition hover:bg-[#FBBF24]">
           {label}
         </Link>
       ) : (

@@ -200,7 +200,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
               "rounded-md border p-3 text-sm font-bold " +
               (done
                 ? "border-[#FF6A00]/30 bg-[#FF6A00]/10 text-[#FF8A3D]"
-                : "border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#FFB020]")
+                : "border-[#FFB020]/30 bg-[#FFB020]/10 text-[#FFB020]")
             }
           >
             {msg}

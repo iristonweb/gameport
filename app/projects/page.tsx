@@ -107,7 +107,7 @@ export default async function ProjectsPage() {
                     <p className="label mt-1 text-[#6B7268]">/{p.slug}</p>
                   </div>
                   {p.verified && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F59E0B]/15 px-2.5 py-1 text-xs font-black text-[#F59E0B]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">
                       <Shield className="h-3.5 w-3.5" /> проверен
                     </span>
                   )}
@@ -132,7 +132,7 @@ export default async function ProjectsPage() {
                   </div>
                   <div>
                     <p className="label text-[#6B7268]">Голосов</p>
-                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-[#F59E0B]">
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-[#FFB020]">
                       <Trophy className="h-3.5 w-3.5" /> {p.votes.toLocaleString("ru-RU")}
                     </p>
                   </div>

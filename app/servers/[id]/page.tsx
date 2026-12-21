@@ -58,9 +58,9 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
         {s.banner ? (
           <img src={s.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0D1110]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0B] via-[#121214] to-[#0A0A0B]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/70 to-transparent" />
         <div className="relative flex flex-wrap items-end justify-between gap-6 p-6 md:p-8">
           <div className="flex min-w-0 items-center gap-4">
             {s.logo ? (
@@ -124,9 +124,9 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             <p className="label mb-3 text-[#9AA3AF]">Описание</p>
             <p className="text-sm leading-relaxed text-[#9AA3AF]">{s.description}</p>
           </div>
-          <div className="rounded-xl border border-[#FF6A00]/30 bg-[#0D1110] p-6">
+          <div className="rounded-xl border border-[#FF6A00]/30 bg-[#121214] p-6">
             <p className="label mb-2 text-[#FFB020]">Автодонат</p>
-            <p className="text-sm leading-relaxed text-[white]/70">VIP, киты и транспорт выдаются через RCON сразу после оплаты.</p>
+            <p className="text-sm leading-relaxed text-white/70">VIP, киты и транспорт выдаются через RCON сразу после оплаты.</p>
             <Link href={`/servers/${s.id}/shop`} className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]">Открыть магазин</Link>
           </div>
         </div>

@@ -188,7 +188,7 @@ export default function SideNav({ user }: { user: any }) {
         onMouseLeave={() => setHover(false)}
         animate={{ width: open ? 264 : 76 }}
         transition={{ type: "spring", stiffness: 320, damping: 34 }}
-        className="fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-white/10 bg-[#0D1110]/95 backdrop-blur-xl lg:flex"
+        className="fixed left-0 top-0 z-50 hidden h-screen flex-col border-r border-white/10 bg-[#121214]/95 backdrop-blur-xl lg:flex"
       >
         <RailBody open={open} user={user} pathname={pathname} />
         <button
@@ -250,7 +250,7 @@ export default function SideNav({ user }: { user: any }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: "spring", stiffness: 340, damping: 36 }}
-              className="fixed left-0 top-0 z-[70] h-screen w-[272px] border-r border-white/10 bg-[#0D1110] lg:hidden"
+              className="fixed left-0 top-0 z-[70] h-screen w-[272px] border-r border-white/10 bg-[#121214] lg:hidden"
             >
               <button
                 onClick={() => setMobile(false)}

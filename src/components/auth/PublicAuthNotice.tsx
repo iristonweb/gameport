@@ -21,9 +21,9 @@ function Notice() {
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto mb-4 flex w-full max-w-[1400px] items-start gap-3 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 text-sm font-bold text-[#FCE7B0]"
+      className="mx-auto mb-4 flex w-full max-w-[1400px] items-start gap-3 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 px-4 py-3 text-sm font-bold text-[#FCE7B0]"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
       <span>{message}</span>
     </div>
   );

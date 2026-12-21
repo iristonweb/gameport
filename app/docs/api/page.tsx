@@ -66,7 +66,7 @@ export default function DocsApiPage() {
           <h2 className="font-display text-2xl font-black">Базовый URL</h2>
           <div className="mt-4 rounded-xl border border-white/10 bg-[#121214] p-5">
             <p className="label mb-2 text-[#FF6A00]">Production</p>
-            <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-sm text-[#C7CDD6]">
+            <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-sm text-[#C7CDD6]">
               <code>https://gameport-tau.vercel.app</code>
             </pre>
           </div>
@@ -101,25 +101,25 @@ export default function DocsApiPage() {
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
               <p className="label mb-3 text-[#FF6A00]">Health</p>
-              <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
                 <code>{'curl -s https://gameport-tau.vercel.app/api/v1.1/health'}</code>
               </pre>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
               <p className="label mb-3 text-[#FF6A00]">Каталог серверов</p>
-              <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
                 <code>{'curl -s "https://gameport-tau.vercel.app/api/v1.1/server/catalog?limit=100"'}</code>
               </pre>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
               <p className="label mb-3 text-[#FF6A00]">Поиск</p>
-              <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
                 <code>{'curl -s "https://gameport-tau.vercel.app/api/v1.1/search?q=rust"'}</code>
               </pre>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
               <p className="label mb-3 text-[#FF6A00]">Статус сервера</p>
-              <pre className="overflow-x-auto rounded-lg bg-[#0D1110] p-4 font-mono text-xs text-[#C7CDD6]">
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
                 <code>{'curl -s "https://gameport-tau.vercel.app/api/v1.1/server/status?addr=145.239.10.10:28015"'}</code>
               </pre>
             </div>

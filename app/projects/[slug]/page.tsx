@@ -102,7 +102,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <p className="label mt-2 text-[#6B7268]">/{project.slug}</p>
             </div>
             {project.verified && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F59E0B]/15 px-3 py-1.5 text-sm font-black text-[#F59E0B]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFB020]/15 px-3 py-1.5 text-sm font-black text-[#FFB020]">
                 <Shield className="h-4 w-4" /> проверенная сеть
               </span>
             )}
@@ -149,7 +149,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
           <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
             <p className="label mb-1">Голосов</p>
-            <p className="font-display inline-flex items-center gap-2 text-3xl font-black text-[#F59E0B]">
+            <p className="font-display inline-flex items-center gap-2 text-3xl font-black text-[#FFB020]">
               <Trophy className="h-6 w-6" /> {agg.votes.toLocaleString("ru-RU")}
             </p>
           </div>
@@ -174,8 +174,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                         <Link href={`/servers/${s.id}`} className="font-display truncate text-lg font-black text-white transition group-hover:text-[#FF6A00]">
                           {s.name}
                         </Link>
-                        {s.vip && <span className="rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#F59E0B]">VIP</span>}
-                        {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм." className="rounded border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#F59E0B]">боты?</span>}
+                        {s.vip && <span className="rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">VIP</span>}
+                        {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм." className="rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">боты?</span>}
                       </div>
                       <p className="label mt-1 text-[#6B7268]">{s.game} · <span className="font-mono">{s.endpoint}</span></p>
                       <p className="mt-2 truncate text-sm text-[#9AA3AF]">{s.map ?? "карта не определена"} · {s.mode ?? "режим не указан"}</p>
@@ -193,7 +193,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                       </div>
                       <div>
                         <p className="label text-[#6B7268]">Голоса</p>
-                        <p className="mt-1 font-mono font-bold text-[#F59E0B]">{s.votes}</p>
+                        <p className="mt-1 font-mono font-bold text-[#FFB020]">{s.votes}</p>
                       </div>
                       <div>
                         <p className="label text-[#6B7268]">Пинг</p>

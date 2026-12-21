@@ -59,7 +59,7 @@ export default function ProfilePasswordForm({ hasLocalAccount }: Props) {
   return (
     <form onSubmit={submit} className="rounded-xl border border-white/10 bg-[#121214] p-5 md:p-6">
       <div className="mb-4 flex items-center gap-2">
-        <KeyRound className="h-5 w-5 text-[#F59E0B]" />
+        <KeyRound className="h-5 w-5 text-[#FFB020]" />
         <h2 className="font-display text-xl font-black text-white">Сменить пароль</h2>
       </div>
       <div className="grid gap-3">
@@ -113,7 +113,7 @@ export default function ProfilePasswordForm({ hasLocalAccount }: Props) {
       <button
         type="submit"
         disabled={busy || !current || next.length < 8 || next !== confirm}
-        className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#F59E0B] px-4 py-3 text-base font-black text-black transition hover:bg-[#FBBF24] disabled:opacity-50 sm:w-auto"
+        className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#FFB020] px-4 py-3 text-base font-black text-black transition hover:bg-[#FBBF24] disabled:opacity-50 sm:w-auto"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
         Сменить пароль

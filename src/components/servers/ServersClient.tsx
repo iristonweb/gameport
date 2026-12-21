@@ -148,9 +148,9 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               {s.banner ? (
                 <img src={s.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-500 group-hover:scale-105 group-hover:opacity-55" />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0D1110]" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0B] via-[#121214] to-[#0A0A0B]" />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/60 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/60 to-transparent" />
               <div className="relative flex h-full flex-col justify-end gap-3 p-5">
                 <div className="flex items-center gap-3">
                   {s.logo ? <img src={s.logo} alt="" className="h-12 w-12 rounded-lg object-cover ring-1 ring-white/20" /> : <span className="grid h-12 w-12 place-items-center rounded-lg bg-[#1A1208] font-display text-lg font-black text-[#FF6A00] ring-1 ring-white/20">{s.name.slice(0, 1).toUpperCase()}</span>}

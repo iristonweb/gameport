@@ -70,36 +70,36 @@ export default function ShopPage() {
       <p className="mt-3 text-sm text-[#6B7268]">Управление товарами, API-ключами и историей платежей.</p>
       <div className="mt-8">
         <p className="label mb-3">Выберите сервер</p>
-        <select value={selected} onChange={(e) => setSelected(e.target.value)} className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 font-mono text-sm">
+        <select value={selected} onChange={(e) => setSelected(e.target.value)} className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 font-mono text-sm">
           <option value="">-</option>
           {servers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </div>
       {selected && (
         <div className="mt-8 space-y-8">
-          <div className="rounded-lg border border-[white]/10 bg-white p-6">
+          <div className="rounded-lg border border-white/10 bg-[#121214] p-6">
             <p className="label mb-4">Добавить товар</p>
             <div className="space-y-3">
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Название (VIP на 30 дней)" className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 text-sm" />
-              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Описание" className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 text-sm" />
-              <input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} placeholder="Цена (руб)" className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 text-sm" />
-              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 text-sm">
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Название (VIP на 30 дней)" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 text-sm" />
+              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Описание" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 text-sm" />
+              <input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} placeholder="Цена (руб)" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 text-sm" />
+              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 text-sm">
                 <option value="vip">VIP</option>
                 <option value="kits">Киты</option>
                 <option value="weapons">Оружие</option>
                 <option value="vehicles">Транспорт</option>
                 <option value="base">База</option>
               </select>
-              <input value={form.rconCommand} onChange={(e) => setForm({ ...form, rconCommand: e.target.value })} placeholder="RCON-команда: give vip {steamId}" className="w-full rounded-md border border-[white]/15 bg-[white] px-3 py-2 text-sm font-mono" />
-              <button onClick={createProduct} disabled={!form.name} className="rounded-md bg-[#0D1110] px-5 py-2 text-sm font-bold text-[white] disabled:opacity-40">Добавить</button>
+              <input value={form.rconCommand} onChange={(e) => setForm({ ...form, rconCommand: e.target.value })} placeholder="RCON-команда: give vip {steamId}" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 text-sm font-mono" />
+              <button onClick={createProduct} disabled={!form.name} className="rounded-md bg-[#121214] px-5 py-2 text-sm font-bold text-white disabled:opacity-40">Добавить</button>
             </div>
           </div>
           {mine.length > 0 && (
-            <div className="rounded-lg border border-[white]/10 bg-white p-6">
+            <div className="rounded-lg border border-white/10 bg-[#121214] p-6">
               <p className="label mb-4">Товары ({mine.length})</p>
               <div className="space-y-3">
                 {mine.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between rounded-md border border-[white]/10 bg-[white] p-3">
+                  <div key={p.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-semibold">{p.name}</p>
                       <p className="text-xs text-[#6B7268]">{Number(p.priceRub ?? 0).toFixed(0)} {"\u20BD"} · {p.category}</p>
@@ -110,13 +110,13 @@ export default function ShopPage() {
               </div>
             </div>
           )}
-          <div className="rounded-lg border border-[white]/10 bg-white p-6">
+          <div className="rounded-lg border border-white/10 bg-[#121214] p-6">
             <p className="label mb-4">API-ключи</p>
             <div className="flex gap-2 mb-4">
-              <button onClick={createKey} className="rounded-md bg-[#0D1110] px-5 py-2 text-sm font-bold text-[white]">Создать ключ</button>
+              <button onClick={createKey} className="rounded-md bg-[#121214] px-5 py-2 text-sm font-bold text-white">Создать ключ</button>
             </div>
             {newKey && (
-              <div className="mb-4 rounded-md bg-[#F59E0B] p-4 text-[#0D1110]">
+              <div className="mb-4 rounded-md bg-[#FFB020] p-4 text-[#0A0A0B]">
                 <p className="label">Сохраните - больше не покажем</p>
                 <p className="mt-1 font-mono text-sm font-bold break-all">{newKey}</p>
               </div>
@@ -124,7 +124,7 @@ export default function ShopPage() {
             {keys.length > 0 && (
               <div className="space-y-2">
                 {keys.filter((k) => k.serverId === selected).map((k) => (
-                  <div key={k.id} className="flex items-center justify-between rounded-md border border-[white]/10 bg-[white] p-3">
+                  <div key={k.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-mono text-sm font-bold">{k.prefix}…</p>
                       <p className="text-xs text-[#6B7268]">{k.label} · {new Date(k.createdAt).toLocaleString("ru-RU")}</p>
@@ -136,11 +136,11 @@ export default function ShopPage() {
             )}
           </div>
           {minePayments.length > 0 && (
-            <div className="rounded-lg border border-[white]/10 bg-white p-6">
+            <div className="rounded-lg border border-white/10 bg-[#121214] p-6">
               <p className="label mb-4">История платежей ({minePayments.length})</p>
               <div className="space-y-2">
                 {minePayments.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between rounded-md border border-[white]/10 bg-[white] p-3">
+                  <div key={p.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-semibold">{(p.amount / 100).toFixed(0)} {"\u20BD"}</p>
                       <p className="text-xs text-[#6B7268]">{p.status} · {p.paidAt ? new Date(p.paidAt).toLocaleString("ru-RU") : "-"}</p>

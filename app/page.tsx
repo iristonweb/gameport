@@ -47,7 +47,7 @@ export default async function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{
             backgroundImage:
-              "linear-gradient(90deg, rgba(10,10,11,0.90) 0%, rgba(10,10,11,0.68) 45%, rgba(10,10,11,0.40) 100%), url('/hero-survival.png'), linear-gradient(135deg,#1A1208 0%,#121214 55%,#0D1110 100%)",
+              "linear-gradient(90deg, rgba(10,10,11,0.90) 0%, rgba(10,10,11,0.68) 45%, rgba(10,10,11,0.40) 100%), url('/hero-survival.png'), linear-gradient(135deg,#1A1208 0%,#121214 55%,#0A0A0B 100%)",
           }}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(255,106,0,0.16),transparent_55%)]" />
@@ -126,7 +126,7 @@ export default async function Home() {
                     style={{ backgroundImage: `url(${g.cover_image})` }}
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/80 to-transparent p-4 flex flex-col justify-end">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/80 to-transparent p-4 flex flex-col justify-end">
                   <h3 className="font-display truncate text-xl font-black text-white">{g.name}</h3>
                   <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#6B7268]">
                     {fmt(g.server_count)} серверов
@@ -177,15 +177,15 @@ export default async function Home() {
                       style={{ backgroundImage: `url(${s.banner || s.logo || s.game_cover})` }}
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D1110] via-[#0D1110]/55 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/55 to-transparent" />
                   <div className="absolute left-4 top-4 flex gap-2">
                     {s.players_suspect && (
-                      <span title="Сервер сообщает аномально высокий онлайн - возможен бот-фарм. Значение не учитывается в общей статистике." className="rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2 py-1 text-[10px] font-black uppercase text-[#F59E0B]">
+                      <span title="Сервер сообщает аномально высокий онлайн - возможен бот-фарм. Значение не учитывается в общей статистике." className="rounded-md border border-[#FFB020]/40 bg-[#FFB020]/15 px-2 py-1 text-[10px] font-black uppercase text-[#FFB020]">
                         боты?
                       </span>
                     )}
                     {s.is_vip && (
-                      <span className="rounded-md bg-[#F59E0B] px-2 py-1 text-[10px] font-black uppercase text-black">
+                      <span className="rounded-md bg-[#FFB020] px-2 py-1 text-[10px] font-black uppercase text-black">
                         VIP
                       </span>
                     )}
@@ -234,7 +234,7 @@ export default async function Home() {
                     </div>
                     <div>
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#6B7268]">Голоса</p>
-                      <p className="truncate font-mono text-sm font-bold text-[#F59E0B]">{s.votes || 0}</p>
+                      <p className="truncate font-mono text-sm font-bold text-[#FFB020]">{s.votes || 0}</p>
                     </div>
                   </div>
                   <div className="mt-4">
@@ -260,7 +260,7 @@ export default async function Home() {
         </div>
       </section>
       <section className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-6">
-        <div className="gp-glow relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
+        <div className="gp-glow relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0A0A0B] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.16),transparent_45%)]" />
           <div className="relative">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">GAMEPORT PRO</p>

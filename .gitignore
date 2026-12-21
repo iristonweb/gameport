@@ -63,3 +63,8 @@ gameport-codemod-report*.json
 *.raw
 *.bak
 *.tmp
+*.disabled
+*.proposed
+typecheck-errors.log
+.vercel/output/
+tsconfig.tsbuildinfo

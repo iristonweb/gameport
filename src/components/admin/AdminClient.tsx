@@ -602,7 +602,7 @@ export default function AdminClient() {
                           <button
                             title={r.isVerified ? "Снять проверку" : "Проверить"}
                             onClick={() => act("PATCH", { id: r.id, action: r.isVerified ? "unverify" : "verify" })}
-                            className="rounded bg-[#F59E0B]/20 p-1.5 text-[#F59E0B]"
+                            className="rounded bg-[#FFB020]/20 p-1.5 text-[#FFB020]"
                           >
                             <Check className="h-3.5 w-3.5" />
                           </button>

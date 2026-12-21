@@ -68,7 +68,7 @@ export default async function RatingPage() {
     g.servers.push(r);
   }
   return (
-    <main className="min-h-screen bg-[#0D1110] text-white">
+    <main className="min-h-screen bg-[#121214] text-white">
       <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6">
         <Link href="/" className="label text-[#FF6A00] hover:text-[#FF8533]">
           ← назад на главную

@@ -42,7 +42,7 @@ export default function AutoVoteToggle({ initial, slots }: { initial: boolean; s
           disabled={busy}
           className={"relative h-7 w-12 rounded-full transition-colors " + (on ? "bg-[#FF6A00]" : "bg-white/15") + (busy ? " opacity-50" : "")}
         >
-          <span className={"absolute top-1 h-5 w-5 rounded-full bg-white transition-all " + (on ? "left-6" : "left-1")} />
+          <span className={"absolute top-1 h-5 w-5 rounded-full bg-[#121214] transition-all " + (on ? "left-6" : "left-1")} />
         </button>
       </div>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
