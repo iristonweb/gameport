@@ -36,13 +36,15 @@ export default async function RatingPage() {
         s.max_players,
         s.votes,
         s.activity_score,
+        s.players_suspect,
         s.status,
         g.name AS game_name,
         g.slug AS game_slug,
         ROW_NUMBER() OVER (
           PARTITION BY s.game_id
           ORDER BY
-            CASE WHEN s.status = 'online' THEN 0 ELSE 1 END,
+            CASE WHEN COALESCE(s.players_suspect,false) THEN 1 ELSE 0 END,
+        CASE WHEN s.status = 'online' THEN 0 ELSE 1 END,
             COALESCE(s.activity_score, 0) DESC,
             COALESCE(s.current_players, 0) DESC,
             COALESCE(s.votes, 0) DESC
@@ -121,7 +123,7 @@ export default async function RatingPage() {
               <div className="space-y-3">
                 {g.servers.map((s, i) => {
                   const rating = num(s.activity_score);
-                  const players = num(s.current_players);
+                  const players = num(s.max_players) > 0 ? Math.min(num(s.current_players), num(s.max_players)) : num(s.current_players);
                   const max = num(s.max_players);
                   const votes = num(s.votes);
                   const online = txt(s.status) === "online";

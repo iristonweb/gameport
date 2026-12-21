@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
 import { TIERS } from "@/lib/premium";
-import { RATING_SQL } from "@/lib/rating";
+import { RATING_SQL, SUSPECT_SQL } from "@/lib/rating";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function authorized(req: NextRequest): boolean {
@@ -78,7 +78,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           s.id::text AS server_id,
           jsonb_build_object(
             'id', s.id, 'name', s.name, 'address', s.address, 'port', s.port,
-            'status', s.status, 'current_players', s.current_players, 'max_players', s.max_players,
+            'status', s.status, 'current_players', CASE WHEN COALESCE(s.max_players,0) > 0 THEN LEAST(COALESCE(s.current_players,0), s.max_players) ELSE COALESCE(s.current_players,0) END, 'max_players', s.max_players,
             'map', s.map, 'game_mode', s.game_mode, 'votes', s.votes, 'ping_ms', s.ping_ms,
             'is_vip', s.is_vip, 'logo', s.logo, 'banner', s.banner, 'activity_score', s.activity_score,
             'players_suspect', s.players_suspect,
