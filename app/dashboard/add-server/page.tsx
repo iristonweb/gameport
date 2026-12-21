@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { db } from "../../../packages/db/src/client";

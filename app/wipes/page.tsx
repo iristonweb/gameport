@@ -3,6 +3,7 @@ import { wipes, servers, games } from "../../packages/db/src/schema";
 import { asc, gte, eq } from "drizzle-orm";
 import { CalendarClock } from "lucide-react";
 import WipeList from "@/components/wipes/WipeList";
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Календарь вайпов - GAMEPORT",
   description: "Расписание ближайших вайпов серверов Rust, DayZ, 7DTD — не пропусти чистый старт.",

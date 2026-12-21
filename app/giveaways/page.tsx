@@ -4,6 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { Gift, Users, Clock } from "lucide-react";
 import FadeIn from "@/components/motion/FadeIn";
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Розыгрыши - GAMEPORT" };
 export default async function GiveawaysPage() {
   const active = await db.select().from(giveaways).where(eq(giveaways.status, "active")).orderBy(desc(giveaways.createdAt)).limit(10);

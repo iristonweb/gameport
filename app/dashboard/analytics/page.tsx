@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { desc, eq, gte, and } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";

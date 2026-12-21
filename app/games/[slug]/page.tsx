@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { db } from "../../../packages/db/src/client";
 import { games, servers } from "../../../packages/db/src/schema";
 import { eq, desc } from "drizzle-orm";
