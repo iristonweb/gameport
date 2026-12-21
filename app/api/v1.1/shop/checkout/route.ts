@@ -37,7 +37,8 @@ export async function POST(req: NextRequest) {
     if (p.stock !== null && Number(p.stock) < i.quantity) {
       return NextResponse.json({ error: "OUT_OF_STOCK", productId: i.productId }, { status: 409 });
     }
-    cart.push({ productId: p.id, quantity: i.quantity, price, name: p.name });
+    // shop_products.price_rub is RUBLES; payment provider expects kopecks.
+    cart.push({ productId: p.id, quantity: i.quantity, price: Math.round(price * 100), name: p.name });
   }
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
   const result = await getProvider().createPayment({

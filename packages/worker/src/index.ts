@@ -46,7 +46,7 @@ async function pollServer(server: ServerRow, gameSlug: string | null) {
     await db.update(schema.servers).set({
       status: "online", currentPlayers: players, maxPlayers,
       map: state.map ?? server.map, pingMs, queryPort,
-      activityScore: players, updatedAt: new Date(),
+      updatedAt: new Date(),
     }).where(eq(schema.servers.id, server.id));
     await db.insert(schema.serverStatusSnapshots).values({
       serverId: server.id, players, status: "online", pingMs,

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
 import { TIERS } from "@/lib/premium";
+import { RATING_SQL } from "@/lib/rating";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function authorized(req: NextRequest): boolean {
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       WHERE g.id = s.game_id AND s.status = 'online'
     `);
     await db.execute(sql`UPDATE servers SET players_suspect = false WHERE status <> 'online'`);
-    await db.execute(sql`UPDATE servers SET activity_score = 0 WHERE players_suspect AND COALESCE(activity_score,0) <> 0`);
+    await db.execute(sql.raw(RATING_SQL));
     await db.execute(sql`
       INSERT INTO home_stats_cache (id, total_servers, total_players, active_servers, updated_at)
       SELECT 1, COUNT(*)::int,

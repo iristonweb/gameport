@@ -36,26 +36,7 @@ const playersCapped = sql<number>`CASE
   THEN ${servers.maxPlayers}
   ELSE COALESCE(${servers.currentPlayers}, 0)
 END`;
-const fillRatio = sql<number>`CASE
-  WHEN COALESCE(${servers.maxPlayers}, 0) > 0
-  THEN LEAST(1.0, ${playersCapped}::numeric / ${servers.maxPlayers})
-  ELSE 0.0
-END`;
-const freshnessFactor = sql<number>`CASE
-  WHEN ${servers.updatedAt} > now() - interval '15 minutes' THEN 1.0
-  WHEN ${servers.updatedAt} > now() - interval '1 hour' THEN 0.6
-  WHEN ${servers.updatedAt} > now() - interval '24 hours' THEN 0.25
-  ELSE 0.0
-END`;
-const honestScore = sql<number>`ROUND(
-  40.0 * ${fillRatio}
-  + 25.0 * ${freshnessFactor}
-  + 20.0 * LEAST(COALESCE(${servers.votes}, 0), 100)::numeric / 100.0
-  + 15.0 * CASE
-      WHEN ${servers.pingMs} IS NULL THEN 0.0
-      ELSE GREATEST(0.0, 1.0 - LEAST(${servers.pingMs}, 300)::numeric / 300.0)
-    END
-)::int`;
+const honestScore = sql<number>`COALESCE(${servers.activityScore}, 0)::int`;
 const freshFlag = sql<number>`CASE WHEN ${servers.updatedAt} > now() - interval '15 minutes' THEN 1 ELSE 0 END`;
 const baseSel = {
   id: servers.id, name: servers.name, address: servers.address, port: servers.port,

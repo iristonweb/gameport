@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 export const runtime = "nodejs";
@@ -82,7 +82,7 @@ export default async function RatingPage() {
           <FormulaCard
             title="Онлайн"
             value="45%"
-            text="Заполненность и абсолютное число игроков. Серверы сравниваются честно внутри своей игры."
+            text="Заполненность: игроки / слоты."
           />
           <FormulaCard
             title="Голоса"

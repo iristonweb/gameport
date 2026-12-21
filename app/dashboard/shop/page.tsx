@@ -30,7 +30,7 @@ export default function ShopPage() {
     await fetch("/api/v1.1/shop/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serverId: selected, name: form.name, description: form.description || undefined, priceRub: Math.round(Number(form.price) * 100), category: form.category, rconCommand: form.rconCommand || undefined }),
+      body: JSON.stringify({ serverId: selected, name: form.name, description: form.description || undefined, priceRub: Math.round(Number(form.price)), category: form.category, rconCommand: form.rconCommand || undefined }),
     });
     setForm({ name: "", description: "", price: 100, category: "vip", rconCommand: "" });
     await load();
@@ -102,7 +102,7 @@ export default function ShopPage() {
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-[white]/10 bg-[white] p-3">
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="text-xs text-[#6B7268]">{(Number(p.priceRub ?? 0) / 100).toFixed(0)} {"\u20BD"} · {p.category}</p>
+                      <p className="text-xs text-[#6B7268]">{Number(p.priceRub ?? 0).toFixed(0)} {"\u20BD"} · {p.category}</p>
                     </div>
                     <button onClick={() => deleteProduct(p.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Удалить</button>
                   </div>

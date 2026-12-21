@@ -77,7 +77,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => {
                 const title = str(p.name ?? p.title, "Товар");
-                const rub = num(p.price_rub) / 100;
+                const rub = num(p.price_rub);
                 const credits = num(p.price_credits);
                 const cat = str(p.category, "item");
                 return (
