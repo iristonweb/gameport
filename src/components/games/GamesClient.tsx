@@ -55,7 +55,7 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((g, i) => (
               <motion.div key={g.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04, duration: 0.3 }}>
-                <Link href={`/games/${g.slug}`} className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40">
+                <Link href={`/games/${g.slug}`} className="gp-tilt group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40">
                   <div className="relative aspect-[16/9] overflow-hidden">
                     {g.cover ? (
                       <img src={g.cover} alt="" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
+import LiveNumber from "@/components/motion/LiveNumber";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -85,15 +86,15 @@ export default async function Home() {
             </div>
             <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-white">{fmt(Number(stats.total_servers || 0))}</p>
+                <p className="font-display text-3xl font-black text-white"><LiveNumber value={Number(stats.total_servers || 0)} intro /></p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Серверов в каталоге</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#FF6A00]">{fmt(Number(stats.total_players || 0))}</p>
+                <p className="font-display text-3xl font-black text-[#FF6A00]"><LiveNumber value={Number(stats.total_players || 0)} intro /></p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Игроков онлайн</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#FF8A3D]">{fmt(Number(stats.active_servers || 0))}</p>
+                <p className="font-display text-3xl font-black text-[#FF8A3D]"><LiveNumber value={Number(stats.active_servers || 0)} intro /></p>
                 <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Активных</p>
               </div>
             </div>
@@ -115,7 +116,7 @@ export default async function Home() {
             <a
               key={g.game_id}
               href={`/games/${g.slug}`}
-              className="group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
+              className="gp-tilt group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <div className="relative aspect-[16/10] overflow-hidden">
@@ -134,7 +135,7 @@ export default async function Home() {
               </div>
               <div className="flex items-center justify-between px-4 py-3 text-sm">
                 <span className="text-[#9AA3AF]">Игроков</span>
-                <span className="font-mono font-bold text-[#FF6A00]">{fmt(g.total_players)}</span>
+                <span className="font-mono font-bold text-[#FF6A00]"><LiveNumber value={Number(g.total_players || 0)} /></span>
               </div>
             </a>
           ))}
@@ -166,7 +167,7 @@ export default async function Home() {
               <a
                 key={s.id}
                 href={`/servers/${s.id}`}
-                className="group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
+                className="gp-tilt group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 <div className="relative h-40 overflow-hidden">
@@ -259,7 +260,7 @@ export default async function Home() {
         </div>
       </section>
       <section className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
+        <div className="gp-glow relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0D1110] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.16),transparent_45%)]" />
           <div className="relative">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">GAMEPORT PRO</p>

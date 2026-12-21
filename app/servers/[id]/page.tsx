@@ -5,9 +5,10 @@ import { ArrowLeft, Trophy, Map, Clock, Shield, Activity, ShoppingBag } from "lu
 import OnlineChart, { type Point } from "@/components/servers/OnlineChart";
 import ServerActions from "@/components/servers/ServerActions";
 import ServerVoteButton from "@/components/servers/ServerVoteButton";
+import Reviews from "@/components/servers/Reviews";
 import { loadServerSafe } from "@/lib/catalog";
 import { db } from "../../../packages/db/src/client";
-import { serverStatusSnapshots } from "../../../packages/db/src/schema";
+import { serverStatusSnapshots, reviews, users } from "../../../packages/db/src/schema";
 export const metadata = { title: "Сервер - GAMEPORT" };
 export const dynamic = "force-dynamic";
 export default async function ServerPage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +30,25 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
   } catch {}
   const peak = points.length ? Math.max(...points.map((p) => p.players)) : 0;
   const pct = s.maxPlayers ? Math.min(100, (s.players / s.maxPlayers) * 100) : 0;
+  let reviewRows: { id: string; userId: string; userName: string; rating: number; comment: string | null; createdAt: string }[] = [];
+  try {
+    const rr = await db
+      .select({ id: reviews.id, userId: reviews.userId, rating: reviews.rating, comment: reviews.comment, createdAt: reviews.createdAt, userName: users.name })
+      .from(reviews)
+      .leftJoin(users, eq(reviews.userId, users.id))
+      .where(eq(reviews.serverId, id))
+      .orderBy(desc(reviews.createdAt))
+      .limit(50);
+    reviewRows = rr.map((r) => ({
+      id: String(r.id),
+      userId: String(r.userId),
+      userName: r.userName ?? "\u0410\u043D\u043E\u043D\u0438\u043C",
+      rating: Number(r.rating ?? 0),
+      comment: r.comment ?? null,
+      createdAt: new Date(r.createdAt).toISOString(),
+    }));
+  } catch {}
+
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
       <Link href="/servers" className="label mb-6 inline-flex min-h-[44px] items-center gap-2 text-[#9AA3AF] transition hover:text-[#FF6A00]">
@@ -78,6 +98,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             <p className="label text-[#6B7268]">Пик: {peak} игроков</p>
           </div>
           <OnlineChart points={points} />
+          <Reviews serverId={s.id} initial={reviewRows} />
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <ServerVoteButton serverId={s.id} />
             <Link href={`/servers/${s.id}/credits-shop`} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#FFB020]/40 bg-[#FFB020]/10 px-5 py-3 text-base font-black text-[#FFB020] transition hover:bg-[#FFB020]/20">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, flexRender, type ColumnDef, type SortingState, type CellContext } from "@tanstack/react-table";
 import { Search, ArrowUpDown, Check, Copy, Play, Trophy, Crown, RefreshCw, AlertTriangle } from "lucide-react";
+import LiveRefresh from "./LiveRefresh";
 export type ServerRow = {
   id: string; name: string; game: string; address: string; port: number;
   players: number; maxPlayers: number; map: string; mode: string; votes: number;
@@ -182,7 +183,8 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
           ))}
         </div>
       </div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-3 flex justify-end"><LiveRefresh /></div>
+        <div className="mb-4 flex items-center justify-between">
         <p className="label text-[#9AA3AF]">Найдено: {filtered.length} / {rows.length}</p>
         <p className="label text-[#6B7268]">Нет ответа - нет данных (без подмены)</p>
       </div>
