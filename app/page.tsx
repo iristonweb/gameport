@@ -87,15 +87,15 @@ export default async function Home() {
             <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
                 <p className="font-display text-3xl font-black text-white"><LiveNumber value={Number(stats.total_servers || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Серверов в каталоге</p>
+                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Серверов в каталоге</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
                 <p className="font-display text-3xl font-black text-[#FF6A00]"><LiveNumber value={Number(stats.total_players || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Игроков онлайн</p>
+                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Игроков онлайн</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
                 <p className="font-display text-3xl font-black text-[#FF8A3D]"><LiveNumber value={Number(stats.active_servers || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">Активных</p>
+                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Активных</p>
               </div>
             </div>
           </div>
@@ -104,7 +104,7 @@ export default async function Home() {
       <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">01 / все игры</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">01 / все игры</p>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Выбери мир</h2>
           </div>
           <a href="/games" className="text-sm font-bold text-[#FF6A00] transition hover:text-[#FF8A3D]">
@@ -128,7 +128,7 @@ export default async function Home() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/80 to-transparent p-4 flex flex-col justify-end">
                   <h3 className="font-display truncate text-xl font-black text-white">{g.name}</h3>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#6B7268]">
+                  <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[#9A9186]">
                     {fmt(g.server_count)} серверов
                   </p>
                 </div>
@@ -144,14 +144,14 @@ export default async function Home() {
       <section className="mx-auto max-w-[1400px] px-4 pb-20 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6B7268]">02 / непрерывный мониторинг 24/7</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">02 / непрерывный мониторинг 24/7</p>
             <h2 className="font-display text-3xl font-black sm:text-4xl">Проверенные сигналы</h2>
           </div>
           <a href="/servers" className="text-sm font-bold text-[#FF6A00] transition hover:text-[#FF8A3D]">
             смотреть все →
           </a>
         </div>
-        <p className="mt-3 text-sm text-[#6B7268]">
+        <p className="mt-3 text-sm text-[#9A9186]">
           Рейтинг = онлайн 45%, голоса 30%, аптайм 25% + буст/VIP.{" "}
           <a href="/rating" className="text-[#FF6A00] hover:text-[#FF8A3D]">
             Как считается?
@@ -209,7 +209,7 @@ export default async function Home() {
                     <h3 className="font-display line-clamp-1 text-lg font-black text-white transition group-hover:text-[#FF6A00]">
                       {s.name}
                     </h3>
-                    <p className="mt-1 truncate font-mono text-xs text-[#6B7268]">
+                    <p className="mt-1 truncate font-mono text-xs text-[#9A9186]">
                       {s.address}:{s.port} · {s.map || "-"} · {s.game_mode || "-"}
                     </p>
                   </div>
@@ -217,29 +217,29 @@ export default async function Home() {
                 <div className="p-4">
                   <div className="grid grid-cols-4 gap-2 border-b border-white/10 pb-4">
                     <div>
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#6B7268]">Рейтинг</p>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#9A9186]">Рейтинг</p>
                       <p className="truncate font-mono text-sm font-bold text-[#FF6A00]">{s.activity_score || s.rating || 0}</p>
                     </div>
                     <div>
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#6B7268]">Игроки</p>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#9A9186]">Игроки</p>
                       <p className="truncate font-mono text-sm font-bold text-white">
                         {s.current_players || s.players || 0}/{s.max_players || s.maxPlayers || 0}
                       </p>
                     </div>
                     <div>
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#6B7268]">Пинг</p>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#9A9186]">Пинг</p>
                       <p className="truncate font-mono text-sm font-bold text-white">
-                        {s.ping_ms || s.ping == null ? "-" : `${s.ping_ms || s.ping} мс`}
+                        {(s.ping_ms ?? s.ping) == null ? "-" : `${s.ping_ms ?? s.ping} мс`}
                       </p>
                     </div>
                     <div>
-                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#6B7268]">Голоса</p>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#9A9186]">Голоса</p>
                       <p className="truncate font-mono text-sm font-bold text-[#FFB020]">{s.votes || 0}</p>
                     </div>
                   </div>
                   <div className="mt-4">
                     <div className="mb-2 flex items-center justify-between text-xs">
-                      <span className="text-xs font-bold uppercase tracking-wide text-[#6B7268]">Заполненность</span>
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#9A9186]">Заполненность</span>
                       <span className="font-mono font-bold text-[#FF6A00]">
                         {Math.round(((s.current_players || s.players || 0) / (s.max_players || s.maxPlayers || 1)) * 100)}%
                       </span>
@@ -261,7 +261,7 @@ export default async function Home() {
       </section>
       <section className="mx-auto max-w-[1400px] px-4 pb-24 sm:px-6">
         <div className="gp-glow relative overflow-hidden rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#0A0A0B] via-[#121214] to-[#0A0A0B] px-6 py-14 text-center sm:px-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.16),transparent_45%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,176,32,0.16),transparent_45%)]" />
           <div className="relative">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">GAMEPORT PRO</p>
             <h2 className="mt-3 font-display text-3xl font-black sm:text-4xl">
