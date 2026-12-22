@@ -1,31 +1,36 @@
-.archive
-workers
-packages/worker
-packages/db/migrate.ts
-packages/db/doctor.ts
-packages/db/src/seed
-packages/db/src/covers.ts
-packages/db/src/import.ts
-packages/db/clean-seed.cjs
-packages/db/count-servers.cjs
-packages/db/count-snapshots.cjs
-packages/db/verify-monitoring.cjs
-packages/db/sample-addr.cjs
-docker-compose.yml
-Dockerfile
+# Root-only folders not needed in the deployed runtime build
+/docs
+/workers
+/logs
+/scripts
+/tests
+/e2e
+/.archive
+/.gameport-backups
+# Dev-only DB tooling (explicit paths, safe)
+/packages/db/migrate.ts
+/packages/db/doctor.ts
+/packages/db/src/seed
+/packages/db/src/covers.ts
+/packages/db/src/import.ts
+/packages/db/clean-seed.cjs
+/packages/db/count-servers.cjs
+/packages/db/count-snapshots.cjs
+/packages/db/verify-monitoring.cjs
+/packages/db/sample-addr.cjs
+/packages/worker
+# Infra / local-only files (root)
+/docker-compose.yml
+/Dockerfile
+# Global artifacts by extension (match anywhere, never source code)
 *.log
-.env
-.env.local
-.gameport-backups
-logs
-docs
-scripts
-tests
-e2e
-.gameport-backups/
-.archive/
-logs/
-.env.production.local
 *.bak
 *.disabled
+*.tmp
+*.proposed
+*.raw
+*.tsbuildinfo
 typecheck-errors.log
+gameport-codemod-report*.json
+# Env / secrets everywhere
+.env*
