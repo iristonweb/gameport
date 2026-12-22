@@ -15,7 +15,7 @@ type Srv = {
 
 export async function GET(req: NextRequest) {
   const reqIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!(await rateLimit("api:v1.1:api:v1:1:search:" + sha256(reqIp), 120, 60000))) {
+  if (!(await rateLimit("api:v1.1:search:" + sha256(reqIp), 120, 60000))) {
     return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
   }
 

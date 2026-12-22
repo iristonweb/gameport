@@ -1,8 +1,9 @@
 # GAMEPORT REST API inventory (generated)
 
-Generated: 2026-12-21T22:57:55.797Z
+Generated: 2026-12-22T14:48:26.612Z
 
 Source of truth. Generated from real files under `app/api/**/route.ts`.
+Gap rules are deliberately strict: a route counts as protected only if the signal is present in that route file.
 
 ## Authentication
 
@@ -24,16 +25,20 @@ Limits on guarded public reads:
 - valid key: 1000 requests/min per server key
 - invalid key: 401 INVALID_API_KEY
 
+Internal routes (`/api/v1.1/deploy`, cron) require `x-cron-secret` or `Authorization: Bearer <CRON_SECRET>`.
+`/api/v1.1/webhooks/robokassa` is protected by the Robokassa MD5 signature protocol (`SignatureValue` + amount check + `timingSafeEqual`).
+
 ## Signals
 
+- `disabled` = intentional 410 stub, no side effects, not counted as a gap
 - `session` = Steam/local session guard
 - `apikey` = API key verification signal
 - `key-tier` = public read guard with anonymous/keyed limits
-- `secret` = shared secret / HMAC / worker secret signal
-- `hmac` = signature-related code signal
+- `signature` = provider or HMAC signature verification
+- `secret` = shared secret (CRON_SECRET / WORKER_SHARED_SECRET / diag)
 - `anon:N/min` = anonymous IP throttle
 - `brute:N/min` = credential brute-force throttle
-- `rate` = existing custom rate limit
+- `rate` = pre-existing custom rate limit in this route
 - `zod` = validated body/query
 
 | Methods | Path | Signals |
@@ -51,7 +56,7 @@ Limits on guarded public reads:
 | GET, POST | `/api/auth/logout` | public |
 | GET | `/api/auth/steam/callback` | session |
 | GET | `/api/auth/steam/login` | public |
-| GET | `/api/auth/telegram/callback` | session, hmac |
+| GET | `/api/auth/telegram/callback` | session |
 | GET, POST | `/api/cron/daily-refresh` | secret |
 | GET | `/api/cron/poll-servers` | secret |
 | GET | `/api/cron/refresh-cache` | secret |
@@ -61,12 +66,12 @@ Limits on guarded public reads:
 | GET | `/api/health` | public |
 | POST | `/api/v1.1/auth/login` | rate, zod |
 | POST | `/api/v1.1/auth/register` | rate, zod |
-| GET | `/api/v1.1/deploy` | public |
+| GET | `/api/v1.1/deploy` | secret |
 | GET | `/api/v1.1/diag/a2s` | secret, rate, zod |
 | GET | `/api/v1.1/games` | key-tier |
 | GET | `/api/v1.1/health` | key-tier |
 | GET, PATCH | `/api/v1.1/me` | session, rate, zod |
-| GET, POST, PUT, PATCH, DELETE | `/api/v1.1/me/avatar` | public |
+| GET, POST, PUT, PATCH, DELETE | `/api/v1.1/me/avatar` | disabled |
 | POST | `/api/v1.1/me/email` | session, rate, zod |
 | POST | `/api/v1.1/me/password` | session, rate, zod |
 | POST | `/api/v1.1/me/social/bonus/check` | rate, zod |
@@ -95,7 +100,7 @@ Limits on guarded public reads:
 | GET | `/api/v1.1/shop/payments` | session, anon:120/min |
 | GET, POST, DELETE | `/api/v1.1/shop/products` | session, anon:120/min, zod |
 | GET | `/api/v1.1/wallet` | session, anon:120/min |
-| POST | `/api/v1.1/webhooks/robokassa` | public |
+| POST | `/api/v1.1/webhooks/robokassa` | signature |
 | POST | `/api/v1/giveaways/[id]/enter` | session, rate, zod |
 | GET | `/api/v1/me/role` | session |
 | PATCH | `/api/v1/premium/autovote` | zod |
@@ -110,21 +115,16 @@ Limits on guarded public reads:
 ### Public GET without throttle or key tier
 - none
 
-### Auth/me mutation without session or brute-force throttle
-- `/api/v1.1/auth/login` (POST)
-- `/api/v1.1/auth/register` (POST)
-- `/api/v1.1/me/avatar` (GET, POST, PUT, PATCH, DELETE)
-- `/api/v1.1/me/social/bonus/check` (POST)
+### Auth/me mutation without session or throttle
+- none
 
-### Internal routes without session/apikey/secret/hmac/rate signal
-- `/api/v1.1/deploy` (GET)
-- `/api/v1.1/webhooks/robokassa` (POST)
+### Internal routes without session/apikey/secret/signature/rate
+- none
 
-## Known dead parallel topology
+## Parallel topology debt
 
-Root `lib/` and `components/` are still tracked. Two live imports remain:
-
+Root `lib/` and `components/` are still tracked. Real imports from live code:
 - `app/blog/[slug]/page.tsx` -> `components/gameport/SanitizedHtml`
 - `tests/unit/db/dedupe.test.ts` -> `lib/db/dedupe`
 
-They must be moved to `src/` before the root directories can be purged.
+Until these are moved into `src/`, the root directories cannot be purged.
