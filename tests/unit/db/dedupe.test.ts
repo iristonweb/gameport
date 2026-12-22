@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { dedupeByAddressPort, chunk } from '../../../lib/db/dedupe';
+﻿import { describe, it, expect } from 'vitest';
+import { dedupeByAddressPort, chunk } from '../../../src/lib/db/dedupe';
 describe('dedupeByAddressPort', () => {
   it('removes duplicates by normalized address and port', () => {
     const input = [

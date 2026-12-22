@@ -1,5 +1,5 @@
-export const dynamic = "force-dynamic";
-import { SanitizedHtml } from '../../../components/gameport/SanitizedHtml';
+﻿export const dynamic = "force-dynamic";
+import { SanitizedHtml } from '@/components/gameport/SanitizedHtml';
 import { db } from "../../../packages/db/src/client";
 import { blogPosts } from "../../../packages/db/src/schema";
 import { eq } from "drizzle-orm";
