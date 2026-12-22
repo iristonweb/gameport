@@ -47,12 +47,12 @@ export default async function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{
             backgroundImage:
-              "linear-gradient(90deg, rgba(10,10,11,0.90) 0%, rgba(10,10,11,0.68) 45%, rgba(10,10,11,0.40) 100%), url('/hero-survival.png'), linear-gradient(135deg,#1A1208 0%,#121214 55%,#0A0A0B 100%)",
+              "linear-gradient(90deg, rgba(10,10,11,0.88) 0%, rgba(10,10,11,0.55) 48%, rgba(10,10,11,0.12) 100%), url('/hero-survival.png'), linear-gradient(135deg,#1A1208 0%,#121214 55%,#0A0A0B 100%)",
           }}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(255,106,0,0.16),transparent_55%)]" />
         <div className="relative mx-auto max-w-[1400px] px-4 py-20 sm:px-6 lg:py-28">
-          <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="max-w-3xl">
             <div>
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#FF6A00]/30 bg-[#FF6A00]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[#FF6A00]">
                 <span className="relative flex h-2 w-2">
@@ -62,12 +62,12 @@ export default async function Home() {
                 Живой мониторинг
               </div>
               <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-                Найди свою
+                Костёр уже горит.
                 <br />
-                <span className="text-[#FF6A00]">точку сбора.</span>
+                <span className="text-[#FF6A00]">Осталось найти своих.</span>
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#9AA3AF] sm:text-lg">
-                Реальные серверы Rust, DayZ, CS2 и других игр. Онлайн, пинг, голоса и рейтинг - без подмены данных.
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#B8AFA4] sm:text-lg">
+                Честный мониторинг серверов Rust, DayZ, CS2 и ещё 50 миров: реальный онлайн, пинг и история без подмен. Место у огня найдётся каждому - выбирай мир и возвращайся к своим.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
@@ -80,24 +80,27 @@ export default async function Home() {
                   href="/games"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/15 bg-white/5 px-6 text-sm font-bold text-white transition hover:border-[#FF6A00]/40 hover:bg-white/10"
                 >
-                  Каталог игр
+                  Выбрать мир
                 </a>
               </div>
+              <div data-hero-stats="pill" className="mt-8 inline-flex flex-wrap items-center gap-x-5 gap-y-3 rounded-full border border-white/10 bg-black/30 px-6 py-3 backdrop-blur-md">
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-xl font-black text-white"><LiveNumber value={Number(stats.total_servers || 0)} intro /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A9186]">серверов</span>
+                </span>
+                <span className="h-4 w-px bg-white/15" />
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-xl font-black text-[#FF6A00]"><LiveNumber value={Number(stats.total_players || 0)} intro /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A9186]">игроков онлайн</span>
+                </span>
+                <span className="h-4 w-px bg-white/15" />
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-xl font-black text-[#FF8A3D]"><LiveNumber value={Number(stats.active_servers || 0)} intro /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A9186]">активных</span>
+                </span>
+              </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-white"><LiveNumber value={Number(stats.total_servers || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Серверов в каталоге</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#FF6A00]"><LiveNumber value={Number(stats.total_players || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Игроков онлайн</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#121214]/80 p-5 backdrop-blur">
-                <p className="font-display text-3xl font-black text-[#FF8A3D]"><LiveNumber value={Number(stats.active_servers || 0)} intro /></p>
-                <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[#9A9186]">Активных</p>
-              </div>
-            </div>
+
           </div>
         </div>
       </section>
