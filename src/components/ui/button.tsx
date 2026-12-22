@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        survival: "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white hover:from-emerald-400 hover:to-emerald-500 shadow-[0_0_40px_-8px_rgba(16,185,129,0.4)]",
+        survival: "bg-gradient-to-br from-[#FF6A00] to-[#FF8A3D] text-black hover:from-[#FF8A3D] hover:to-[#FFB020] shadow-[0_0_40px_-8px_rgba(255,106,0,0.4)]",
         amber: "bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 hover:from-amber-400 hover:to-amber-500 shadow-[0_0_40px_-8px_rgba(245,158,11,0.4)]",
       },
       size: {
