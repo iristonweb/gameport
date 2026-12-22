@@ -41,14 +41,14 @@ export default function GiveawayCard({ g, loggedIn }: { g: GW; loggedIn: boolean
     <article className="card-shadow flex flex-col rounded-lg border border-white/10 bg-[#121214] p-5 transition-transform hover:-translate-y-0.5">
       <div className="flex items-center justify-between">
         <span className="label">{active ? "активный" : "завершён"}</span>
-        <span className="flex items-center gap-1 text-xs text-[#6B7268]"><Users className="h-3.5 w-3.5" /> {g.participants.toLocaleString("ru-RU")}</span>
+        <span className="flex items-center gap-1 text-xs text-[#9A9186]"><Users className="h-3.5 w-3.5" /> {g.participants.toLocaleString("ru-RU")}</span>
       </div>
       <h3 className="font-display mt-4 text-2xl font-bold leading-tight">{g.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-[#6B7268]">{g.prize}</p>
+      <p className="mt-2 text-sm leading-relaxed text-[#9A9186]">{g.prize}</p>
       <div className="mt-auto pt-5">
         <div className="mb-3 flex items-end justify-between">
           <p className="label">{active ? "до итогов" : "итоги подведены"}</p>
-          <p className={`font-mono text-lg font-bold tabular-nums ${active ? "text-[#0A0A0B]" : "text-[#6B7268]"}`}>{left}</p>
+          <p className={`font-mono text-lg font-bold tabular-nums ${active ? "text-[#0A0A0B]" : "text-[#9A9186]"}`}>{left}</p>
         </div>
         <div className="h-1 w-full overflow-hidden rounded-full bg-[#17171A]">
           <div className={`h-full rounded-full transition-all ${active ? "w-2/3 bg-[#FFB020]" : "w-full bg-white/10"}`} />
@@ -61,7 +61,7 @@ export default function GiveawayCard({ g, loggedIn }: { g: GW; loggedIn: boolean
               ? "bg-[#FFB020] text-[#0A0A0B]"
               : active
                 ? "bg-[#121214] text-white hover:bg-[#17171A]"
-                : "cursor-default bg-white/5 text-[#6B7268]"
+                : "cursor-default bg-white/5 text-[#9A9186]"
           }`}
         >
           {state === "joined" ? (<><Check className="h-4 w-4" /> Ты в розыгрыше</>) :

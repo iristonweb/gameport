@@ -39,19 +39,19 @@ export default async function ProjectsPage() {
                     <h3 className="font-display truncate text-lg font-bold text-white">{p.name}</h3>
                     {p.verified && <Shield className="h-4 w-4 shrink-0 text-[#FF6A00]" />}
                   </div>
-                  <p className="label mt-0.5 text-[#6B7268]">{p.verified ? "проверенный проект" : "на модерации"}</p>
+                  <p className="label mt-0.5 text-[#9A9186]">{p.verified ? "проверенный проект" : "на модерации"}</p>
                 </div>
                 <div className="hidden items-center gap-6 sm:flex">
                   <div className="text-right">
                     <p className="font-mono text-sm font-bold text-white">{p.servers}</p>
-                    <p className="label text-[#6B7268]">серверов</p>
+                    <p className="label text-[#9A9186]">серверов</p>
                   </div>
                   <div className="text-right">
                     <p className="flex items-center gap-1 font-mono text-sm font-bold text-white"><Trophy className="h-3 w-3 text-[#FFB020]" />{p.votes}</p>
-                    <p className="label text-[#6B7268]">голосов</p>
+                    <p className="label text-[#9A9186]">голосов</p>
                   </div>
                 </div>
-                <ServerIcon className="h-4 w-4 shrink-0 text-[#6B7268]" />
+                <ServerIcon className="h-4 w-4 shrink-0 text-[#9A9186]" />
               </Link>
             ))}
           </div>

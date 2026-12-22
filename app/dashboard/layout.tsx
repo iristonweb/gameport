@@ -42,7 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           : tier !== "free"
             ? tier.toUpperCase()
             : "USER";
-  const badgeColor = role === "admin" || role === "owner" ? "#FF6A00" : tier !== "free" ? "#FF6A00" : "#6B7268";
+  const badgeColor = role === "admin" || role === "owner" ? "#FF6A00" : tier !== "free" ? "#FF6A00" : "#9A9186";
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:py-10">
       <div className="hairline mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 sm:mb-8">
@@ -62,7 +62,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           >
             {badge}
           </span>
-          <p className="hidden label text-[#6B7268] sm:block">STEAM {user.steamId}</p>
+          <p className="hidden label text-[#9A9186] sm:block">STEAM {user.steamId}</p>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr] lg:gap-8">

@@ -38,7 +38,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
               <Link href={`/servers/${s.id}`} className="font-display block truncate text-base font-bold text-white transition hover:text-[#FF6A00]">
                 {s.name}
               </Link>
-              <p className="label mt-0.5 truncate text-[#6B7268]">{s.game} · {s.map}</p>
+              <p className="label mt-0.5 truncate text-[#9A9186]">{s.game} · {s.map}</p>
             </div>
             {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="shrink-0 rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">боты?</span>}
 {s.vip && <Crown className="h-4 w-4 shrink-0 text-[#FFB020]" />}
@@ -54,8 +54,8 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
         return (
           <div className="w-32">
             <p className="mb-1 font-mono text-xs text-white">
-              <span className={s.online ? "text-[#FF8A3D]" : "text-[#6B7268]"}>{s.players}</span>
-              <span className="text-[#6B7268]">/{s.maxPlayers}</span>
+              <span className={s.online ? "text-[#FF8A3D]" : "text-[#9A9186]"}>{s.players}</span>
+              <span className="text-[#9A9186]">/{s.maxPlayers}</span>
             </p>
             <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D] transition-all" style={{ width: `${pct}%` }} />
@@ -69,7 +69,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       accessorKey: "ping", header: "Пинг",
       cell: (info: CellContext<ServerRow, unknown>) => {
         const v = info.row.original.ping;
-        if (v == null) return <span className="font-mono text-sm text-[#6B7268]">-</span>;
+        if (v == null) return <span className="font-mono text-sm text-[#9A9186]">-</span>;
         const cls = v < 40 ? "text-[#FF8A3D]" : v < 80 ? "text-[#FFB020]" : "text-[#FF6A00]";
         return <span className={`font-mono text-sm ${cls}`}>{v} мс</span>;
       },
@@ -122,7 +122,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
           </p>
           <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Проверенные<br /><span className="text-[#FF6A00]">сигналы</span></h1>
         </div>
-        <p className="label hidden text-[#6B7268] md:block">Проверки каждые 5 минут · сортировка по активности</p>
+        <p className="label hidden text-[#9A9186] md:block">Проверки каждые 5 минут · сортировка по активности</p>
       </div>
       {state === "error" && (
         <div className="mb-8 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-6">
@@ -172,8 +172,8 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       )}
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-3">
         <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
-          <Search className="h-4 w-4 text-[#6B7268]" />
-          <input value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Игра, название, карта…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#6B7268]" />
+          <Search className="h-4 w-4 text-[#9A9186]" />
+          <input value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Игра, название, карта…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#9A9186]" />
         </div>
         <div className="flex flex-wrap gap-2">
           {games.map((g) => (
@@ -186,12 +186,12 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
       <div className="mb-3 flex justify-end"><LiveRefresh /></div>
         <div className="mb-4 flex items-center justify-between">
         <p className="label text-[#9AA3AF]">Найдено: {filtered.length} / {rows.length}</p>
-        <p className="label text-[#6B7268]">Нет ответа - нет данных (без подмены)</p>
+        <p className="label text-[#9A9186]">Нет ответа - нет данных (без подмены)</p>
       </div>
       {state === "empty" && (
         <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
           <p className="font-display text-2xl font-black text-white">В каталоге пока нет серверов</p>
-          <p className="label mt-2 text-[#6B7268]">Мониторинг ещё не наполнен. Игроки могут смотреть игры, владельцы - добавить сервер.</p>
+          <p className="label mt-2 text-[#9A9186]">Мониторинг ещё не наполнен. Игроки могут смотреть игры, владельцы - добавить сервер.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/games" className="inline-flex min-h-[44px] items-center rounded-md bg-[#FF6A00] px-5 py-2.5 text-base font-black text-black hover:bg-[#FF8A3D]">Смотреть игры</Link>
             <Link href="/dashboard/add-server" className="inline-flex min-h-[44px] items-center rounded-md border border-white/15 bg-white/5 px-5 py-2.5 text-base font-bold text-white hover:border-[#FF6A00]/50">Я владелец: добавить сервер</Link>
@@ -224,7 +224,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
           )}          {filtered.length === 0 && (
             <div className="px-5 py-16 text-center">
               <p className="font-display text-2xl font-black text-white">Сигнал не найден</p>
-              <p className="label mt-2 text-[#6B7268]">Измени параметры поиска</p>
+              <p className="label mt-2 text-[#9A9186]">Измени параметры поиска</p>
             </div>
           )}
         </div>

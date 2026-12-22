@@ -36,7 +36,7 @@ export default function StatCard({ iconName, label, value, hint, accent = "#FF6A
       ) : null}
       <p className="label mb-1 text-[#9AA3AF]">{label}</p>
       <p className="font-display text-3xl font-black text-white">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-[#6B7268]">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-[#9A9186]">{hint}</p> : null}
     </motion.div>
   );
 }

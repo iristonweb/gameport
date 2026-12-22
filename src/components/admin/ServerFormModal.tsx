@@ -13,7 +13,7 @@ export default function ServerFormModal({ open, onClose, games, server, onSave }
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-white/10 bg-[#121214] p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-6 flex items-center justify-between">
           <h2 className="font-display text-2xl font-black text-white">{server ? "Редактировать" : "Добавить"} сервер</h2>
-          <button onClick={onClose} className="rounded-lg p-2 text-[#6B7268] hover:bg-white/5 hover:text-white"><X className="h-5 w-5" /></button>
+          <button onClick={onClose} className="rounded-lg p-2 text-[#9A9186] hover:bg-white/5 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-4">
           <select value={form.gameId} onChange={(e) => setForm({ ...form, gameId: e.target.value })} className="w-full rounded-md border border-white/10 bg-[#17171A] px-3 py-2.5 text-white outline-none focus:border-[#FF6A00]">

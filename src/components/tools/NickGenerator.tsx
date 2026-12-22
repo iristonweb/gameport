@@ -31,7 +31,7 @@ export default function NickGenerator() {
           <li key={n}>
             <button onClick={() => copy(n)} className="flex w-full items-center justify-between rounded-md border border-white/10 bg-[#121214]/60 px-3 py-2 font-mono text-sm transition-colors hover:border-[#FF6A00]">
               <span>{n}</span>
-              {copied === n ? <Check className="h-4 w-4 text-[#FF8A3D]" /> : <Copy className="h-4 w-4 text-[#6B7268]" />}
+              {copied === n ? <Check className="h-4 w-4 text-[#FF8A3D]" /> : <Copy className="h-4 w-4 text-[#9A9186]" />}
             </button>
           </li>
         ))}

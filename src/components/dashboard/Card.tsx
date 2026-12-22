@@ -44,7 +44,7 @@ export function SectionCard(p: SectionProps) {
 }
 export function EmptyState(p: EmptyProps) {
   const Icon = p.icon;
-  const accent = p.accent || "#6B7268";
+  const accent = p.accent || "#9A9186";
   return (
     <div className={cx("grid place-items-center rounded-xl border border-dashed border-white/15 bg-[#0F1113] px-6 py-12 text-center", p.className)}>
       {Icon ? (

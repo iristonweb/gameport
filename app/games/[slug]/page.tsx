@@ -43,11 +43,11 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         <div className="grid grid-cols-1 gap-4">
           {g.servers.map((s) => (
             <Link key={s.id} href={`/servers/${s.id}`} className="card-shadow flex items-center gap-6 rounded-lg border border-white/10 bg-[#121214] p-5 hover:bg-[#121214]/60">
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${s.status === "online" ? "bg-[#FFB020]" : "bg-[#6B7268]/40"}`} />
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${s.status === "online" ? "bg-[#FFB020]" : "bg-[#9A9186]/40"}`} />
               <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><h3 className="font-display truncate text-lg font-bold">{s.name}</h3>{s.isVip && <span className="rounded bg-[#FFB020] px-1.5 py-0.5 text-[10px] font-bold text-[#0A0A0B]">VIP</span>}</div><p className="label mt-0.5">{s.map ?? "-"} · {s.gameMode ?? "-"}</p></div>
-              <div className="w-32 shrink-0"><p className="font-mono text-sm font-semibold">{s.currentPlayers ?? 0}<span className="text-[#6B7268]">/{s.maxPlayers ?? 0}</span></p><div className="mt-1 h-1 w-full rounded-full bg-white/10"><div className="h-full rounded-full bg-[#121214]" style={{ width: `${s.maxPlayers ? ((s.currentPlayers ?? 0) / s.maxPlayers) * 100 : 0}%` }} /></div></div>
+              <div className="w-32 shrink-0"><p className="font-mono text-sm font-semibold">{s.currentPlayers ?? 0}<span className="text-[#9A9186]">/{s.maxPlayers ?? 0}</span></p><div className="mt-1 h-1 w-full rounded-full bg-white/10"><div className="h-full rounded-full bg-[#121214]" style={{ width: `${s.maxPlayers ? ((s.currentPlayers ?? 0) / s.maxPlayers) * 100 : 0}%` }} /></div></div>
               <div className="hidden w-24 shrink-0 text-right md:block"><p className="label">Голоса</p><p className="font-mono text-sm font-bold">{s.votes ?? 0}</p></div>
-              <div className="hidden w-32 shrink-0 font-mono text-xs text-[#6B7268] lg:block">{s.address}:{s.port}</div>
+              <div className="hidden w-32 shrink-0 font-mono text-xs text-[#9A9186] lg:block">{s.address}:{s.port}</div>
             </Link>
           ))}
           {g.servers.length === 0 && <div className="rounded-lg border border-dashed border-[white]/20 p-16 text-center"><p className="font-display text-2xl font-bold">Пока нет сигналов</p><p className="label mt-2">Запусти pnpm db:import</p></div>}

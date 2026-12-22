@@ -74,12 +74,12 @@ function RailBody({ open, user, pathname, onNavigate }: { open: boolean; user: a
       >
         <Search className="h-4 w-4 shrink-0" />
         {open && <span className="text-sm">Поиск…</span>}
-        {open && <span className="ml-auto font-mono text-[10px] text-[#6B7268]">Ctrl K</span>}
+        {open && <span className="ml-auto font-mono text-[10px] text-[#9A9186]">Ctrl K</span>}
       </button>
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
         {groups.map((g) => (
           <div key={g} className="mb-3">
-            {open && <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B7268]">{g}</p>}
+            {open && <p className="mb-1 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A9186]">{g}</p>}
             <div className="space-y-1">
               {ITEMS.filter((i) => i.group === g).map((i) => {
                 const active = isActive(pathname, i.href);

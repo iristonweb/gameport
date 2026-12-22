@@ -16,7 +16,7 @@ export default function GlobalError({
             Это production Server Component error. Digest ниже помогает найти точное место в логах Vercel.
           </p>
           {error.digest && (
-            <p className="label mt-6 text-[#6B7268]">digest: {error.digest}</p>
+            <p className="label mt-6 text-[#9A9186]">digest: {error.digest}</p>
           )}
           <button
             onClick={reset}

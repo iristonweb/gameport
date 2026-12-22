@@ -75,20 +75,20 @@ export default function GlobalSearch() {
               <Search className="h-5 w-5 shrink-0 text-[#FF6A00]" />
               <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)}
                 placeholder="Сервер, игра или IP…"
-                className="h-14 w-full bg-transparent text-base text-white outline-none placeholder:text-[#6B7268]" />
-              <span className="hidden shrink-0 font-mono text-[10px] text-[#6B7268] sm:block">ESC</span>
+                className="h-14 w-full bg-transparent text-base text-white outline-none placeholder:text-[#9A9186]" />
+              <span className="hidden shrink-0 font-mono text-[10px] text-[#9A9186] sm:block">ESC</span>
               <button onClick={() => setOpen(false)} aria-label="Закрыть" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#9AA3AF] hover:bg-white/5 hover:text-white">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="grid max-h-[62vh] grid-cols-1 md:grid-cols-[1fr_280px]">
               <div className="overflow-y-auto p-2">
-                {q.trim().length < 2 && <p className="px-3 py-8 text-center text-sm text-[#6B7268]">Введите минимум 2 символа. Стрелки - выбор, Enter - открыть.</p>}
+                {q.trim().length < 2 && <p className="px-3 py-8 text-center text-sm text-[#9A9186]">Введите минимум 2 символа. Стрелки - выбор, Enter - открыть.</p>}
                 {loading && <p className="px-3 py-8 text-center text-sm text-[#9AA3AF]">Ищем…</p>}
                 {!loading && q.trim().length >= 2 && rows.length === 0 && (
-                  <p className="px-3 py-8 text-center text-sm text-[#6B7268]">Ничего не найдено по «{q}».</p>
+                  <p className="px-3 py-8 text-center text-sm text-[#9A9186]">Ничего не найдено по «{q}».</p>
                 )}
-                {!loading && games.length > 0 && <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B7268]">Игры</p>}
+                {!loading && games.length > 0 && <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A9186]">Игры</p>}
                 {rows.map((r, i) => {
                   const on = i === idx;
                   const isGame = r.kind === "game";
@@ -104,13 +104,13 @@ export default function GlobalSearch() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className={"block truncate text-sm font-semibold " + (on ? "text-[#FF6A00]" : "text-white")}>{title}</span>
-                        <span className="block truncate font-mono text-[11px] text-[#6B7268]">{sub}</span>
+                        <span className="block truncate font-mono text-[11px] text-[#9A9186]">{sub}</span>
                       </span>
                       {!isGame && r.s.suspect && (
                         <span title="Аномальный онлайн - возможен бот-фарм, в рейтинг не входит" className="shrink-0 rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">боты?</span>
                       )}
                       {!isGame && (
-                        <span className={"shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase " + (r.s.status === "online" ? "bg-[#FF6A00]/15 text-[#FF6A00]" : "bg-white/5 text-[#6B7268]")}>
+                        <span className={"shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase " + (r.s.status === "online" ? "bg-[#FF6A00]/15 text-[#FF6A00]" : "bg-white/5 text-[#9A9186]")}>
                           {r.s.status === "online" ? "on" : "off"}
                         </span>
                       )}
@@ -119,7 +119,7 @@ export default function GlobalSearch() {
                 })}
               </div>
               <aside className="hidden border-l border-white/10 bg-[#121214] md:block">
-                {!active && <p className="p-5 text-xs text-[#6B7268]">Выберите результат - здесь появится превью.</p>}
+                {!active && <p className="p-5 text-xs text-[#9A9186]">Выберите результат - здесь появится превью.</p>}
                 {active?.kind === "game" && (
                   <div>
                     <div className="aspect-[16/9] w-full overflow-hidden bg-white/5">
@@ -129,8 +129,8 @@ export default function GlobalSearch() {
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">Игра</p>
                       <p className="font-display mt-1 text-lg font-black text-white">{active.g.name}</p>
                       <div className="mt-3 space-y-1.5 text-sm">
-                        <p className="flex items-center justify-between"><span className="text-[#6B7268]">Серверов</span><span className="font-mono text-white">{fmt(active.g.server_count)}</span></p>
-                        <p className="flex items-center justify-between"><span className="text-[#6B7268]">Игроков</span><span className="font-mono text-[#FF6A00]">{fmt(active.g.total_players)}</span></p>
+                        <p className="flex items-center justify-between"><span className="text-[#9A9186]">Серверов</span><span className="font-mono text-white">{fmt(active.g.server_count)}</span></p>
+                        <p className="flex items-center justify-between"><span className="text-[#9A9186]">Игроков</span><span className="font-mono text-[#FF6A00]">{fmt(active.g.total_players)}</span></p>
                       </div>
                     </div>
                   </div>
@@ -145,13 +145,13 @@ export default function GlobalSearch() {
                     <div className="p-4">
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6A00]">{active.s.game_name ?? "Сервер"}</p>
                       <p className="mt-1 line-clamp-2 text-sm font-bold text-white">{active.s.name}</p>
-                      <p className="mt-1 font-mono text-[11px] text-[#6B7268]">{active.s.address}:{active.s.port}</p>
+                      <p className="mt-1 font-mono text-[11px] text-[#9A9186]">{active.s.address}:{active.s.port}</p>
                       {active.s.suspect && <p className="mt-2 rounded border border-[#FFB020]/30 bg-[#FFB020]/10 px-2 py-1 text-[11px] text-[#FFB020]">Аномальный онлайн: возможен бот-фарм. В общий рейтинг и статистику не входит.</p>}
                       <div className="mt-3 space-y-1.5 text-sm">
-                        <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#6B7268]"><Users className="h-3.5 w-3.5" />Игроки</span><span className="font-mono text-white">{active.s.players}/{active.s.max_players}</span></p>
-                        <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#6B7268]"><Wifi className="h-3.5 w-3.5" />Пинг</span><span className="font-mono text-white">{active.s.ping == null ? "-" : active.s.ping + " мс"}</span></p>
-                        <p className="flex items-center justify-between"><span className="text-[#6B7268]">Карта</span><span className="truncate font-mono text-xs text-white">{active.s.map ?? "-"}</span></p>
-                        <p className="flex items-center justify-between"><span className="text-[#6B7268]">Голоса</span><span className="font-mono text-[#FFB020]">{fmt(active.s.votes)}</span></p>
+                        <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#9A9186]"><Users className="h-3.5 w-3.5" />Игроки</span><span className="font-mono text-white">{active.s.players}/{active.s.max_players}</span></p>
+                        <p className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-[#9A9186]"><Wifi className="h-3.5 w-3.5" />Пинг</span><span className="font-mono text-white">{active.s.ping == null ? "-" : active.s.ping + " мс"}</span></p>
+                        <p className="flex items-center justify-between"><span className="text-[#9A9186]">Карта</span><span className="truncate font-mono text-xs text-white">{active.s.map ?? "-"}</span></p>
+                        <p className="flex items-center justify-between"><span className="text-[#9A9186]">Голоса</span><span className="font-mono text-[#FFB020]">{fmt(active.s.votes)}</span></p>
                       </div>
                     </div>
                   </div>

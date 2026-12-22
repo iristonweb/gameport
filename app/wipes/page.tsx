@@ -41,7 +41,7 @@ export default async function WipesPage() {
   if (items.length === 0) {
     return (
       <div data-wipes-state="empty" className="mx-auto max-w-[1400px] px-6 py-20 text-center">
-        <CalendarClock className="mx-auto h-8 w-8 text-[#6B7268]" />
+        <CalendarClock className="mx-auto h-8 w-8 text-[#9A9186]" />
         <p className="font-display mt-4 text-2xl font-black text-white">Расписание вайпов пока пустое</p>
         <p className="mx-auto mt-2 max-w-xl text-sm text-[#9AA3AF]">
           GAMEPORT показывает только даты, которые владельцы серверов указывают публично. Как только такие данные появятся, календарь заполнится автоматически.
@@ -55,7 +55,7 @@ export default async function WipesPage() {
         <div>
           <p className="label mb-2 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-[#FF6A00]" /> Расписание / чистые старты</p>
           <h1 className="font-display text-5xl font-bold md:text-6xl">Календарь вайпов</h1>
-          <p className="mt-3 max-w-xl text-sm text-[#6B7268]">
+          <p className="mt-3 max-w-xl text-sm text-[#9A9186]">
             Собрали официальные даты вайпов из проектов. Даты обновляются владельцами серверов — добавь свой сервер, чтобы попасть в календарь.
           </p>
         </div>

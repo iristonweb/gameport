@@ -156,7 +156,7 @@ export default async function BillingPage() {
       <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
         <h2 className="mb-4 font-display text-lg font-black text-white">История операций</h2>
         {txns.length === 0 ? (
-          <p className="text-sm text-[#6B7268]">
+          <p className="text-sm text-[#9A9186]">
             Операций пока нет. Голосуй за серверы, участвуй в розыгрышах и получай кредиты.
           </p>
         ) : (
@@ -168,7 +168,7 @@ export default async function BillingPage() {
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-white">{txn.reason}</p>
-                  <p className="text-xs text-[#6B7268]">
+                  <p className="text-xs text-[#9A9186]">
                     {txn.createdAt.toLocaleString("ru-RU")}
                   </p>
                 </div>

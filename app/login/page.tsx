@@ -59,7 +59,7 @@ export default async function LoginPage({
           <div className="mt-6 sm:mt-8">
             <LoginButton next={next} label="Войти через Steam" className="w-full sm:w-auto" />
           </div>
-          <p className="label mt-6 text-[#6B7268] sm:mt-8">
+          <p className="label mt-6 text-[#9A9186] sm:mt-8">
             Продолжая, ты принимаешь{" "}
             <Link href="/terms" className="text-[#9AA3AF] transition hover:text-[#FF6A00]">
               правила

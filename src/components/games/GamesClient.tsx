@@ -33,8 +33,8 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
       )}
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-3">
         <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
-          <Search className="h-4 w-4 text-[#6B7268]" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setVisible(24); }} placeholder="Название игры…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#6B7268]" />
+          <Search className="h-4 w-4 text-[#9A9186]" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setVisible(24); }} placeholder="Название игры…" className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#9A9186]" />
         </div>
         <div className="flex flex-wrap gap-2">
           {genres.map((g) => (
@@ -48,7 +48,7 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
       {state === "empty" ? (
         <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
           <p className="font-display text-2xl font-black text-white">Каталог игр наполняется</p>
-          <p className="label mt-2 text-[#6B7268]">Запусти импорт игр, чтобы миры появились здесь</p>
+          <p className="label mt-2 text-[#9A9186]">Запусти импорт игр, чтобы миры появились здесь</p>
         </div>
       ) : (
         <>

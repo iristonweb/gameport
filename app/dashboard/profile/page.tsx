@@ -87,7 +87,7 @@ export default async function ProfilePage({
             <p className="mt-1 text-sm text-[#9AA3AF]">
               {steamBound ? "Steam привязан" : "Steam не привязан - часть функций портала недоступна"}
             </p>
-            <p className="mt-1 text-xs text-[#6B7268]">
+            <p className="mt-1 text-xs text-[#9A9186]">
               Аватар синхронизируется из Steam. Чтобы обновить его, измени аватар в Steam и нажми «Обновить данные Steam».
             </p>
           </div>

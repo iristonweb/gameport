@@ -16,16 +16,16 @@ export default function PluginsDocsPage() {
       <div className="hairline mb-8 pb-4">
         <p className="label mb-2 flex items-center gap-2"><Puzzle className="h-4 w-4 text-[#FFB020]" /> Интеграции / сторона сервера</p>
         <h1 className="font-display text-5xl font-bold">Плагины</h1>
-        <p className="mt-3 text-sm text-[#6B7268]">Серверные плагины связывают игру с мониторингом и автодонатом. Скачивание — из кабинета владельца после подтверждения сервера.</p>
+        <p className="mt-3 text-sm text-[#9A9186]">Серверные плагины связывают игру с мониторингом и автодонатом. Скачивание — из кабинета владельца после подтверждения сервера.</p>
       </div>
       <div className="space-y-4">
         {PLUGINS.map((p) => (
           <div key={p.name} className="card-shadow rounded-xl border border-white/10 bg-[#121214] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-2xl font-bold">{p.name}</h2>
-              <span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{p.game}</span>
+              <span className="rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#9A9186]">{p.game}</span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[#6B7268]">{p.desc}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#9A9186]">{p.desc}</p>
           </div>
         ))}
       </div>

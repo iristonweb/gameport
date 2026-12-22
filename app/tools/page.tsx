@@ -18,7 +18,7 @@ export default function ToolsPage() {
         <div>
           <p className="label mb-2 flex items-center gap-2"><Wrench className="h-4 w-4 text-[#FFB020]" /> Инструменты / выживальщику</p>
           <h1 className="font-display text-5xl font-bold md:text-6xl">Утилиты</h1>
-          <p className="mt-3 max-w-xl text-sm text-[#6B7268]">Всё работает прямо в браузере, без отправки данных. Новые инструменты добавляем по запросам из тикетов.</p>
+          <p className="mt-3 max-w-xl text-sm text-[#9A9186]">Всё работает прямо в браузере, без отправки данных. Новые инструменты добавляем по запросам из тикетов.</p>
         </div>
         <p className="label hidden md:block">{TOOLS.length} инструмента</p>
       </div>
@@ -29,9 +29,9 @@ export default function ToolsPage() {
               <div>
                 <p className="font-display text-lg font-bold text-[#FFB020]">{t.num}</p>
                 <h2 className="font-display mt-1 text-2xl font-bold">{t.title}</h2>
-                <p className="mt-2 text-sm text-[#6B7268]">{t.desc}</p>
+                <p className="mt-2 text-sm text-[#9A9186]">{t.desc}</p>
               </div>
-              <t.icon className="h-6 w-6 shrink-0 text-[#6B7268]" />
+              <t.icon className="h-6 w-6 shrink-0 text-[#9A9186]" />
             </div>
             <div className="flex-1 p-6 pt-4">{t.comp}</div>
           </section>

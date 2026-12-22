@@ -107,7 +107,7 @@ export default function ProfilePasswordForm({ hasLocalAccount }: Props) {
           {error}
         </p>
       )}
-      <p className="mt-3 text-xs text-[#6B7268]">
+      <p className="mt-3 text-xs text-[#9A9186]">
         После смены пароля все старые сессии будут завершены. Нужен повторный вход.
       </p>
       <button

@@ -61,13 +61,13 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
         <div className="border-b border-white/10 pb-6">
           <p className="label mb-2 text-[#FF6A00]">Автодонат</p>
           <h1 className="font-display text-3xl font-black sm:text-4xl md:text-5xl">{str(server.name, "Сервер")}</h1>
-          <p className="mt-2 font-mono text-sm text-[#6B7268]">
+          <p className="mt-2 font-mono text-sm text-[#9A9186]">
             {str(server.game_name, "Игра")} · {str(server.address)}:{num(server.port)}
           </p>
         </div>
         {products.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">
-            <ShoppingCart className="mx-auto h-8 w-8 text-[#6B7268]" />
+            <ShoppingCart className="mx-auto h-8 w-8 text-[#9A9186]" />
             <p className="font-display mt-4 text-2xl font-bold">Магазин пока пуст</p>
             <p className="mt-2 text-sm text-[#9AA3AF]">Владелец сервера ещё не добавил товары автодоната.</p>
           </div>
@@ -91,7 +91,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
                     )}
                     <div className="mt-auto flex items-end justify-between border-t border-white/10 pt-4">
                       <div>
-                        <p className="label text-[#6B7268]">Цена</p>
+                        <p className="label text-[#9A9186]">Цена</p>
                         <p className="font-display text-2xl font-black text-[#FF6A00]">{fmt(rub)} ₽</p>
                         {credits > 0 && <p className="mt-0.5 text-xs text-[#9AA3AF]">или {fmt(credits)} кредитов</p>}
                       </div>
@@ -101,7 +101,7 @@ export default async function ServerShopPage({ params }: { params: Promise<{ id:
                 );
               })}
             </div>
-            <p className="mt-4 text-xs text-[#6B7268]">Для покупки войдите через Steam - оплата спишется с баланса GAMEPORT или пройдёт через платёжный шлюз.</p>
+            <p className="mt-4 text-xs text-[#9A9186]">Для покупки войдите через Steam - оплата спишется с баланса GAMEPORT или пройдёт через платёжный шлюз.</p>
           </>
         )}
         <div className="mt-10 rounded-xl border border-[#FFB020]/20 bg-[#FFB020]/5 p-6">

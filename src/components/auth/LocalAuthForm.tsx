@@ -206,7 +206,7 @@ export default function LocalAuthForm({ next = "/dashboard" }: { next?: string }
             {msg}
           </p>
         ) : null}
-        <p className="text-xs text-[#6B7268]">
+        <p className="text-xs text-[#9A9186]">
           Подтверждение email пока не обязательно. Пароль хранится в виде salt + scrypt-хеша, не в открытом виде.
         </p>
       </form>

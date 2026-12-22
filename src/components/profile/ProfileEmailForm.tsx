@@ -103,7 +103,7 @@ export default function ProfileEmailForm({ initialEmail, hasLocalAccount }: Prop
       {saved && !error && (
         <p className="mt-3 text-sm font-bold text-[#FF8A3D]">Email изменён. Требуется повторный вход.</p>
       )}
-      <p className="mt-3 text-xs text-[#6B7268]">
+      <p className="mt-3 text-xs text-[#9A9186]">
         Подтверждение email пока не настроено. После смены email статус подтверждения сбрасывается.
       </p>
       <button

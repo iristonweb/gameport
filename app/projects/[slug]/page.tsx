@@ -99,7 +99,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="min-w-0">
               <p className="label mb-2 text-[#FF6A00]">Проект</p>
               <h1 className="font-display text-4xl font-black md:text-5xl">{project.name}</h1>
-              <p className="label mt-2 text-[#6B7268]">/{project.slug}</p>
+              <p className="label mt-2 text-[#9A9186]">/{project.slug}</p>
             </div>
             {project.verified && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFB020]/15 px-3 py-1.5 text-sm font-black text-[#FFB020]">
@@ -157,11 +157,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <section className="mt-10">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-2xl font-black">Серверы сети</h2>
-            <p className="label text-[#6B7268]">Показано {Math.min(servers.length, 100)} из {agg.total}</p>
+            <p className="label text-[#9A9186]">Показано {Math.min(servers.length, 100)} из {agg.total}</p>
           </div>
           {servers.length === 0 ? (
             <div data-project-detail="empty" className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-12 text-center">
-              <Server className="mx-auto h-8 w-8 text-[#6B7268]" />
+              <Server className="mx-auto h-8 w-8 text-[#9A9186]" />
               <p className="font-display mt-4 text-xl font-black text-white">Серверы пока не привязаны</p>
             </div>
           ) : (
@@ -177,26 +177,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                         {s.vip && <span className="rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">VIP</span>}
                         {s.suspect && <span title="Аномальный онлайн - возможен бот-фарм." className="rounded border border-[#FFB020]/40 bg-[#FFB020]/15 px-1.5 py-0.5 text-[10px] font-black uppercase text-[#FFB020]">боты?</span>}
                       </div>
-                      <p className="label mt-1 text-[#6B7268]">{s.game} · <span className="font-mono">{s.endpoint}</span></p>
+                      <p className="label mt-1 text-[#9A9186]">{s.game} · <span className="font-mono">{s.endpoint}</span></p>
                       <p className="mt-2 truncate text-sm text-[#9AA3AF]">{s.map ?? "карта не определена"} · {s.mode ?? "режим не указан"}</p>
                     </div>
                     <div className="grid shrink-0 grid-cols-2 gap-4 text-sm sm:grid-cols-4">
                       <div>
-                        <p className="label text-[#6B7268]">Статус</p>
+                        <p className="label text-[#9A9186]">Статус</p>
                         <p className={"mt-1 font-mono font-bold " + (s.status === "online" ? "text-[#FF6A00]" : "text-[#FF4D4D]")}>{s.status}</p>
                       </div>
                       <div>
-                        <p className="label text-[#6B7268]">Игроки</p>
+                        <p className="label text-[#9A9186]">Игроки</p>
                         <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-white">
                           <Users className="h-3.5 w-3.5 text-[#FF6A00]" /> {s.players}/{s.maxPlayers}
                         </p>
                       </div>
                       <div>
-                        <p className="label text-[#6B7268]">Голоса</p>
+                        <p className="label text-[#9A9186]">Голоса</p>
                         <p className="mt-1 font-mono font-bold text-[#FFB020]">{s.votes}</p>
                       </div>
                       <div>
-                        <p className="label text-[#6B7268]">Пинг</p>
+                        <p className="label text-[#9A9186]">Пинг</p>
                         <p className="mt-1 font-mono font-bold text-white">{s.ping == null ? "-" : s.ping + " ms"}</p>
                       </div>
                     </div>

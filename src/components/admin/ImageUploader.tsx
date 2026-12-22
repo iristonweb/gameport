@@ -37,7 +37,7 @@ export default function ImageUploader({ value, onChange, kind, label }: {
           <label className="flex h-full cursor-pointer flex-col items-center justify-center gap-2">
             {uploading ? <Loader2 className="h-8 w-8 animate-spin text-[#FF6A00]" /> : (
               <>
-                <Upload className="h-8 w-8 text-[#6B7268]" />
+                <Upload className="h-8 w-8 text-[#9A9186]" />
                 <span className="text-sm text-[#9AA3AF]">Перетащи или <span className="text-[#FF6A00]">выбери файл</span></span>
               </>
             )}

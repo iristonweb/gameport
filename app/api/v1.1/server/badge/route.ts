@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     }
     const online = row?.status === "online";
     const label = row ? `${row.currentPlayers ?? 0}/${row.maxPlayers ?? 0}` : "n/a";
-    const dot = online ? "#FF6A00" : "#6B7268";
+    const dot = online ? "#FF6A00" : "#9A9186";
     const status = online ? "ONLINE" : "OFFLINE";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="190" height="30" role="img" aria-label="GAMEPORT server status">
   <rect width="190" height="30" rx="6" fill="#0A0A0B"/>

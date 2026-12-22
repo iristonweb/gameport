@@ -140,7 +140,7 @@ export default function AddServerForm(_props: Props) {
             {logo ? (
               <img src={logo} alt="logo" className="h-16 w-16 rounded-lg object-cover ring-1 ring-white/10" />
             ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-lg bg-white/5 text-[#6B7268]"><ImagePlus className="h-6 w-6" /></div>
+              <div className="grid h-16 w-16 place-items-center rounded-lg bg-white/5 text-[#9A9186]"><ImagePlus className="h-6 w-6" /></div>
             )}
             <div className="flex flex-col gap-2">
               <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f, "logo"); }} />
@@ -158,7 +158,7 @@ export default function AddServerForm(_props: Props) {
             {banner ? (
               <img src={banner} alt="banner" className="h-16 w-28 rounded-lg object-cover ring-1 ring-white/10" />
             ) : (
-              <div className="grid h-16 w-28 place-items-center rounded-lg bg-white/5 text-[#6B7268]"><ImagePlus className="h-6 w-6" /></div>
+              <div className="grid h-16 w-28 place-items-center rounded-lg bg-white/5 text-[#9A9186]"><ImagePlus className="h-6 w-6" /></div>
             )}
             <div className="flex flex-col gap-2">
               <input ref={bannerRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f, "banner"); }} />

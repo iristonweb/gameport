@@ -35,7 +35,7 @@ export default function LiveRefresh({ intervalMs = 90000 }: { intervalMs?: numbe
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF6A00]" />
       </span>
       <span className="font-mono text-[11px] font-black uppercase tracking-[0.16em] text-[#FF8A3D]">live</span>
-      <span className="gp-num font-mono text-[11px] text-[#6B7268]">{label}</span>
+      <span className="gp-num font-mono text-[11px] text-[#9A9186]">{label}</span>
       <button
         type="button"
         onClick={refresh}

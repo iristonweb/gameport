@@ -104,7 +104,7 @@ export default async function RatingPage() {
         </div>
         <div className="hairline mt-12">
           <h2 className="font-display text-3xl font-black">Топ по играм</h2>
-          <p className="mt-2 text-sm text-[#6B7268]">
+          <p className="mt-2 text-sm text-[#9A9186]">
             По 3 лучших сервера в каждой игре, отсортировано по рейтингу.
           </p>
         </div>
@@ -138,13 +138,13 @@ export default async function RatingPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-bold text-white">{txt(s.name, "Без названия")}</p>
-                        <p className="mt-1 truncate font-mono text-xs text-[#6B7268]">
+                        <p className="mt-1 truncate font-mono text-xs text-[#9A9186]">
                           {fmt(players)}/{fmt(max)} · голоса {fmt(votes)} · {online ? "online" : "offline"}
                         </p>
                       </div>
                       <div className="w-20 shrink-0 text-right">
                         <p className="font-mono text-lg font-black text-[#FF6A00]">{rating}</p>
-                        <p className="label text-[#6B7268]">рейтинг</p>
+                        <p className="label text-[#9A9186]">рейтинг</p>
                       </div>
                     </Link>
                   );
@@ -160,7 +160,7 @@ export default async function RatingPage() {
 function FormulaCard({ title, value, text }: { title: string; value: string; text: string }) {
   return (
     <div className="card-shadow rounded-xl border border-white/10 bg-[#121214] p-5">
-      <p className="label text-[#6B7268]">{title}</p>
+      <p className="label text-[#9A9186]">{title}</p>
       <p className="mt-2 font-display text-3xl font-black text-[#FF6A00]">{value}</p>
       <p className="mt-3 text-sm leading-relaxed text-[#9AA3AF]">{text}</p>
     </div>

@@ -16,7 +16,7 @@ export default function Widgets() {
     <div className="mx-auto max-w-[1000px] px-6 py-12">
       <p className="label mb-2">Владельцам серверов</p>
       <h1 className="font-display text-5xl font-bold">Виджеты</h1>
-      <p className="mt-3 text-sm text-[#6B7268]">Живой статус вашего сервера на сайте, форуме или в Discord. Обновляется каждые 5 минут, без ключа.</p>
+      <p className="mt-3 text-sm text-[#9A9186]">Живой статус вашего сервера на сайте, форуме или в Discord. Обновляется каждые 5 минут, без ключа.</p>
       <div className="mt-8 rounded-lg border border-white/10 bg-[#121214] p-6">
         <p className="label mb-3">Адрес сервера</p>
         <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="ip:port, например 145.239.149.79:2302" className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 font-mono text-sm outline-none focus:border-[#FF6A00]" />

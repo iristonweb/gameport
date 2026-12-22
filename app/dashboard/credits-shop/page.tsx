@@ -128,14 +128,14 @@ export default function OwnerCreditsShopPage() {
           <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
             <h2 className="mb-3 font-display text-lg font-black text-white">Товары сервера</h2>
             {products.length === 0 ? (
-              <p className="text-sm text-[#6B7268]">Товаров пока нет.</p>
+              <p className="text-sm text-[#9A9186]">Товаров пока нет.</p>
             ) : (
               <div className="space-y-2">
                 {products.map((p) => (
                   <div key={p.id} className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-3">
                     <div>
                       <p className="text-sm font-bold text-white">{p.name}</p>
-                      <p className="text-xs text-[#6B7268]">{p.category} · {p.rconCommand ? "RCON" : "ручная выдача"}</p>
+                      <p className="text-xs text-[#9A9186]">{p.category} · {p.rconCommand ? "RCON" : "ручная выдача"}</p>
                     </div>
                     <span className="font-mono text-sm font-black text-[#FF6A00]">{p.priceCredits} кр.</span>
                   </div>

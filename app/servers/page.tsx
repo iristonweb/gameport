@@ -83,7 +83,7 @@ export default async function ServersPage({ searchParams }: { searchParams: Prom
             </div>
           </div>
           {project.shown < project.total && (
-            <p className="mt-2 text-xs text-[#6B7268]">
+            <p className="mt-2 text-xs text-[#9A9186]">
               Витрина показывает топ‑серверы по играм. Полный список сети - на странице проекта.
             </p>
           )}

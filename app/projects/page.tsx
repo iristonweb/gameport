@@ -81,7 +81,7 @@ export default async function ProjectsPage() {
         </div>
         {list.length === 0 ? (
           <div data-projects-state="empty" className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">
-            <Server className="mx-auto h-8 w-8 text-[#6B7268]" />
+            <Server className="mx-auto h-8 w-8 text-[#9A9186]" />
             <p className="font-display mt-4 text-2xl font-black text-white">Проекты пока не сформированы</p>
             <p className="mx-auto mt-2 max-w-xl text-sm text-[#9AA3AF]">
               Как только в каталоге появится достаточно живых серверов одной сети, GAMEPORT соберёт проект автоматически.
@@ -104,7 +104,7 @@ export default async function ProjectsPage() {
                         {p.name}
                       </Link>
                     </h2>
-                    <p className="label mt-1 text-[#6B7268]">/{p.slug}</p>
+                    <p className="label mt-1 text-[#9A9186]">/{p.slug}</p>
                   </div>
                   {p.verified && (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">
@@ -115,23 +115,23 @@ export default async function ProjectsPage() {
                 <p className="line-clamp-3 text-sm text-[#9AA3AF]">{p.description ?? "Описание проекта пока не добавлено."}</p>
                 <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-sm">
                   <div>
-                    <p className="label text-[#6B7268]">Серверов</p>
+                    <p className="label text-[#9A9186]">Серверов</p>
                     <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-white">
                       <Server className="h-3.5 w-3.5 text-[#FF6A00]" /> {p.serverCount}
                     </p>
                   </div>
                   <div>
-                    <p className="label text-[#6B7268]">Онлайн</p>
+                    <p className="label text-[#9A9186]">Онлайн</p>
                     <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-white">
                       <Users className="h-3.5 w-3.5 text-[#FF6A00]" /> {p.onlineCount}
                     </p>
                   </div>
                   <div>
-                    <p className="label text-[#6B7268]">Игроков</p>
+                    <p className="label text-[#9A9186]">Игроков</p>
                     <p className="mt-1 font-mono font-bold text-[#FF6A00]">{p.players.toLocaleString("ru-RU")}</p>
                   </div>
                   <div>
-                    <p className="label text-[#6B7268]">Голосов</p>
+                    <p className="label text-[#9A9186]">Голосов</p>
                     <p className="mt-1 inline-flex items-center gap-1.5 font-mono font-bold text-[#FFB020]">
                       <Trophy className="h-3.5 w-3.5" /> {p.votes.toLocaleString("ru-RU")}
                     </p>

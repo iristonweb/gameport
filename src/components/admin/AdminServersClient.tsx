@@ -53,7 +53,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
 
       <div className="mb-6 flex flex-wrap gap-3 rounded-xl border border-white/10 bg-[#121214] p-4">
         <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
-          <Search className="h-4 w-4 text-[#6B7268]" />
+          <Search className="h-4 w-4 text-[#9A9186]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && fetchServers(1, q, gameFilter)} placeholder="Поиск..." className="w-full bg-transparent text-base text-white outline-none" />
         </div>
         <select value={gameFilter} onChange={(e) => setGameFilter(e.target.value)} className="rounded-md border border-white/10 bg-[#17171A] px-3 py-2 text-sm text-white outline-none">
@@ -86,7 +86,7 @@ export default function AdminServersClient({ initialServers, games, initialTotal
                           <span className="font-bold text-white">{s.name}</span>
                           {s.isVip && <span className="rounded bg-[#FFB020]/20 px-1.5 py-0.5 text-[10px] font-black text-[#FFB020]">VIP</span>}
                         </div>
-                        <span className="text-xs text-[#6B7268]">{s.id.slice(0, 8)}...</span>
+                        <span className="text-xs text-[#9A9186]">{s.id.slice(0, 8)}...</span>
                       </div>
                     </div>
                   </td>

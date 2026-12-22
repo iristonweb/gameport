@@ -20,7 +20,7 @@ export default async function TicketsPage() {
               <div key={t.id} className="rounded-lg border border-white/10 px-4 py-3">
                 <div className="flex items-center justify-between gap-4">
                   <p className="text-sm font-semibold">{t.subject}</p>
-                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${t.status === "open" ? "bg-[#FFB020] text-[#0A0A0B]" : t.status === "closed" ? "bg-white/10 text-[#6B7268]" : "bg-[#121214] text-white"}`}>
+                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${t.status === "open" ? "bg-[#FFB020] text-[#0A0A0B]" : t.status === "closed" ? "bg-white/10 text-[#9A9186]" : "bg-[#121214] text-white"}`}>
                     {STATUS[t.status] ?? t.status}
                   </span>
                 </div>
@@ -35,7 +35,7 @@ export default async function TicketsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[#6B7268]">Обращений нет. Что-то пошло не так — напиши нам, разберёмся.</p>
+          <p className="text-sm text-[#9A9186]">Обращений нет. Что-то пошло не так — напиши нам, разберёмся.</p>
         )}
       </SectionCard>
     </div>

@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="mb-8 grid h-20 w-20 place-items-center rounded-xl border border-white/10 bg-[#121214]"><span className="font-display text-3xl font-bold text-[#FF6A00]">G</span></div>
       <p className="label mb-4 text-[#FFB020]">404 / СИГНАЛ ПОТЕРЯН</p>
       <h1 className="font-display text-6xl font-bold md:text-8xl">Нет связи</h1>
-      <p className="mt-4 max-w-md text-[#6B7268]">
+      <p className="mt-4 max-w-md text-[#9A9186]">
         Страница перемещена, удалена или никогда не существовала. Проверь координаты.
       </p>
       <div className="mt-10 flex gap-3">

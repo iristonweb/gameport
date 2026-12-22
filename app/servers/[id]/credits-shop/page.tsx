@@ -55,7 +55,7 @@ export default async function CreditsShopPage({ params }: { params: Promise<{ id
               <h2 className="font-display text-xl font-black text-white">{p.name}</h2>
               {p.description && <p className="mt-2 text-sm text-[#9AA3AF]">{p.description}</p>}
               <p className="mt-3 font-display text-2xl font-black text-[#FF6A00]">{p.priceCredits} кредитов</p>
-              {p.stock !== null && <p className="mt-1 text-xs text-[#6B7268]">Остаток: {p.stock}</p>}
+              {p.stock !== null && <p className="mt-1 text-xs text-[#9A9186]">Остаток: {p.stock}</p>}
               <CreditsBuyButton productId={p.id} priceCredits={p.priceCredits} name={p.name} />
             </div>
           ))}

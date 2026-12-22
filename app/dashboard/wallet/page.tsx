@@ -31,14 +31,14 @@ export default async function WalletPage() {
       <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
         <h2 className="mb-4 font-display text-lg font-black text-white">История операций</h2>
         {history.length === 0 ? (
-          <p className="text-sm text-[#6B7268]">Операций пока нет. Проголосуй за сервер - кредиты придут сразу.</p>
+          <p className="text-sm text-[#9A9186]">Операций пока нет. Проголосуй за сервер - кредиты придут сразу.</p>
         ) : (
           <div className="space-y-2">
             {history.map((t) => (
               <div key={t.id} className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-white">{t.reason}</p>
-                  <p className="text-xs text-[#6B7268]">{new Date(t.createdAt).toLocaleString("ru-RU")}</p>
+                  <p className="text-xs text-[#9A9186]">{new Date(t.createdAt).toLocaleString("ru-RU")}</p>
                 </div>
                 <span className={"font-mono text-sm font-black " + (t.amount >= 0 ? "text-[#FF8A3D]" : "text-[#FFB3B3]")}>{t.amount >= 0 ? "+" : ""}{t.amount}</span>
               </div>

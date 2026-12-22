@@ -43,7 +43,7 @@ export default function WipeList({ items }: { items: Wipe[] }) {
             key={g}
             onClick={() => setGame(g)}
             className={`rounded-md border px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
-              game === g ? "border-[#FF6A00] bg-[#FF6A00]/15 text-[#FF8A3D]" : "border-white/10 text-[#6B7268] hover:bg-white/5"
+              game === g ? "border-[#FF6A00] bg-[#FF6A00]/15 text-[#FF8A3D]" : "border-white/10 text-[#9A9186] hover:bg-white/5"
             }`}
           >
             {g === "ALL" ? "Все игры" : g}
@@ -59,7 +59,7 @@ export default function WipeList({ items }: { items: Wipe[] }) {
                 <p className="font-display text-xl font-bold leading-none">{new Date(w.when).getDate()} {new Date(w.when).toLocaleDateString("ru-RU", { month: "short" })}</p>
                 <p className="label mt-1">{new Date(w.when).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} МСК</p>
               </div>
-              <span className="shrink-0 rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
+              <span className="shrink-0 rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#9A9186]">{w.game}</span>
               <div className="min-w-0 flex-1">
                 <Link href={`/servers/${w.serverId}`} className="font-display block truncate text-lg font-bold hover:text-[#FF6A00]">{w.server}</Link>
                 {w.description && <p className="label mt-0.5">{w.description}</p>}
@@ -71,7 +71,7 @@ export default function WipeList({ items }: { items: Wipe[] }) {
               <button
                 onClick={() => setSubscribed((s) => { const n = new Set(s); n.has(w.id) ? n.delete(w.id) : n.add(w.id); return n; })}
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border transition-colors ${
-                  subscribed.has(w.id) ? "border-[#FF6A00] bg-[#FF6A00] text-black" : "border-white/10 text-[#6B7268] hover:bg-white/5"
+                  subscribed.has(w.id) ? "border-[#FF6A00] bg-[#FF6A00] text-black" : "border-white/10 text-[#9A9186] hover:bg-white/5"
                 }`}
                 title="Напомнить за час до вайпа"
               >
@@ -94,7 +94,7 @@ export default function WipeList({ items }: { items: Wipe[] }) {
             {past.map((w) => (
               <div key={w.id} className="flex flex-wrap items-center gap-4 border-b border-white/5 px-5 py-3 last:border-0">
                 <p className="label w-24 shrink-0">{new Date(w.when).toLocaleDateString("ru-RU")}</p>
-                <span className="shrink-0 rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6B7268]">{w.game}</span>
+                <span className="shrink-0 rounded bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#9A9186]">{w.game}</span>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold">{w.server}</p>
                 <span className="label">вайп прошёл</span>
               </div>

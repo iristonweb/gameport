@@ -18,7 +18,7 @@ export default function Error({
         Мы уже видим digest ошибки в логах. Попробуй обновить раздел - часто это временный сбой рендера.
       </p>
       {error.digest && (
-        <p className="label mt-6 text-[#6B7268]">digest: {error.digest}</p>
+        <p className="label mt-6 text-[#9A9186]">digest: {error.digest}</p>
       )}
       <button
         onClick={reset}

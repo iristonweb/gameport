@@ -72,7 +72,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
             )}
             <div className="min-w-0">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className={`h-2.5 w-2.5 rounded-full ${s.online ? "bg-[#FF6A00]" : "bg-[#6B7268]/40"}`} />
+                <span className={`h-2.5 w-2.5 rounded-full ${s.online ? "bg-[#FF6A00]" : "bg-[#9A9186]/40"}`} />
                 <p className="label text-[#9AA3AF]">{(s.gameName ?? "Игра").toUpperCase()} · {s.mode}</p>
                 {Boolean((s as any).suspect) && (
                 <span title="Аномальный онлайн - возможен бот-фарм. Не учитывается в статистике и рейтинге." className="rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">
@@ -82,7 +82,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
               {s.vip && <span className="rounded-full bg-[#FFB020]/15 px-2.5 py-1 text-xs font-black text-[#FFB020]">VIP</span>}
               </div>
               <h1 className="font-display truncate text-4xl font-black text-white md:text-5xl">{s.name ?? "Сервер"}</h1>
-              <p className="label mt-2 text-[#6B7268]">Проверен: {s.checked}</p>
+              <p className="label mt-2 text-[#9A9186]">Проверен: {s.checked}</p>
             </div>
           </div>
           <ServerActions address={s.address} port={s.port} />
@@ -95,7 +95,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
               <p className="label mb-1 text-[#9AA3AF]">01 / Активность</p>
               <h2 className="font-display text-2xl font-black text-white">Онлайн за 24 часа</h2>
             </div>
-            <p className="label text-[#6B7268]">Пик: {peak} игроков</p>
+            <p className="label text-[#9A9186]">Пик: {peak} игроков</p>
           </div>
           <OnlineChart points={points} />
           <Reviews serverId={s.id} initial={reviewRows} />

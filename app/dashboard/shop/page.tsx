@@ -67,7 +67,7 @@ export default function ShopPage() {
     <div className="mx-auto max-w-[1200px] px-6 py-12">
       <p className="label mb-2">Владельцам</p>
       <h1 className="font-display text-5xl font-bold">Автодонат</h1>
-      <p className="mt-3 text-sm text-[#6B7268]">Управление товарами, API-ключами и историей платежей.</p>
+      <p className="mt-3 text-sm text-[#9A9186]">Управление товарами, API-ключами и историей платежей.</p>
       <div className="mt-8">
         <p className="label mb-3">Выберите сервер</p>
         <select value={selected} onChange={(e) => setSelected(e.target.value)} className="w-full rounded-md border border-white/15 bg-[#17171A] px-3 py-2 font-mono text-sm">
@@ -102,7 +102,7 @@ export default function ShopPage() {
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-semibold">{p.name}</p>
-                      <p className="text-xs text-[#6B7268]">{Number(p.priceRub ?? 0).toFixed(0)} {"\u20BD"} · {p.category}</p>
+                      <p className="text-xs text-[#9A9186]">{Number(p.priceRub ?? 0).toFixed(0)} {"\u20BD"} · {p.category}</p>
                     </div>
                     <button onClick={() => deleteProduct(p.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Удалить</button>
                   </div>
@@ -127,7 +127,7 @@ export default function ShopPage() {
                   <div key={k.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-mono text-sm font-bold">{k.prefix}…</p>
-                      <p className="text-xs text-[#6B7268]">{k.label} · {new Date(k.createdAt).toLocaleString("ru-RU")}</p>
+                      <p className="text-xs text-[#9A9186]">{k.label} · {new Date(k.createdAt).toLocaleString("ru-RU")}</p>
                     </div>
                     <button onClick={() => revokeKey(k.id)} className="rounded-md border border-red-300 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">Отозвать</button>
                   </div>
@@ -143,7 +143,7 @@ export default function ShopPage() {
                   <div key={p.id} className="flex items-center justify-between rounded-md border border-white/10 bg-[#17171A] p-3">
                     <div>
                       <p className="font-semibold">{(p.amount / 100).toFixed(0)} {"\u20BD"}</p>
-                      <p className="text-xs text-[#6B7268]">{p.status} · {p.paidAt ? new Date(p.paidAt).toLocaleString("ru-RU") : "-"}</p>
+                      <p className="text-xs text-[#9A9186]">{p.status} · {p.paidAt ? new Date(p.paidAt).toLocaleString("ru-RU") : "-"}</p>
                     </div>
                   </div>
                 ))}
