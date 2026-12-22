@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
+import LiveNumber from "@/components/motion/LiveNumber";
 import { Search, Users, Server as ServerIcon, Crown } from "lucide-react";
 import type { GameCard } from "@/lib/games-catalog";
 export default function GamesClient({ rows, loadError = false }: { rows: GameCard[]; loadError?: boolean }) {
@@ -20,7 +21,7 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
   const shown = filtered.slice(0, visible);
   const state = loadError ? "error" : rows.length === 0 ? "empty" : "ok";
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-games-state={state}>
+    <MotionConfig reducedMotion="user"><div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-games-state={state}>
       <div className="mb-8 border-b border-white/10 pb-6">
         <p className="label mb-2 text-[#9AA3AF]">01 / Выбери мир</p>
         <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Игры</h1>
@@ -45,10 +46,16 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
         </div>
       </div>
       <p className="label mb-4 text-[#9AA3AF]">Найдено: {filtered.length} / {rows.length}</p>
-      {state === "empty" ? (
+      {filtered.length === 0 && state !== "empty" ? (
+        <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">
+          <p className="font-display text-2xl font-black text-white">Ничего не найдено</p>
+          <p className="label mt-2 text-[#9A9186]">Попробуй другое название или сбрось фильтры</p>
+          <button onClick={() => { setQ(""); setGenre("ALL"); setVisible(24); }} className="mt-6 inline-flex min-h-[44px] items-center rounded-md border border-[#FF6A00]/40 bg-[#FF6A00]/10 px-5 text-sm font-bold text-[#FF8A3D] transition hover:bg-[#FF6A00]/20">Сбросить фильтры</button>
+        </div>
+      ) : state === "empty" ? (
         <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
           <p className="font-display text-2xl font-black text-white">Каталог игр наполняется</p>
-          <p className="label mt-2 text-[#9A9186]">Запусти импорт игр, чтобы миры появились здесь</p>
+          <p className="label mt-2 text-[#9A9186]">Скоро здесь появятся миры с живыми серверами</p>
         </div>
       ) : (
         <>
@@ -69,8 +76,8 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
                     <h2 className="font-display truncate text-lg font-black text-white group-hover:text-[#FF6A00]">{g.name}</h2>
                     {g.description && <p className="mt-1 line-clamp-2 text-xs text-[#9AA3AF]">{g.description}</p>}
                     <div className="mt-3 flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[#9AA3AF]"><ServerIcon className="h-3.5 w-3.5" />{g.servers.toLocaleString("ru-RU")}</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[#FF8A3D]"><Users className="h-3.5 w-3.5" />{g.players.toLocaleString("ru-RU")}</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[#9AA3AF]"><ServerIcon className="h-3.5 w-3.5" /><LiveNumber value={Number(g.servers || 0)} /></span>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[#FF8A3D]"><Users className="h-3.5 w-3.5" /><LiveNumber value={Number(g.players || 0)} intro /></span>
                     </div>
                   </div>
                 </Link>
@@ -86,6 +93,6 @@ export default function GamesClient({ rows, loadError = false }: { rows: GameCar
           )}
         </>
       )}
-    </div>
+    </div></MotionConfig>
   );
 }

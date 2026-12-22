@@ -1,0 +1,18 @@
+import fs from "node:fs";
+const p = "src/components/games/GamesClient.tsx";
+let s = fs.readFileSync(p, "utf8");
+const T = "\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e";
+const D = "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0434\u0440\u0443\u0433\u043e\u0435 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0438\u043b\u0438 \u0441\u0431\u0440\u043e\u0441\u044c \u0444\u0438\u043b\u044c\u0442\u0440\u044b";
+const R = "\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u0444\u0438\u043b\u044c\u0442\u0440\u044b";
+const E = "\u0421\u043a\u043e\u0440\u043e \u0437\u0434\u0435\u0441\u044c \u043f\u043e\u044f\u0432\u044f\u0442\u0441\u044f \u043c\u0438\u0440\u044b \u0441 \u0436\u0438\u0432\u044b\u043c\u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u0430\u043c\u0438";
+s = s.replace(/(<p className="label mt-2 text-\[#9A9186\]">)[^<]*(<\/p>)/, "$1" + E + "$2");
+s = s.replace(`import { motion } from "framer-motion";`, `import { motion, MotionConfig } from "framer-motion";\nimport LiveNumber from "@/components/motion/LiveNumber";`);
+s = s.replace(`{g.servers.toLocaleString("ru-RU")}`, `<LiveNumber value={Number(g.servers || 0)} />`);
+s = s.replace(`{g.players.toLocaleString("ru-RU")}`, `<LiveNumber value={Number(g.players || 0)} intro />`);
+const block = `{filtered.length === 0 && state !== "empty" ? (\n        <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">\n          <p className="font-display text-2xl font-black text-white">${T}</p>\n          <p className="label mt-2 text-[#9A9186]">${D}</p>\n          <button onClick={() => { setQ(""); setGenre("ALL"); setVisible(24); }} className="mt-6 inline-flex min-h-[44px] items-center rounded-md border border-[#FF6A00]/40 bg-[#FF6A00]/10 px-5 text-sm font-bold text-[#FF8A3D] transition hover:bg-[#FF6A00]/20">${R}</button>\n        </div>\n      ) : state === "empty" ? (`;
+s = s.replace(`{state === "empty" ? (`, block);
+s = s.replace(`<div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-games-state={state}>`, `<MotionConfig reducedMotion="user"><div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" data-games-state={state}>`);
+const i = s.lastIndexOf("</div>");
+s = s.slice(0, i) + "</div></MotionConfig>" + s.slice(i + 6);
+fs.writeFileSync(p, s, "utf8");
+console.log("PATCH_OK");
