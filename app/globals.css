@@ -356,3 +356,53 @@ body.gp-pointer-fine .gp-cursor-spot {
 }
 /* GAMEPORT_IMMERSIVE_LAYER_END */
 
+/* GAMEPORT_AUTO_IMMERSE_START */
+main article,
+main [data-gp-reveal] {
+  will-change: opacity, transform;
+}
+button,
+[role="button"],
+a[data-gp-button] {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 160ms ease;
+}
+button:hover,
+[role="button"]:hover,
+a[data-gp-button]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 38px -26px rgba(255, 106, 0, 0.55);
+}
+button:active,
+[role="button"]:active,
+a[data-gp-button]:active {
+  transform: translateY(0) scale(0.985);
+}
+a {
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+a:hover {
+  text-decoration-color: rgba(255, 106, 0, 0.75);
+}
+table tbody tr {
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+table tbody tr:hover {
+  background-color: rgba(255, 106, 0, 0.045);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:hover,
+  [role="button"]:hover,
+  button:active,
+  [role="button"]:active,
+  a[data-gp-button]:hover,
+  a[data-gp-button]:active {
+    transform: none !important;
+  }
+}
+/* GAMEPORT_AUTO_IMMERSE_END */
+
