@@ -787,3 +787,11 @@ body[data-gp-route="/docs/api"] main pre {
 [data-home="1"] section:first-of-type .rounded-xl{background-image:linear-gradient(160deg,rgba(255,176,32,.07),rgba(18,18,20,.85) 55%);border-color:rgba(255,176,32,.14)}
 [data-home="1"] h2{text-shadow:0 0 34px rgba(255,176,32,.14)}
 /* GAMEPORT_HOME_WARMTH_END */
+
+/* GAMEPORT_GAMES_WARMTH_START */
+[data-games-state] h1{background:linear-gradient(180deg,#FFF6EC,#EFE3D4);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-games-state] button[aria-pressed="false"]:hover{border-color:rgba(255,176,32,.35);color:#F5F6F7}
+[data-games-state] button[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(255,106,0,.35),0 10px 30px -18px rgba(255,106,0,.55)}
+[data-games-state] a.gp-tilt:hover{box-shadow:0 26px 70px -40px rgba(0,0,0,.95),inset 0 0 44px -22px rgba(255,176,32,.18)}
+[data-games-state] input[type="search"]::-webkit-search-cancel-button{filter:invert(.7) sepia(.4) saturate(4) hue-rotate(-15deg)}
+/* GAMEPORT_GAMES_WARMTH_END */
