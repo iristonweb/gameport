@@ -88,6 +88,30 @@ export function ImmersiveLayer() {
       });
     }
 
+    const header = document.querySelector("header");
+    if (header) {
+      const onScrollHeader = () => {
+        header.classList.toggle("gp-header-scrolled", window.scrollY > 8);
+      };
+      onScrollHeader();
+      window.addEventListener("scroll", onScrollHeader, { passive: true });
+      cleanups.push(() => {
+        window.removeEventListener("scroll", onScrollHeader);
+        header.classList.remove("gp-header-scrolled");
+      });
+    }
+    const stripSlash = (v: string) => (v.endsWith("/") && v !== "/" ? v.slice(0, -1) : v);
+    const navLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('header a[href^="/"], nav a[href^="/"]')
+    );
+    const current = stripSlash(pathname || "/") || "/";
+    navLinks.forEach(a => {
+      a.classList.remove("gp-nav-active");
+      const href = stripSlash(a.getAttribute("href") || "") || "/";
+      if (href === current || (href !== "/" && current.startsWith(href))) {
+        a.classList.add("gp-nav-active");
+      }
+    });
     if (!reduce.matches) {
       const revealSelector = [
         "main h1",
