@@ -22,3 +22,10 @@ docs
 scripts
 tests
 e2e
+.gameport-backups/
+.archive/
+logs/
+.env.production.local
+*.bak
+*.disabled
+typecheck-errors.log
