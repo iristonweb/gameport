@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
     .set({
       telegramId,
       telegramUsername,
-      telegramVerifiedAt: new Date(),
+      telegramVerifiedAt: new Date(), telegramLinked: true,
     })
     .where(eq(users.id, session.id));
   return NextResponse.redirect(new URL(next + "?telegram=1", req.url));
