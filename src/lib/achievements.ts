@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { achievements, userAchievements, dailyChallenges, userStreaks } from "../../packages/db/src/schema";
+import { deductCredits } from "@/lib/wallet";
 const SEED = [
   { code: "first_vote", name: "Первый голос", category: "voter", rarity: "common", xp: 10, criteria: { type: "votes", value: 1 } },
   { code: "voice_of_fire", name: "Голос у костра", category: "voter", rarity: "rare", xp: 30, criteria: { type: "votes", value: 25 } },
@@ -117,4 +118,22 @@ export async function getStreak(userId: string) {
   const d = today();
   const ch = await db.select().from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d)));
   return { current: st?.current ?? 0, longest: st?.longest ?? 0, xp: st?.xp ?? 0, coins: st?.coins ?? 0, freezes: st?.freezes ?? 0, challenges: ch.map((c) => ({ type: c.type, current: c.current, target: c.target, completed: c.completed })) };
+}
+export async function purchaseStreakFreeze(userId: string, price: number, qty = 1) {
+  try {
+    const ok = await deductCredits(userId, price, "streak_freeze_purchase");
+    if (!ok) return { ok: false as const, error: "INSUFFICIENT_CREDITS" };
+    await db
+      .insert(userStreaks)
+      .values({ userId, freezes: qty })
+      .onConflictDoUpdate({ target: userStreaks.userId, set: { freezes: sql`freezes + ${qty}` } });
+    const [row] = await db
+      .select({ freezes: userStreaks.freezes })
+      .from(userStreaks)
+      .where(eq(userStreaks.userId, userId))
+      .limit(1);
+    return { ok: true as const, freezes: row?.freezes ?? qty };
+  } catch {
+    return { ok: false as const, error: "WALLET_UNAVAILABLE" };
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Award, Flame, Lock } from "lucide-react";
+import { Award, Flame, Loader2, Lock } from "lucide-react";
 type Ach = { code: string; name: string; category: string; rarity: string; description: string | null; unlocked: boolean; progress: number; target: number; rewardXp: number };
 type Streak = { current: number; longest: number; xp: number; coins: number; freezes: number; challenges: { type: string; current: number; target: number; completed: boolean }[] };
 const RARITY: Record<string, string> = { common: "text-[#9AA3AF]", rare: "text-[#60A5FA]", epic: "text-[#A78BFA]", legendary: "text-[#FFB020]" };
@@ -9,6 +9,34 @@ const CH_LABEL: Record<string, string> = { votes: "\u0413\u043e\u043b\u043e\u044
 export default function AchievementsPanel() {
   const [ach, setAch] = useState<Ach[]>([]);
   const [st, setSt] = useState<Streak | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const buyFreeze = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/v1.1/me/streaks/freeze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ quantity: 1 }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (res.status === 401) { setMsg("Нужен вход."); return; }
+      if (res.status === 402) { setMsg("Недостаточно кредитов. Пополни кошелёк."); return; }
+      if (!res.ok) {
+        setMsg(data.error === "RATE_LIMITED" ? "Слишком часто. Попробуй позже." : "Не удалось купить freeze.");
+        return;
+      }
+      const sr = await fetch("/api/v1.1/me/streaks", { credentials: "include" });
+      if (sr.ok) setSt(await sr.json());
+      setMsg("Морозка куплена. Серия защищена на один пропуск.");
+    } catch {
+      setMsg("Сетевая ошибка.");
+    } finally {
+      setBusy(false);
+    }
+  };
   useEffect(() => {
     fetch("/api/v1.1/me/achievements", { credentials: "include" }).then((r) => r.ok ? r.json() : null).then((d) => d && setAch(d.items ?? [])).catch(() => {});
     fetch("/api/v1.1/me/streaks", { credentials: "include" }).then((r) => r.ok ? r.json() : null).then(setSt).catch(() => {});
@@ -27,8 +55,13 @@ export default function AchievementsPanel() {
             <span className="font-mono text-[#9AA3AF]">{st.xp} XP</span>
             <span className="font-mono text-[#60A5FA]">{st.freezes} freeze</span>
             <span className="font-mono text-[#FFB020]">{st.coins} монет</span>
+            <button type="button" onClick={() => void buyFreeze()} disabled={busy || !st} className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-[#60A5FA]/40 bg-[#60A5FA]/10 px-3 text-xs font-bold text-[#93C5FD] transition hover:bg-[#60A5FA]/20 disabled:opacity-50">
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              Купить freeze · 50
+            </button>
           </div>
         )}
+        {msg && <p className="mt-2 text-xs font-bold text-[#FF8A3D]" role="status">{msg}</p>}
       </div>
       {st && st.challenges.length > 0 && (
         <div className="mb-5 grid gap-2 sm:grid-cols-3">
