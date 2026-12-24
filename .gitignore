@@ -116,3 +116,7 @@ P0_FILE_LIST.txt
 /scripts/collect-*.ps1
 /scripts/extract-*.ps1
 /scripts/patch-*.mjs
+PAY_RCON_DUMP.md
+.hardening-backup-*
+.proxy-final-backup-*
+.proxy-safe-backup-*
