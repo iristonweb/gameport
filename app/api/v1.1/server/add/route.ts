@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { notify } from "@/lib/notify";
+import { recordActivity } from "@/lib/achievements";
 import { db } from "../../../../../packages/db/src/client";
 import { games, servers, serverModeration } from "../../../../../packages/db/src/schema";
 const Body = z.object({
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
     if (!row) return NextResponse.json({ error: "INSERT_FAILED" }, { status: 500 });
     await notify("🆕 Новый сервер на модерации: " + body.data.name + " (" + address + ":" + body.data.port + ")");
     try { await db.insert(serverModeration).values({ serverId: row.id, submitterId: user.id, status: 'pending' }); } catch {}
+    try { await recordActivity(user.id, "servers"); } catch {}
     return NextResponse.json({ ok: true, existing: false, serverId: row.id, moderation: 'pending' });
   } catch (e) {
     const again = await db.select({ id: servers.id }).from(servers).where(and(eq(servers.address, address), eq(servers.port, body.data.port))).limit(1);

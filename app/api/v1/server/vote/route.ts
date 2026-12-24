@@ -6,6 +6,7 @@ import { rateLimit, sha256 } from "@/lib/security/rate-limit";
 import { isOwnerOfServer } from "@/lib/claims";
 import { getEffectiveBonusVotes } from "@/lib/vote-budget";
 import { executeVote } from "@/lib/vote-engine";
+import { recordActivity } from "@/lib/achievements";
 import { db } from "../../../../../packages/db/src/client";
 import { servers, serverVotes } from "../../../../../packages/db/src/schema";
 export const runtime = "nodejs";
@@ -40,5 +41,6 @@ export async function POST(req: NextRequest) {
     const vr = await executeVote(user.id, serverId, "manual");
     if (vr.ok) { creditsEarned = vr.creditsEarned; balance = vr.newBalance; } else { rewardError = vr.error ?? "REWARD_SKIPPED"; cooldownRemainingMs = vr.cooldownRemainingMs ?? 0; }
   } catch (e) { console.error("[vote] credit grant failed", e instanceof Error ? e.message : e); }
+  try { await recordActivity(user.id, "votes"); } catch {}
   return NextResponse.json({ ok: true, votes: (srv.votes ?? 0) + 1, budget, used: used + 1, creditsEarned, balance, rewardError, cooldownRemainingMs });
 }
