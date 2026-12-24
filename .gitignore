@@ -151,3 +151,4 @@ scripts/upstash-ping.mjs
 .tg-dc-backup-*
 scripts/deploy.ps1
 .skel-backup-*
+.radar-backup-*

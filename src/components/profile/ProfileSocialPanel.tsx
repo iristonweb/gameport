@@ -10,10 +10,12 @@ type Props = {
   discordId: string | null;
   discordUsername: string | null;
   discordConfigured: boolean;
+  discordBonusConfigured: boolean;
   discordInviteUrl: string | null;
   telegramBound: boolean;
   telegramUsername: string | null;
   telegramConfigured: boolean;
+  telegramBonusConfigured: boolean;
   telegramBotUsername: string | null;
   siteUrl: string;
   socialBonusVotes: number;
@@ -107,7 +109,7 @@ export default function ProfileSocialPanel(props: Props) {
             )}
             <button
               type="button"
-              disabled={!props.discordConfigured || !props.discordBound || busy !== null}
+              disabled={!props.discordBonusConfigured || !props.discordBound || busy !== null}
               onClick={() => void check("discord")}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#FF6A00]/50 disabled:opacity-50"
             >
@@ -148,7 +150,7 @@ export default function ProfileSocialPanel(props: Props) {
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={!props.telegramConfigured || !props.telegramBound || busy !== null}
+              disabled={!props.telegramBonusConfigured || !props.telegramBound || busy !== null}
               onClick={() => void check("telegram")}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-base font-bold text-white transition hover:border-[#FF6A00]/50 disabled:opacity-50"
             >

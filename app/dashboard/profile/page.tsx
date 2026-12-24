@@ -49,9 +49,11 @@ export default async function ProfilePage({
   const role = String(row?.role ?? "user");
   const ring: "none" | "pro" | "vip" | "admin" =
     role === "admin" || role === "owner" ? "admin" : steamBound ? "pro" : "none";
-  const discordConfigured = !!(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET && process.env.DISCORD_REDIRECT_URI && process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_GUILD_IDS);
-  const telegramConfigured = !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_BOT_USERNAME && process.env.TELEGRAM_CHANNEL_IDS);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gameport-brown.vercel.app";
+  const discordBindConfigured = !!(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET);
+  const discordBonusConfigured = !!(process.env.DISCORD_BOT_TOKEN && process.env.DISCORD_GUILD_IDS);
+  const telegramBindConfigured = !!process.env.TELEGRAM_BOT_TOKEN;
+  const telegramBonusConfigured = !!(process.env.TELEGRAM_BOT_USERNAME && process.env.TELEGRAM_CHANNEL_IDS);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gameport-tau.vercel.app";
   let socialBonusVotes = 0;
   try { socialBonusVotes = Number(await getSocialBonusVotes(session.id)) || 0; } catch {}
   const error = sp.error ? ERRORS[sp.error] ?? "Неизвестная ошибка." : null;
@@ -153,12 +155,14 @@ export default async function ProfilePage({
         discordBound={!!row?.discordId}
         discordId={row?.discordId ?? null}
         discordUsername={row?.discordUsername ?? null}
-        discordConfigured={discordConfigured}
+        discordConfigured={discordBindConfigured}
+        discordBonusConfigured={discordBonusConfigured}
         discordInviteUrl={process.env.DISCORD_INVITE_URL ?? null}
         telegramBound={!!row?.telegramId}
         telegramUsername={row?.telegramUsername ?? null}
-        telegramConfigured={telegramConfigured}
-        telegramBotUsername={process.env.TELEGRAM_BOT_USERNAME ?? null}
+        telegramConfigured={telegramBindConfigured}
+        telegramBonusConfigured={telegramBonusConfigured}
+        telegramBotUsername={process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? process.env.TELEGRAM_BOT_USERNAME ?? null}
         siteUrl={siteUrl}
         socialBonusVotes={socialBonusVotes}
         socialBonusCap={socialBonusCap()}
