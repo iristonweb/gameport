@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, or, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db } from "../../../../packages/db/src/client";
 import { payments } from "../../../../packages/db/src/schema";
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   const floor = new Date(Date.now() - 7 * 24 * 3600 * 1000);
   const rows = await db.select({ id: payments.id, serverId: payments.serverId })
     .from(payments)
-    .where(and(eq(payments.status, "paid"), lt(payments.createdAt, stale), gt(payments.createdAt, floor)))
+    .where(and(or(eq(payments.status, "paid"), and(eq(payments.status, "delivering"), lt(payments.paidAt, new Date(Date.now() - 10 * 60 * 1000)))), lt(payments.createdAt, stale), gt(payments.createdAt, floor)))
     .orderBy(sql`${payments.createdAt} ASC`)
     .limit(25);
   let delivered = 0, failed = 0;
