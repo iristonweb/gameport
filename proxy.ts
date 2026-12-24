@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Ratelimit } from "@upstash/ratelimit";
+import { Redis } from "@upstash/redis";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 const securityHeaders: Record<string, string> = {
   "Content-Security-Policy-Report-Only": [
@@ -71,6 +73,46 @@ function protectEndpoint(req: NextRequest): Response | null {
   if (allowed) return null;
   return NextResponse.json({ error: "forbidden", reason }, { status: 403 });
 }
+// --- GAMEPORT rate limit (Upstash, fail-open) ---
+let apiLimiter: Ratelimit | null = null;
+let webhookLimiter: Ratelimit | null = null;
+let rlInit = false;
+function initLimiters(): void {
+  if (rlInit) return;
+  rlInit = true;
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return;
+  try {
+    const redis = new Redis({ url, token });
+    apiLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(60, "60 s"), prefix: "gp:api" });
+    webhookLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(20, "60 s"), prefix: "gp:wh" });
+  } catch {
+    apiLimiter = null;
+    webhookLimiter = null;
+  }
+}
+async function rateLimit(req: NextRequest): Promise<Response | null> {
+  if (req.method !== "POST") return null;
+  const pathname = req.nextUrl.pathname;
+  if (!pathname.startsWith("/api/")) return null;
+  initLimiters();
+  const isWebhook = pathname.startsWith("/api/v1.1/webhooks/");
+  const limiter = isWebhook ? webhookLimiter : apiLimiter;
+  if (!limiter) return null;
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "anon";
+  try {
+    const { success, reset } = await limiter.limit(ip);
+    if (success) return null;
+    const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
+    return NextResponse.json(
+      { error: "rate_limited", retryAfter },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    );
+  } catch {
+    return null; // fail-open: never block traffic on limiter outage
+  }
+}
 const noStorePrefixes = [
   "/api/auth",
   "/api/admin",
@@ -94,6 +136,8 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const denied = protectEndpoint(req);
   if (denied) return finalize(denied, pathname);
+  const limited = await rateLimit(req);
+  if (limited) return finalize(limited, pathname);
   if (pathname === "/api/v1.1/me/avatar" || pathname.startsWith("/api/v1.1/me/avatar/")) {
     return finalize(
       NextResponse.json(
