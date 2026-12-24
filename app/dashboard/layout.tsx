@@ -1,3 +1,4 @@
+import DashboardImmersion from "@/components/dashboard/DashboardImmersion";
 import { redirect } from "next/navigation";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
 import { db } from "../../packages/db/src/client";
@@ -72,7 +73,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <AdminNavLink />
           </div>
         </aside>
-        <section className="min-w-0 pb-12 lg:pb-0">{children}</section>
+        <section className="min-w-0 pb-12 lg:pb-0"><DashboardImmersion />
+      {children}</section>
       </div>
     </div>
   );
