@@ -813,4 +813,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}/* GAMEPORT dashboard scoped polish */
+[data-gp-dashboard] table { border-collapse: separate; border-spacing: 0; width: 100%; }
+[data-gp-dashboard] thead th { position: sticky; top: 0; z-index: 5; background: rgba(13,17,16,.92); backdrop-filter: blur(8px); }
+[data-gp-dashboard] tbody tr { transition: background .15s ease; }
+[data-gp-dashboard] tbody tr:hover { background: rgba(16,185,129,.06); }
+[data-gp-dashboard] div.rounded-xl, [data-gp-dashboard] div.rounded-lg { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+[data-gp-dashboard] div.rounded-xl:hover, [data-gp-dashboard] div.rounded-lg:hover { transform: translateY(-2px); border-color: rgba(16,185,129,.35); box-shadow: 0 8px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(16,185,129,.12); }
+[data-gp-dashboard] input, [data-gp-dashboard] select, [data-gp-dashboard] textarea { transition: border-color .15s ease, box-shadow .15s ease; }
+[data-gp-dashboard] input:focus, [data-gp-dashboard] select:focus, [data-gp-dashboard] textarea:focus { border-color: rgba(16,185,129,.6); box-shadow: 0 0 0 3px rgba(16,185,129,.15); outline: none; }
+[data-gp-dashboard] button:active, [data-gp-dashboard] a:active { transform: scale(.98); }
+@keyframes gp-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+[data-gp-dashboard] div.rounded-xl { animation: gp-rise .4s ease both; }
+[data-gp-dashboard] div.rounded-xl:nth-child(2) { animation-delay: .05s; }
+[data-gp-dashboard] div.rounded-xl:nth-child(3) { animation-delay: .10s; }
+[data-gp-dashboard] div.rounded-xl:nth-child(4) { animation-delay: .15s; }
+[data-gp-dashboard] div.rounded-xl:nth-child(5) { animation-delay: .20s; }
+[data-gp-dashboard] div.rounded-xl:nth-child(6) { animation-delay: .25s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-gp-dashboard] div.rounded-xl { animation: none; }
+  [data-gp-dashboard] div.rounded-xl:hover, [data-gp-dashboard] div.rounded-lg:hover { transform: none; }
 }

@@ -74,7 +74,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </aside>
         <section className="min-w-0 pb-12 lg:pb-0"><DashboardImmersion />
-      {children}</section>
+      <div data-gp-dashboard>{children}</div></section>
       </div>
     </div>
   );
