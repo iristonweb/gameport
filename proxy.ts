@@ -27,7 +27,6 @@ function withSecurityHeaders<T extends Response>(response: T): T {
   }
   return response;
 }
-// --- GAMEPORT edge guard: /api/cron/* and /api/diag/* require secrets ---
 type ProtectedKind = "cron" | "diag";
 function getProtectedKind(pathname: string): ProtectedKind | null {
   const p = pathname.toLowerCase();
@@ -73,7 +72,7 @@ function protectEndpoint(req: NextRequest): Response | null {
   if (allowed) return null;
   return NextResponse.json({ error: "forbidden", reason }, { status: 403 });
 }
-// --- GAMEPORT rate limit (Upstash, fail-open) ---
+// --- rate limit: Upstash primary, in-isolate fixed-window fallback ---
 let apiLimiter: Ratelimit | null = null;
 let webhookLimiter: Ratelimit | null = null;
 let rlInit = false;
@@ -92,6 +91,26 @@ function initLimiters(): void {
     webhookLimiter = null;
   }
 }
+const memBuckets = new Map<string, { count: number; resetAt: number }>();
+function memLimit(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  if (memBuckets.size > 5000) {
+    for (const [k, v] of memBuckets) if (now >= v.resetAt) memBuckets.delete(k);
+  }
+  const b = memBuckets.get(key);
+  if (!b || now >= b.resetAt) {
+    memBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  b.count += 1;
+  return b.count <= max;
+}
+function tooMany(retryAfter: number): Response {
+  return NextResponse.json(
+    { error: "rate_limited", retryAfter },
+    { status: 429, headers: { "Retry-After": String(retryAfter) } }
+  );
+}
 async function rateLimit(req: NextRequest): Promise<Response | null> {
   if (req.method !== "POST") return null;
   const pathname = req.nextUrl.pathname;
@@ -99,19 +118,19 @@ async function rateLimit(req: NextRequest): Promise<Response | null> {
   initLimiters();
   const isWebhook = pathname.startsWith("/api/v1.1/webhooks/");
   const limiter = isWebhook ? webhookLimiter : apiLimiter;
-  if (!limiter) return null;
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "anon";
-  try {
-    const { success, reset } = await limiter.limit(ip);
-    if (success) return null;
-    const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
-    return NextResponse.json(
-      { error: "rate_limited", retryAfter },
-      { status: 429, headers: { "Retry-After": String(retryAfter) } }
-    );
-  } catch {
-    return null; // fail-open: never block traffic on limiter outage
+  const max = isWebhook ? 20 : 60;
+  if (limiter) {
+    try {
+      const { success, reset } = await limiter.limit(ip);
+      if (!success) return tooMany(Math.max(1, Math.ceil((reset - Date.now()) / 1000)));
+      return null;
+    } catch {
+      // fall through to in-isolate fallback
+    }
   }
+  if (!memLimit((isWebhook ? "wh:" : "api:") + ip, max, 60_000)) return tooMany(60);
+  return null;
 }
 const noStorePrefixes = [
   "/api/auth",
