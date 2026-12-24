@@ -875,4 +875,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 [data-gp-dashboard] th {
   transform: none !important;
   perspective: none !important;
+}/* GAMEPORT anti-3D final */
+:root { --gp-rx: 0deg !important; --gp-ry: 0deg !important; }
+.gp-tilt, .gp-tilt:hover, .gp-tilt:active,
+[class*="tilt"], [class*="Tilt"],
+[style*="perspective"], [style*="rotateX"], [style*="rotateY"], [style*="matrix3d"],
+[data-catalog-state], [data-games-state], [data-wipes-state],
+[data-catalog-state] *, [data-games-state] article {
+  perspective: none !important;
+  transform-style: flat !important;
 }
+.gp-tilt { transform: none !important; }
+.gp-tilt:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 14px 40px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,106,0,.22) !important;
+}
+[data-catalog-state] table, [data-catalog-state] thead, [data-catalog-state] tbody,
+[data-catalog-state] tr, [data-catalog-state] td, [data-catalog-state] th,
+[data-games-state] table { transform: none !important; perspective: none !important; }
+@media (prefers-reduced-motion: reduce) { .gp-tilt:hover { transform: none !important; } }
