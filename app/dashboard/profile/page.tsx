@@ -8,6 +8,7 @@ import ProfileEmailForm from "@/components/profile/ProfileEmailForm";
 import ProfileNameForm from "@/components/profile/ProfileNameForm";
 import ProfilePasswordForm from "@/components/profile/ProfilePasswordForm";
 import ProfileSocialPanel from "@/components/profile/ProfileSocialPanel";
+import AchievementsPanel from "@/components/profile/AchievementsPanel";
 import { db } from "../../../packages/db/src/client";
 import { localAccounts, users } from "../../../packages/db/src/schema";
 export const metadata = { title: "Профиль - GAMEPORT" };
@@ -167,6 +168,7 @@ export default async function ProfilePage({
         socialBonusVotes={socialBonusVotes}
         socialBonusCap={socialBonusCap()}
       />
+      <AchievementsPanel />
     </div>
   );
 }

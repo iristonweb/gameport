@@ -434,3 +434,43 @@ export const subscriptionHistory = pgTable('subscription_history', {
   reason: text('reason'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+// GAMEPORT achievements + streaks (additive)
+export const achievements = pgTable("achievements", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: text("category").notNull(),
+  rarity: text("rarity").notNull().default("common"),
+  icon: text("icon"),
+  criteria: text("criteria").notNull(),
+  rewardXp: integer("reward_xp").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const userAchievements = pgTable("user_achievements", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  achievementId: uuid("achievement_id").notNull(),
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+}, (t) => [index("ua_user_idx").on(t.userId)]);
+export const dailyChallenges = pgTable("daily_challenges", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull(),
+  date: text("date").notNull(),
+  type: text("type").notNull(),
+  target: integer("target").notNull(),
+  current: integer("current").notNull().default(0),
+  completed: boolean("completed").notNull().default(false),
+  rewardXp: integer("reward_xp").notNull().default(0),
+  rewardCoins: integer("reward_coins").notNull().default(0),
+  completedAt: timestamp("completed_at"),
+}, (t) => [index("dc_user_date_idx").on(t.userId, t.date)]);
+export const userStreaks = pgTable("user_streaks", {
+  userId: uuid("user_id").primaryKey(),
+  current: integer("current").notNull().default(0),
+  longest: integer("longest").notNull().default(0),
+  lastDate: text("last_date"),
+  freezes: integer("freezes").notNull().default(0),
+  coins: integer("coins").notNull().default(0),
+  xp: integer("xp").notNull().default(0),
+});
