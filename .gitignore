@@ -121,3 +121,21 @@ PAY_RCON_DUMP.md
 .proxy-final-backup-*
 .proxy-safe-backup-*
 PAY_RCON_CODE.md
+
+# gameport hygiene (re-added)
+.delivery-backup-*
+.p1-backup-*
+.safe-backup-*
+critical-send/
+ultra-review/
+AUDIT.md
+scripts/collect-*.mjs
+scripts/make-*.mjs
+scripts/verify-production.mjs
+scripts/patch-*.mjs
+scripts/*audit*.ps1
+scripts/*review*.ps1
+scripts/*hardening*.ps1
+scripts/*finalize*.ps1
+scripts/*critical*.ps1
+scripts/split-*.ps1
