@@ -139,3 +139,9 @@ scripts/*hardening*.ps1
 scripts/*finalize*.ps1
 scripts/*critical*.ps1
 scripts/split-*.ps1
+.rl-backup-*
+.rl2-backup-*
+.ui-backup-*
+.ui2-backup-*
+.fix-backup-*
+scripts/upstash-ping.mjs

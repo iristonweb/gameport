@@ -61,10 +61,9 @@ export default async function Home() {
                 </span>
                 Живой мониторинг
               </div>
-              <h1 className="font-display text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-                Костёр уже горит.
-                <br />
-                <span className="text-[#FF6A00]">Осталось найти своих.</span>
+              <h1 className="font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+                <span className="block text-xl font-medium italic tracking-normal text-[#9A9186] sm:text-2xl">Костёр уже горит.</span>
+                <span className="mt-2 block">Осталось найти <span className="text-[#FF6A00]">своих</span>.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-[#B8AFA4] sm:text-lg">
                 Честный мониторинг серверов Rust, DayZ, CS2 и ещё 50 миров: реальный онлайн, пинг и история без подмен. Место у огня найдётся каждому - выбирай мир и возвращайся к своим.
