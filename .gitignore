@@ -150,3 +150,4 @@ scripts/upstash-ping.mjs
 .social-fix-backup-*
 .tg-dc-backup-*
 scripts/deploy.ps1
+.skel-backup-*
