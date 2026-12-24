@@ -847,4 +847,32 @@ em, i, blockquote { font-style: italic; }
 .lift { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .lift:hover { transform: translateY(-2px); border-color: rgba(16,185,129,.35); box-shadow: 0 8px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(16,185,129,.12); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: rgba(16,185,129,.6); box-shadow: 0 0 0 3px rgba(16,185,129,.15); outline: none; }
-@media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lift:hover { transform: none; } }/* GAMEPORT anti-tilt hotfix */
+.gp-tilt,
+.gp-tilt:hover,
+.gp-tilt:active,
+[class*="tilt"],
+[class*="Tilt"],
+[style*="perspective"],
+[style*="rotateX"],
+[style*="rotateY"],
+[style*="matrix3d"] {
+  transform: none !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
+[data-catalog-state] table,
+[data-catalog-state] thead,
+[data-catalog-state] tbody,
+[data-catalog-state] tr,
+[data-catalog-state] td,
+[data-catalog-state] th,
+[data-gp-dashboard] table,
+[data-gp-dashboard] thead,
+[data-gp-dashboard] tbody,
+[data-gp-dashboard] tr,
+[data-gp-dashboard] td,
+[data-gp-dashboard] th {
+  transform: none !important;
+  perspective: none !important;
+}
