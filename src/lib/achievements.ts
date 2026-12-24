@@ -34,13 +34,28 @@ export async function recordActivity(userId: string, type: "votes" | "reviews" |
   }
   // streak
   const [st] = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
-  const allDone = await challengesAllDone(userId, d);
+  const activeToday = await hasActivityToday(userId, d);
   if (!st) {
-    await db.insert(userStreaks).values({ userId, current: allDone ? 1 : 0, longest: allDone ? 1 : 0, lastDate: allDone ? d : null, xp: 0, coins: 0 }).onConflictDoNothing();
-  } else if (allDone && st.lastDate !== d) {
-    const cont = st.lastDate && isYesterday(st.lastDate, d);
+    if (activeToday) await db.insert(userStreaks).values({ userId, current: 1, longest: 1, lastDate: d, xp: 20, coins: 10 }).onConflictDoNothing();
+  } else if (activeToday && st.lastDate !== d) {
+    let cont = !!st.lastDate && isYesterday(st.lastDate, d);
+    if (!cont && st.lastDate && st.freezes > 0) {
+      const gap = dayGap(st.lastDate, d);
+      if (gap > 1 && gap <= st.freezes + 1) {
+        cont = true;
+        await db.update(userStreaks).set({ freezes: sql`freezes - 1` }).where(eq(userStreaks.userId, userId));
+      }
+    }
     const cur = cont ? st.current + 1 : 1;
-    await db.update(userStreaks).set({ current: cur, longest: Math.max(cur, st.longest), lastDate: d, xp: st.xp + 20, coins: st.coins + 10 }).where(eq(userStreaks.userId, userId));
+    const bonus = 20 + Math.min(cur, 10) * 2;
+    const coinBonus = 10 + Math.min(cur, 10);
+    await db.update(userStreaks).set({
+      current: cur,
+      longest: Math.max(cur, st.longest),
+      lastDate: d,
+      xp: sql`xp + ${bonus}`,
+      coins: sql`coins + ${coinBonus}`,
+    }).where(eq(userStreaks.userId, userId));
   }
   // achievements check
   await checkUnlocks(userId);
@@ -50,9 +65,13 @@ function isYesterday(a: string, b: string) {
   const db2 = new Date(b + "T00:00:00Z").getTime();
   return db2 - da === 86400000;
 }
-async function challengesAllDone(userId: string, d: string) {
-  const rows = await db.select({ completed: dailyChallenges.completed }).from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d)));
-  return rows.length >= 3 && rows.every((r) => r.completed);
+async function hasActivityToday(userId: string, d: string) {
+  const rows = await db.select({ id: dailyChallenges.id }).from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d))).limit(1);
+  return rows.length > 0;
+}
+
+function dayGap(a: string, b: string) {
+  return Math.round((new Date(b + "T00:00:00Z").getTime() - new Date(a + "T00:00:00Z").getTime()) / 86400000);
 }
 async function checkUnlocks(userId: string) {
   const all = await db.select().from(achievements);
@@ -97,5 +116,5 @@ export async function getStreak(userId: string) {
   const [st] = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
   const d = today();
   const ch = await db.select().from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d)));
-  return { current: st?.current ?? 0, longest: st?.longest ?? 0, xp: st?.xp ?? 0, coins: st?.coins ?? 0, challenges: ch.map((c) => ({ type: c.type, current: c.current, target: c.target, completed: c.completed })) };
+  return { current: st?.current ?? 0, longest: st?.longest ?? 0, xp: st?.xp ?? 0, coins: st?.coins ?? 0, freezes: st?.freezes ?? 0, challenges: ch.map((c) => ({ type: c.type, current: c.current, target: c.target, completed: c.completed })) };
 }

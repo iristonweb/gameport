@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Award, Flame, Lock } from "lucide-react";
 type Ach = { code: string; name: string; category: string; rarity: string; description: string | null; unlocked: boolean; progress: number; target: number; rewardXp: number };
-type Streak = { current: number; longest: number; xp: number; coins: number; challenges: { type: string; current: number; target: number; completed: boolean }[] };
+type Streak = { current: number; longest: number; xp: number; coins: number; freezes: number; challenges: { type: string; current: number; target: number; completed: boolean }[] };
 const RARITY: Record<string, string> = { common: "text-[#9AA3AF]", rare: "text-[#60A5FA]", epic: "text-[#A78BFA]", legendary: "text-[#FFB020]" };
+const CH_LABEL: Record<string, string> = { votes: "\u0413\u043e\u043b\u043e\u0441\u0430", reviews: "\u041e\u0442\u0437\u044b\u0432\u044b", servers: "\u0421\u0435\u0440\u0432\u0435\u0440" };
 export default function AchievementsPanel() {
   const [ach, setAch] = useState<Ach[]>([]);
   const [st, setSt] = useState<Streak | null>(null);
@@ -24,6 +25,7 @@ export default function AchievementsPanel() {
           <div className="flex items-center gap-4 text-sm">
             <span className="flex items-center gap-1.5 font-mono font-bold text-[#FF8A3D]"><Flame className="h-4 w-4" />{st.current} дн</span>
             <span className="font-mono text-[#9AA3AF]">{st.xp} XP</span>
+            <span className="font-mono text-[#60A5FA]">{st.freezes} freeze</span>
             <span className="font-mono text-[#FFB020]">{st.coins} монет</span>
           </div>
         )}
@@ -32,7 +34,7 @@ export default function AchievementsPanel() {
         <div className="mb-5 grid gap-2 sm:grid-cols-3">
           {st.challenges.map((c) => (
             <div key={c.type} className={"rounded-lg border p-3 " + (c.completed ? "border-[#10B981]/40 bg-[#10B981]/10" : "border-white/10 bg-[#17171A]")}>
-              <p className="label mb-1 flex items-center justify-between"><span>{c.type}</span>{c.completed ? <span className="text-[#10B981]">готово</span> : <span className="font-mono text-[#9AA3AF]">{c.current}/{c.target}</span>}</p>
+              <p className="label mb-1 flex items-center justify-between"><span>{CH_LABEL[c.type] ?? c.type}</span>{c.completed ? <span className="text-[#10B981]">готово</span> : <span className="font-mono text-[#9AA3AF]">{c.current}/{c.target}</span>}</p>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A3D] transition-all" style={{ width: `${Math.min(100, (c.current / c.target) * 100)}%` }} /></div>
             </div>
           ))}
