@@ -78,7 +78,8 @@ async function getUserCounts(userId: string) {
   const [st] = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
   const votes = await db.select({ n: sql`coalesce(sum(current),0)` }).from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.type, "votes")));
   const reviews = await db.select({ n: sql`coalesce(sum(current),0)` }).from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.type, "reviews")));
-  return { votes: Number(votes[0]?.n ?? 0), reviews: Number(reviews[0]?.n ?? 0), servers: 0, streak: st?.current ?? 0 };
+  const servers = await db.select({ n: sql`coalesce(sum(current),0)` }).from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.type, "servers")));
+  return { votes: Number(votes[0]?.n ?? 0), reviews: Number(reviews[0]?.n ?? 0), servers: Number(servers[0]?.n ?? 0), streak: st?.current ?? 0 };
 }
 export async function getProgress(userId: string) {
   await ensureSeed();

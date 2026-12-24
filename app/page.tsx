@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client";
 import LiveNumber from "@/components/motion/LiveNumber";
+import LiveActivityFeed from "@/components/layout/LiveActivityFeed";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -103,6 +104,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <LiveActivityFeed />
       <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
