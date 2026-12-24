@@ -145,3 +145,8 @@ scripts/split-*.ps1
 .ui2-backup-*
 .fix-backup-*
 scripts/upstash-ping.mjs
+.social-auto-backup-*
+.social-discord-backup-*
+.social-fix-backup-*
+.tg-dc-backup-*
+scripts/deploy.ps1

@@ -22,8 +22,8 @@ export async function GET(req: NextRequest) {
   }
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-  const redirectUri = process.env.DISCORD_REDIRECT_URI;
-  if (!clientId || !clientSecret || !redirectUri) {
+  const redirectUri = process.env.DISCORD_REDIRECT_URI || new URL("/api/auth/discord/callback", req.url).toString();
+  if (!clientId || !clientSecret) {
     return redirectError(req, "social_config");
   }
   try {
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
       .set({
         discordId,
         discordUsername,
-        discordVerifiedAt: new Date(),
+        discordVerifiedAt: new Date(), discordLinked: true,
       })
       .where(eq(users.id, session.id));
     const res = NextResponse.redirect(new URL(BACK + "?discord=1", req.url));

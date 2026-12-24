@@ -10,8 +10,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/login?next=" + encodeURIComponent(BACK), req.url));
   }
   const clientId = process.env.DISCORD_CLIENT_ID;
-  const redirectUri = process.env.DISCORD_REDIRECT_URI;
-  if (!clientId || !redirectUri) {
+  const redirectUri = process.env.DISCORD_REDIRECT_URI || new URL("/api/auth/discord/callback", req.nextUrl.origin).toString();
+  if (!clientId) {
     return NextResponse.redirect(new URL(BACK + "?error=social_config", req.url));
   }
   const state = randomBytes(24).toString("hex");
