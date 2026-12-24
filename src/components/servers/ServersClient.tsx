@@ -16,10 +16,12 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
   const router = useRouter();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
+  const [gameFilter, setGameFilter] = useState("ALL");
   const [visible, setVisible] = useState(50);
   const games = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.game)))], [rows]);
   const showcase = useMemo(() => rows.filter((r) => (r.vip || r.banner) && !r.suspect).slice(0, 3), [rows]);
-  const state = loadError ? "error" : rows.length === 0 ? "empty" : "ok";
+  const filteredRows = useMemo(() => (gameFilter === "ALL" ? rows : rows.filter((r) => r.game === gameFilter)), [rows, gameFilter]);
+  const state = loadError ? "error" : filteredRows.length === 0 ? "empty" : "ok";
   const columns = useMemo<ColumnDef<ServerRow>[]>(() => [
     {
       accessorKey: "name", header: "Сервер",
@@ -100,7 +102,7 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
     { id: "actions", header: "", cell: (info: CellContext<ServerRow, unknown>) => <RowActions server={info.row.original} /> },
   ], []);
   const table = useReactTable({
-    data: rows, columns,
+    data: filteredRows, columns,
     state: { sorting, globalFilter },
     onSortingChange: setSorting, onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: (row, _id, value) => {
@@ -123,6 +125,14 @@ export default function ServersClient({ rows, loadError = false }: { rows: Serve
           <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">Проверенные<br /><span className="text-[#FF6A00]">сигналы</span></h1>
         </div>
         <p className="label hidden text-[#9A9186] md:block">Проверки каждые 5 минут · сортировка по активности</p>
+      </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {games.map((g) => (
+          <button key={g} onClick={() => { setGameFilter(g); setVisible(50); }}
+            className={g === gameFilter ? "rounded-md border border-[#FF6A00] bg-[#FF6A00]/15 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[#FF8A3D] transition-colors" : "rounded-md border border-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[#9A9186] transition-colors hover:bg-white/5"}>
+            {g === "ALL" ? "ALL" : g}
+          </button>
+        ))}
       </div>
       {state === "error" && (
         <div className="mb-8 rounded-xl border border-[#FFB020]/30 bg-[#FFB020]/10 p-6">
