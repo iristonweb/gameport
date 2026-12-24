@@ -2,7 +2,7 @@ import net from "node:net";
 import { eq } from "drizzle-orm";
 import { createDecipheriv } from "node:crypto";
 import { db } from "../../packages/db/src/client";
-import { servers } from "../../packages/db/src/schema";
+import { servers, auditLogs } from "../../packages/db/src/schema";
 import { isRconTemplateSafe } from "./shop";
 export type RconResult = { success: boolean; output?: string; error?: string };
 const ENC_KEY = process.env.RCON_ENCRYPTION_KEY ?? "";
@@ -112,5 +112,14 @@ export async function sendRconCommand(
   const password = resolveRconPassword(row.rconPassword);
   if (!password) return { success: false, error: "RCON_NOT_CONFIGURED" };
   await sleep(Math.max(0, Math.min(5000, Number(delayMs) || 0)));
-  return exec(host, port, password, cmd);
+  const result = await exec(host, port, password, cmd);
+  try {
+    await db.insert(auditLogs).values({
+      action: "rcon.command",
+      entity: "server",
+      entityId: serverId,
+      details: { command: cmd, success: result.success, error: result.error ?? null, output: (result.output ?? "").slice(0, 500) },
+    });
+  } catch {}
+  return result;
 }

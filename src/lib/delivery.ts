@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
-import { payments, paymentItems, servers, shopProducts } from "../../packages/db/src/schema";
+import { payments, paymentItems, servers, shopProducts, auditLogs } from "../../packages/db/src/schema";
 import { withRcon } from "./rcon";
 import { resolveRconPassword } from "./rcon-compat";
 import { applyPremiumFromPayment } from "./premium";
@@ -58,6 +58,14 @@ export async function deliverPayment(paymentId: string, attempt: number): Promis
           .replace(/\{orderId\}/g, String(paymentId));
         if (!isRconTemplateSafe(cmd)) throw new Error("unsafe_rcon_command");
         await c.command(cmd);
+        try {
+          await db.insert(auditLogs).values({
+            action: "delivery.rcon",
+            entity: "payment",
+            entityId: paymentId,
+            details: { serverId: pay.serverId, command: cmd, attempt },
+          });
+        } catch {}
         await db.update(paymentItems)
           .set({ deliveredAt: new Date(), deliveryAttempts: attempt, deliveryError: null })
           .where(eq(paymentItems.id, i.id));
