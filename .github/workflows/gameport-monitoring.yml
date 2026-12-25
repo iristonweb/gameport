@@ -1,5 +1,7 @@
 name: GAMEPORT monitoring
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,24 +19,13 @@ jobs:
     steps:
       - name: Check secret
         run: |
-          if [ -z "$CRON_SECRET" ]; then
-            echo "CRON_SECRET is not configured in GitHub Actions secrets."
-            exit 1
-          fi
-      - name: Preflight health
-        run: curl --fail-with-body --max-time 20 "$BASE_URL/api/v1.1/health"
-      - name: Poll servers batch 1
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET missing"; exit 1; fi
+      - name: Poll batch 1
         run: |
-          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "$BASE_URL/api/cron/poll-servers?size=180"
-      - name: Poll servers batch 2
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/poll-servers?size=250"
+      - name: Poll batch 2
         run: |
-          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "$BASE_URL/api/cron/poll-servers?size=180"
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/poll-servers?size=250"
       - name: Refresh caches
         run: |
-          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 5 --max-time 60 \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "$BASE_URL/api/cron/refresh-cache"
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 5 --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/refresh-cache"
