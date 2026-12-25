@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../packages/db/src/client";
 import { achievements, userAchievements, dailyChallenges, userStreaks } from "../../packages/db/src/schema";
-import { deductCredits } from "@/lib/wallet";
+import { deductCredits, refundCredits } from "@/lib/wallet";
 const SEED = [
   { code: "first_vote", name: "Первый голос", category: "voter", rarity: "common", xp: 10, criteria: { type: "votes", value: 1 } },
   { code: "voice_of_fire", name: "Голос у костра", category: "voter", rarity: "rare", xp: 30, criteria: { type: "votes", value: 25 } },
@@ -25,13 +25,28 @@ export async function recordActivity(userId: string, type: "votes" | "reviews" |
   const d = today();
   // daily challenge upsert
   const [ex] = await db.select().from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d), eq(dailyChallenges.type, type))).limit(1);
-  if (ex && !ex.completed) {
+  const target = type === "votes" ? 3 : type === "reviews" ? 1 : 1;
+  if (ex) {
     const cur = ex.current + amount;
     const done = cur >= ex.target;
-    await db.update(dailyChallenges).set({ current: cur, completed: done, completedAt: done ? new Date() : null, rewardXp: done ? ex.rewardXp : 0, rewardCoins: done ? ex.rewardCoins : 0 }).where(eq(dailyChallenges.id, ex.id));
-  } else if (!ex) {
-    const target = type === "votes" ? 3 : type === "reviews" ? 1 : 1;
-    await db.insert(dailyChallenges).values({ userId, date: d, type, target, current: Math.min(amount, target), completed: amount >= target, rewardXp: 10, rewardCoins: 5 }).onConflictDoNothing();
+    await db.update(dailyChallenges).set({
+      current: cur,
+      completed: done,
+      completedAt: done ? (ex.completedAt ?? new Date()) : null,
+      rewardXp: done ? ex.rewardXp : 0,
+      rewardCoins: done ? ex.rewardCoins : 0,
+    }).where(eq(dailyChallenges.id, ex.id));
+  } else {
+    await db.insert(dailyChallenges).values({
+      userId,
+      date: d,
+      type,
+      target,
+      current: amount,
+      completed: amount >= target,
+      rewardXp: 10,
+      rewardCoins: 5,
+    }).onConflictDoNothing();
   }
   // streak
   const [st] = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
@@ -42,9 +57,10 @@ export async function recordActivity(userId: string, type: "votes" | "reviews" |
     let cont = !!st.lastDate && isYesterday(st.lastDate, d);
     if (!cont && st.lastDate && st.freezes > 0) {
       const gap = dayGap(st.lastDate, d);
-      if (gap > 1 && gap <= st.freezes + 1) {
+      const needed = gap - 1;
+      if (needed > 0 && st.freezes >= needed) {
         cont = true;
-        await db.update(userStreaks).set({ freezes: sql`freezes - 1` }).where(eq(userStreaks.userId, userId));
+        await db.update(userStreaks).set({ freezes: sql`freezes - ${needed}` }).where(eq(userStreaks.userId, userId));
       }
     }
     const cur = cont ? st.current + 1 : 1;
@@ -117,12 +133,14 @@ export async function getStreak(userId: string) {
   const [st] = await db.select().from(userStreaks).where(eq(userStreaks.userId, userId)).limit(1);
   const d = today();
   const ch = await db.select().from(dailyChallenges).where(and(eq(dailyChallenges.userId, userId), eq(dailyChallenges.date, d)));
-  return { current: st?.current ?? 0, longest: st?.longest ?? 0, xp: st?.xp ?? 0, coins: st?.coins ?? 0, freezes: st?.freezes ?? 0, challenges: ch.map((c) => ({ type: c.type, current: c.current, target: c.target, completed: c.completed })) };
+  return { current: st?.current ?? 0, longest: st?.longest ?? 0, xp: st?.xp ?? 0, coins: st?.coins ?? 0, freezes: st?.freezes ?? 0, challenges: ch.map((c) => ({ type: c.type, current: Math.min(c.current, c.target), target: c.target, completed: c.completed })) };
 }
 export async function purchaseStreakFreeze(userId: string, price: number, qty = 1) {
+  let charged = false;
   try {
     const ok = await deductCredits(userId, price, "streak_freeze_purchase");
     if (!ok) return { ok: false as const, error: "INSUFFICIENT_CREDITS" };
+    charged = true;
     await db
       .insert(userStreaks)
       .values({ userId, freezes: qty })
@@ -134,6 +152,9 @@ export async function purchaseStreakFreeze(userId: string, price: number, qty = 
       .limit(1);
     return { ok: true as const, freezes: row?.freezes ?? qty };
   } catch {
+    if (charged) {
+      try { await refundCredits(userId, price, "streak_freeze_refund"); } catch {}
+    }
     return { ok: false as const, error: "WALLET_UNAVAILABLE" };
   }
 }
