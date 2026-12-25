@@ -122,7 +122,7 @@ export default async function Home() {
             <a
               key={g.game_id}
               href={`/games/${g.slug}`}
-              className="gp-tilt group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
+              className="lift group block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
               style={{ animationDelay: `${i * 70}ms` }}
             >
               <div className="relative aspect-[16/10] overflow-hidden">
@@ -173,7 +173,7 @@ export default async function Home() {
               <a
                 key={s.id}
                 href={`/servers/${s.id}`}
-                className="gp-tilt group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
+                className="lift group relative block overflow-hidden rounded-xl border border-white/10 bg-[#121214] transition hover:border-[#FF6A00]/40"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 <div className="relative h-40 overflow-hidden">

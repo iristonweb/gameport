@@ -201,7 +201,7 @@ export function ImmersiveLayer() {
       tiltTargets.forEach(card => {
         if (card.closest("table")) return;
 
-        card.classList.add("gp-tilt", "gp-glow-ring", "gp-depth");
+        card.classList.add("lift", "gp-glow-ring", "gp-depth");
 
         const onMove = (event: PointerEvent) => {
           const rect = card.getBoundingClientRect();

@@ -72,7 +72,7 @@ export function TiltCard({
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={reset}
-      className={"gp-tilt gp-glow-ring gp-depth " + className}
+      className={"lift gp-glow-ring gp-depth " + className}
     >
       {children}
     </div>

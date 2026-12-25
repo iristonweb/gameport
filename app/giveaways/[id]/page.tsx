@@ -42,7 +42,7 @@ export default async function GiveawayDetail({ params }: { params: Promise<{ id:
         <ArrowLeft className="h-4 w-4" /> /giveaways
       </Link>
       <h1 className="font-display mb-6 text-4xl font-black text-white md:text-5xl">{g.title}</h1>
-      <div className="gp-tilt max-w-md">
+      <div className="lift max-w-md">
         <GiveawayCard
           g={{
             id: String(g.id),

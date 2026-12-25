@@ -893,4 +893,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 [data-catalog-state] table, [data-catalog-state] thead, [data-catalog-state] tbody,
 [data-catalog-state] tr, [data-catalog-state] td, [data-catalog-state] th,
 [data-games-state] table { transform: none !important; perspective: none !important; }
-@media (prefers-reduced-motion: reduce) { .gp-tilt:hover { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gp-tilt:hover { transform: none !important; } }/* GAMEPORT data-tilt kill */
+[data-gp-tilt],
+[data-gp-tilt]:hover,
+[data-gp-tilt]:active,
+[data-gp-tilt] * {
+  transform: none !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
