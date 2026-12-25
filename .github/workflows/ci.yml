@@ -7,6 +7,48 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      VERCEL: "1"
+      CI: "1"
+      NODE_ENV: "test"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+      NEXT_PUBLIC_API_URL: "http://localhost:3000/api"
+      AUTH_SECRET: "ci-placeholder-secret-at-least-32-chars-long-0123456789"
+      AUTH_URL: "http://localhost:3000"
+      AUTH_STEAM_API_KEY: "ci-placeholder"
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
+      DIRECT_URL: "postgresql://ci:ci@localhost:5432/ci"
+      SUPABASE_DB_URL: "postgresql://ci:ci@localhost:5432/ci"
+      REDIS_URL: "redis://localhost:6379"
+      UPSTASH_REDIS_REST_URL: "https://ci.upstash.io"
+      UPSTASH_REDIS_REST_TOKEN: "ci-placeholder"
+      CRON_SECRET: "ci-placeholder-secret-at-least-32-chars-long-0123456789"
+      GP_DIAG_SECRET: "ci-placeholder"
+      DIAG_SECRET: "ci-placeholder"
+      LOG_LEVEL: "error"
+      DISCORD_CLIENT_ID: "000000000000000000"
+      DISCORD_CLIENT_SECRET: "ci-placeholder"
+      DISCORD_PUBLIC_KEY: "ci-placeholder"
+      DISCORD_REDIRECT_URI: "http://localhost:3000/api/auth/discord/callback"
+      TELEGRAM_BOT_TOKEN: "ci-placeholder"
+      TELEGRAM_BOT_USERNAME: "ci_bot"
+      NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: "ci_bot"
+      ROBOKASSA_LOGIN: "ci"
+      ROBOKASSA_PASSWORD_1: "ci"
+      ROBOKASSA_PASSWORD_2: "ci"
+      ROBOKASSA_TEST: "1"
+      PAYMENT_PROVIDER: "robokassa"
+      PAYMENT_PROVIDER_MODE: "test"
+      WEBHOOK_HMAC_SECRET: "ci-placeholder"
+      RCON_ENCRYPTION_KEY: "ci-placeholder-secret-at-least-32-chars"
+      WORKER_SHARED_SECRET: "ci-placeholder"
+      WORKER_CONCURRENCY: "1"
+      WORKER_POLL_MS: "60000"
+      RATE_LIMIT_API_PER_SEC: "10"
+      RATE_LIMIT_API_PER_5MIN: "100"
+      RATE_LIMIT_VOTE_PER_DAY: "1"
+      ADMIN_EMAILS: "ci@example.com"
+      ADMIN_STEAM_ID: "76561198000000000"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,11 +60,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm test
       - name: Build
         run: pnpm build
-        env:
-          VERCEL: "1"
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
-          AUTH_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-          DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
