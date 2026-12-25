@@ -1,41 +1,34 @@
 name: GAMEPORT monitoring
-
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: '*/10 * * * *'
   workflow_dispatch:
-
 permissions:
   contents: read
-
+concurrency:
+  group: gameport-monitoring
+  cancel-in-progress: false
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
+    env:
+      BASE_URL: ${{ vars.GAMEPORT_BASE_URL || 'https://gameport-tau.vercel.app' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
-      - name: Poll 1
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 2
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 3
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 4
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 5
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 6
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 7
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 8
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 9
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 10
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 11
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
-      - name: Poll 12
-        run: curl -fsS --max-time 60 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "https://gameport-tau.vercel.app/api/cron/poll-servers?size=250"
+      - name: Preflight health
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET is not configured in GitHub Actions secrets."
+            exit 1
+          fi
+          curl --fail-with-body --max-time 20 "$BASE_URL/api/v1.1/health"
+      - name: Poll servers batch 1
+        run: |
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/poll-servers?size=180"
+      - name: Poll servers batch 2
+        run: |
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 10 --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/poll-servers?size=180"
       - name: Refresh caches
-        run: curl -fsS --max-time 30 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://gameport-tau.vercel.app/api/cron/refresh-cache
+        run: |
+          curl --fail-with-body --retry 2 --retry-all-errors --retry-delay 5 --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/refresh-cache"
