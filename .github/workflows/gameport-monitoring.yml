@@ -1,4 +1,4 @@
-name: GAMEPORT monitoring
+﻿name: GAMEPORT monitoring
 on:
   workflow_dispatch:
 permissions:
