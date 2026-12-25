@@ -21,6 +21,11 @@ const endpoints = [
   { method: "GET", path: "/api/v1.1/server/apikeys", auth: true, desc: "API-ключи владельца сервера для интеграций." },
   { method: "POST", path: "/api/v1.1/promo/apply", auth: true, desc: "Применение промокода к заказу/подписке." },
   { method: "GET", path: "/api/v1.1/me", auth: true, desc: "Текущий профиль пользователя, тариф, баланс, социальные связи." },
+  { method: "GET", path: "/api/v1.1/activity", auth: false, desc: "Живая лента последних голосов для главной и виджетов." },
+  { method: "GET", path: "/api/v1.1/wipes/upcoming", auth: false, desc: "Ближайшие вайпы серверов для тизеров, ботов и календаря." },
+  { method: "GET", path: "/api/v1.1/me/achievements", auth: true, desc: "Прогресс достижений игрока: редкость, цель, XP-награда." },
+  { method: "GET", path: "/api/v1.1/me/streaks", auth: true, desc: "Текущая серия, рекорд, XP, монеты, freeze и дневные челленджи." },
+  { method: "POST", path: "/api/v1.1/me/streaks/freeze", auth: true, desc: "Покупка freeze за кредиты: защита серии от одного пропуска дня." },
 ];
 const serverFields = [
   ["id", "UUID сервера в GAMEPORT."],
@@ -45,6 +50,8 @@ const errors = [
   ["409 CONFLICT", "Дубликат, например slug проекта уже занят."],
   ["429 RATE_LIMITED", "Превышен лимит запросов по IP или пользователю."],
   ["503 DB_UNAVAILABLE", "База временно недоступна. Клиент должен retry с Retry-After."],
+  ["402 INSUFFICIENT_CREDITS", "Недостаточно кредитов для покупки freeze или товара."],
+  ["405 METHOD_NOT_ALLOWED", "Метод не поддерживается маршрутом (например GET вместо POST)."],
 ];
 export default function DocsApiPage() {
   return (
@@ -124,7 +131,31 @@ export default function DocsApiPage() {
               </pre>
             </div>
           </div>
-        </section>
+                    <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
+              <p className="label mb-3 text-[#FF6A00]">Живая лента</p>
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
+                <code>{'curl -s https://gameport-tau.vercel.app/api/v1.1/activity'}</code>
+              </pre>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
+              <p className="label mb-3 text-[#FF6A00]">Ближайшие вайпы</p>
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
+                <code>{'curl -s https://gameport-tau.vercel.app/api/v1.1/wipes/upcoming'}</code>
+              </pre>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
+              <p className="label mb-3 text-[#FF6A00]">Достижения (сессия)</p>
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
+                <code>{'curl -s -b cookies.txt https://gameport-tau.vercel.app/api/v1.1/me/achievements'}</code>
+              </pre>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#121214] p-5">
+              <p className="label mb-3 text-[#FF6A00]">Стрик и freeze (сессия)</p>
+              <pre className="overflow-x-auto rounded-lg bg-[#121214] p-4 font-mono text-xs text-[#C7CDD6]">
+                <code>{'curl -s -b cookies.txt https://gameport-tau.vercel.app/api/v1.1/me/streaks'}</code>
+              </pre>
+            </div>
+</section>
         <section className="mt-12 border-t border-white/10 pt-10">
           <h2 className="font-display text-2xl font-black">Поля сервера</h2>
           <p className="mt-2 text-sm text-[#9AA3AF]">
