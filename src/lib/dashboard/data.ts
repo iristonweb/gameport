@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { db } from "../../../packages/db/src/client";
 import { users, projects, servers, products, orders, tickets, games } from "../../../packages/db/src/schema";
 
@@ -12,15 +12,39 @@ export async function getProfile(userId: string): Promise<ProfileData | null> {
   } catch { return null; }
 }
 
-export type ProjectRow = { id: string; name: string; verified: boolean; servers: number; votes: number };
+export type ProjectRow = {
+  id: string;
+  name: string;
+  slug: string;
+  logo: string | null;
+  verified: boolean;
+  servers: number;
+  votes: number;
+  players: number;
+};
 export async function getProjects(userId: string): Promise<ProjectRow[] | null> {
   try {
-    const projs = await db.select().from(projects).where(eq(projects.ownerId, userId));
-    const srvs = await db.select().from(servers);
-    return projs.map((p) => ({
-      id: p.id, name: p.name, verified: !!p.isVerified,
-      servers: srvs.filter((s) => s.projectId === p.id).length,
-      votes: srvs.filter((s) => s.projectId === p.id).reduce((a, s) => a + (s.votes ?? 0), 0),
+    const res = await db.execute(sql`
+      SELECT p.id, p.name, p.slug, p.logo, p.is_verified AS verified,
+             COUNT(s.id)::int AS servers,
+             COALESCE(SUM(s.votes), 0)::int AS votes,
+             COALESCE(SUM(s.current_players), 0)::int AS players
+      FROM projects p
+      LEFT JOIN servers s ON s.project_id = p.id
+      WHERE p.owner_id = ${userId}
+      GROUP BY p.id
+      ORDER BY votes DESC, p.created_at DESC
+    `);
+    const rows = (((res as any).rows ?? res) as Array<Record<string, unknown>>);
+    return rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.name ?? ""),
+      slug: String(r.slug ?? ""),
+      logo: r.logo ? String(r.logo) : null,
+      verified: Boolean(r.verified),
+      servers: Number(r.servers ?? 0),
+      votes: Number(r.votes ?? 0),
+      players: Number(r.players ?? 0),
     }));
   } catch { return null; }
 }
