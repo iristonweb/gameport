@@ -1,7 +1,7 @@
 import { eq, and, desc } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { db } from "../../packages/db/src/client";
-import { serverClaims, users, servers, games } from "../../packages/db/src/schema";
+import { serverClaims, users, servers, games, projects } from "../../packages/db/src/schema";
 import { probeA2s } from "./diag/a2s-probe";
 const GD: Record<string, string> = {
   rust: "rust", dayz: "dayz", cs2: "csgo", csgo: "csgo", css: "css", cs16: "cs16",
@@ -34,11 +34,56 @@ export async function createClaim(serverId: string, userId: string): Promise<{ c
     throw new Error("CLAIM_CREATE_FAILED");
   }
 }
+/**
+ * Single source of truth for server ownership.
+ * 1) Project-first: owner of the project owns every server inside it.
+ * 2) Verified claim: ownership proven by challenge token.
+ * Pending claims and moderation submissions never grant ownership.
+ */
 export async function isOwnerOfServer(userId: string, serverId: string): Promise<boolean> {
-  const rows = await db.select({ id: serverClaims.id }).from(serverClaims)
+  const srvRows = await db
+    .select({ projectId: servers.projectId })
+    .from(servers)
+    .where(eq(servers.id, serverId))
+    .limit(1);
+  const srv = srvRows[0];
+  if (!srv) return false;
+
+  if (srv.projectId) {
+    const projRows = await db
+      .select({ ownerId: projects.ownerId })
+      .from(projects)
+      .where(eq(projects.id, srv.projectId))
+      .limit(1);
+    if (projRows[0]?.ownerId === userId) return true;
+  }
+
+  const claimed = await db
+    .select({ id: serverClaims.id })
+    .from(serverClaims)
     .where(and(eq(serverClaims.serverId, serverId), eq(serverClaims.userId, userId), eq(serverClaims.status, "verified")))
     .limit(1);
-  return rows.length > 0;
+  return claimed.length > 0;
+}
+
+/** All servers the user owns: inside own projects + verified claims. */
+export async function listOwnedServerIds(userId: string): Promise<string[]> {
+  const ids = new Set<string>();
+
+  const inProjects = await db
+    .select({ id: servers.id })
+    .from(servers)
+    .innerJoin(projects, eq(servers.projectId, projects.id))
+    .where(eq(projects.ownerId, userId));
+  for (const r of inProjects) ids.add(String(r.id));
+
+  const claimed = await db
+    .select({ serverId: serverClaims.serverId })
+    .from(serverClaims)
+    .where(and(eq(serverClaims.userId, userId), eq(serverClaims.status, "verified")));
+  for (const r of claimed) ids.add(String(r.serverId));
+
+  return Array.from(ids);
 }
 /**
  * Real ownership proof: the challenge token must be present in the live
