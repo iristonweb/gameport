@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { db } from "../../packages/db/src/client";
 import { serverClaims, users, servers, games, projects } from "../../packages/db/src/schema";
 import { probeA2s } from "./diag/a2s-probe";
+import { probeSteamServerByName } from "./steam/probe";
 const GD: Record<string, string> = {
   rust: "rust", dayz: "dayz", cs2: "csgo", csgo: "csgo", css: "css", cs16: "cs16",
   "7dtd": "7d2d", ark: "arkse", "project-zomboid": "projectzomboid", unturned: "unturned",
@@ -101,16 +102,31 @@ export async function verifyChallenge(serverId: string, userId: string): Promise
     .where(eq(servers.id, serverId))
     .limit(1);
   if (!row) return false;
-  const type = GD[String(row.g?.slug ?? "")];
-  if (!type) return false;
-  const probe = await probeA2s({
-    type,
-    host: String(row.s.address),
-    port: Number(row.s.queryPort ?? row.s.port),
-    label: row.s.address + ":" + String(row.s.queryPort ?? row.s.port),
-  }, 4000);
-  if (!probe.ok || !probe.name) return false;
-  if (!String(probe.name).toUpperCase().includes(pending.challengeToken.toUpperCase())) return false;
+  const token = pending.challengeToken.toUpperCase();
+  let matchedName: string | null = null;
+
+  const steam = await probeSteamServerByName(
+    String(row.s.address),
+    Number(row.s.port),
+    row.s.queryPort ? Number(row.s.queryPort) : null
+  );
+  if (steam.ok && steam.name) matchedName = steam.name;
+
+  if (!matchedName) {
+    const type = GD[String(row.g?.slug ?? "")];
+    if (type) {
+      const probe = await probeA2s({
+        type,
+        host: String(row.s.address),
+        port: Number(row.s.queryPort ?? row.s.port),
+        label: row.s.address + ":" + String(row.s.queryPort ?? row.s.port),
+      }, 4000);
+      if (probe.ok && probe.name) matchedName = probe.name;
+    }
+  }
+
+  if (!matchedName) return false;
+  if (!String(matchedName).toUpperCase().includes(token)) return false;
   await db.update(serverClaims).set({ status: "verified", verifiedAt: new Date() }).where(eq(serverClaims.id, pending.id));
   await db.update(users).set({ role: "owner" }).where(and(eq(users.id, userId), eq(users.role, "user")));
   return true;
