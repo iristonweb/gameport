@@ -96,7 +96,7 @@ export default function AddServerForm(_props: Props) {
           return;
         }
       }
-      router.push("/dashboard/projects");
+      router.push("/dashboard/servers");
       router.refresh();
     } catch {
       setError("Сетевая ошибка");
