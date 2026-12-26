@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ImagePlus, Loader2, Server, X } from "lucide-react";
 type Props = { [key: string]: unknown };
 type Game = { id: string; slug: string; name: string };
@@ -29,6 +29,8 @@ async function fileToDataUrl(file: File, maxW: number, maxH: number): Promise<st
 }
 export default function AddServerForm(_props: Props) {
   const router = useRouter();
+  const sp = useSearchParams();
+  const projectId = sp.get("projectId") ?? undefined;
   const [games, setGames] = useState<Game[]>([]);
   const [gameId, setGameId] = useState("");
   const [name, setName] = useState("");
@@ -73,7 +75,7 @@ export default function AddServerForm(_props: Props) {
       const res = await fetch("/api/v1.1/server/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, address, port: Number(port), gameId }),
+        body: JSON.stringify({ name, address, port: Number(port), gameId, projectId }),
       });
       if (res.status === 401) { router.push("/login?next=/dashboard/add-server"); return; }
       const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string; server?: { id?: string }; id?: string; serverId?: string };
@@ -96,7 +98,7 @@ export default function AddServerForm(_props: Props) {
           return;
         }
       }
-      router.push("/dashboard/servers");
+      router.push(projectId ? "/dashboard/projects/" + projectId : "/dashboard/servers");
       router.refresh();
     } catch {
       setError("Сетевая ошибка");
