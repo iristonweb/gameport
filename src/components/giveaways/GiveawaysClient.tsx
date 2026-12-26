@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
@@ -18,9 +18,9 @@ export type GiveawayItem = {
 type Tab = "all" | "active" | "ended";
 type SortKey = "ending" | "popular" | "newest";
 const SORT_LABEL: Record<SortKey, string> = {
-  ending: "Ближайшие",
-  popular: "Популярные",
-  newest: "Новые",
+  ending: "Р‘Р»РёР¶Р°Р№С€РёРµ",
+  popular: "РџРѕРїСѓР»СЏСЂРЅС‹Рµ",
+  newest: "РќРѕРІС‹Рµ",
 };
 function fmtInt(n: number): string {
   return n.toLocaleString("ru-RU");
@@ -39,15 +39,15 @@ function fmtDate(iso: string, mounted: boolean): string {
   }
 }
 function left(ms: number): string {
-  if (ms <= 0) return "завершён";
+  if (ms <= 0) return "Р·Р°РІРµСЂС€С‘РЅ";
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);
   const s = Math.floor((ms % 60000) / 1000);
-  if (d > 0) return `${d}д ${h}ч`;
-  if (h > 0) return `${h}ч ${m}м`;
-  if (m > 0) return `${m}м ${s}с`;
-  return `${s}с`;
+  if (d > 0) return `${d}Рґ ${h}С‡`;
+  if (h > 0) return `${h}С‡ ${m}Рј`;
+  if (m > 0) return `${m}Рј ${s}СЃ`;
+  return `${s}СЃ`;
 }
 export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
   const [q, setQ] = useState("");
@@ -105,13 +105,13 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
     <MotionConfig reducedMotion="user">
       <div data-giveaways-state={state} className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
         <div className="mb-10 border-b border-white/10 pb-8">
-          <p className="label mb-2 text-[#9AA3AF]">Призы / сообщество</p>
+          <p className="label mb-2 text-[#9AA3AF]">РџСЂРёР·С‹ / СЃРѕРѕР±С‰РµСЃС‚РІРѕ</p>
           <h1 className="font-display text-4xl font-black text-white sm:text-5xl md:text-6xl">
-            Розыгрыши <span className="text-[#FF6A00]">GAMEPORT</span>
+            Р РѕР·С‹РіСЂС‹С€Рё <span className="text-[#FF6A00]">GAMEPORT</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#9AA3AF] sm:text-base">
-            VIP-доступы, кредиты, ресурсы и особые награды от серверов партнёров. Активные розыгрыши показывают
-            живой обратный отсчёт, завершённые - победителя, если он уже объявлен.
+            VIP-РґРѕСЃС‚СѓРїС‹, РєСЂРµРґРёС‚С‹, СЂРµСЃСѓСЂСЃС‹ Рё РѕСЃРѕР±С‹Рµ РЅР°РіСЂР°РґС‹ РѕС‚ СЃРµСЂРІРµСЂРѕРІ РїР°СЂС‚РЅС‘СЂРѕРІ. РђРєС‚РёРІРЅС‹Рµ СЂРѕР·С‹РіСЂС‹С€Рё РїРѕРєР°Р·С‹РІР°СЋС‚
+            Р¶РёРІРѕР№ РѕР±СЂР°С‚РЅС‹Р№ РѕС‚СЃС‡С‘С‚, Р·Р°РІРµСЂС€С‘РЅРЅС‹Рµ - РїРѕР±РµРґРёС‚РµР»СЏ, РµСЃР»Рё РѕРЅ СѓР¶Рµ РѕР±СЉСЏРІР»РµРЅ.
           </p>
         </div>
         <div className="mb-6 rounded-xl border border-white/10 bg-[#121214] p-3">
@@ -119,10 +119,10 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
             <div className="flex min-w-[240px] flex-1 items-center gap-2 rounded-md bg-[#17171A] px-3 py-2 ring-1 ring-white/10 focus-within:ring-[#FF6A00]/60">
               <Search className="h-4 w-4 text-[#9A9186]" />
               <input
-                type="search"
+                type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Поиск: приз, название, описание…"
+                placeholder="РџРѕРёСЃРє: РїСЂРёР·, РЅР°Р·РІР°РЅРёРµ, РѕРїРёСЃР°РЅРёРµвЂ¦"
                 className="w-full bg-transparent text-base text-white outline-none placeholder:text-[#9A9186]"
               />
               {q && (
@@ -130,7 +130,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
                   type="button"
                   onClick={() => setQ("")}
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[#9A9186] transition hover:bg-white/5 hover:text-white"
-                  title="Очистить"
+                  title="РћС‡РёСЃС‚РёС‚СЊ"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -148,9 +148,9 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {([
-              ["all", `Все ${rows.length}`],
-              ["active", `Активные ${activeCount}`],
-              ["ended", `Завершённые ${endedCount}`],
+              ["all", `Р’СЃРµ ${rows.length}`],
+              ["active", `РђРєС‚РёРІРЅС‹Рµ ${activeCount}`],
+              ["ended", `Р—Р°РІРµСЂС€С‘РЅРЅС‹Рµ ${endedCount}`],
             ] as [Tab, string][]).map(([key, label]) => (
               <button
                 key={key}
@@ -169,7 +169,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
           </div>
         </div>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="label text-[#9AA3AF]">Показано: {filtered.length} / {rows.length}</p>
+          <p className="label text-[#9AA3AF]">РџРѕРєР°Р·Р°РЅРѕ: {filtered.length} / {rows.length}</p>
           {hasFilters && (
             <button
               type="button"
@@ -180,27 +180,27 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
               }}
               className="inline-flex min-h-[36px] items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 text-xs font-bold text-[#9AA3AF] transition hover:text-white"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Сбросить
+              <RotateCcw className="h-3.5 w-3.5" /> РЎР±СЂРѕСЃРёС‚СЊ
             </button>
           )}
         </div>
         {state === "empty" && (
           <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-16 text-center">
             <Gift className="mx-auto h-8 w-8 text-[#9A9186]" />
-            <p className="font-display mt-4 text-2xl font-black text-white">Активных розыгрышей пока нет</p>
-            <p className="label mt-2 text-[#9A9186]">Новые призы появятся после модерации в админке.</p>
+            <p className="font-display mt-4 text-2xl font-black text-white">РђРєС‚РёРІРЅС‹С… СЂРѕР·С‹РіСЂС‹С€РµР№ РїРѕРєР° РЅРµС‚</p>
+            <p className="label mt-2 text-[#9A9186]">РќРѕРІС‹Рµ РїСЂРёР·С‹ РїРѕСЏРІСЏС‚СЃСЏ РїРѕСЃР»Рµ РјРѕРґРµСЂР°С†РёРё РІ Р°РґРјРёРЅРєРµ.</p>
             <Link
               href="/dashboard/tickets"
               className="mt-6 inline-flex min-h-[44px] items-center rounded-md border border-[#FF6A00]/40 bg-[#FF6A00]/10 px-5 text-sm font-bold text-[#FF8A3D] transition hover:bg-[#FF6A00]/20"
             >
-              Предложить розыгрыш
+              РџСЂРµРґР»РѕР¶РёС‚СЊ СЂРѕР·С‹РіСЂС‹С€
             </Link>
           </div>
         )}
         {state === "no-results" && (
           <div className="rounded-xl border border-dashed border-white/15 bg-[#121214] p-14 text-center">
-            <p className="font-display text-2xl font-black text-white">Ничего не найдено</p>
-            <p className="label mt-2 text-[#9A9186]">Попробуй другой запрос или переключи вкладку статуса.</p>
+            <p className="font-display text-2xl font-black text-white">РќРёС‡РµРіРѕ РЅРµ РЅР°Р№РґРµРЅРѕ</p>
+            <p className="label mt-2 text-[#9A9186]">РџРѕРїСЂРѕР±СѓР№ РґСЂСѓРіРѕР№ Р·Р°РїСЂРѕСЃ РёР»Рё РїРµСЂРµРєР»СЋС‡Рё РІРєР»Р°РґРєСѓ СЃС‚Р°С‚СѓСЃР°.</p>
           </div>
         )}
         {state === "ok" && (
@@ -239,7 +239,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
                             : "border-[#10B981]/35 bg-[#10B981]/12 text-[#10B981]"
                       }`}
                     >
-                      {ended ? "Завершён" : urgent ? "Скоро финал" : "Активный"}
+                      {ended ? "Р—Р°РІРµСЂС€С‘РЅ" : urgent ? "РЎРєРѕСЂРѕ С„РёРЅР°Р»" : "РђРєС‚РёРІРЅС‹Р№"}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col gap-4 p-5">
@@ -257,7 +257,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
                     <div className="mt-auto grid gap-3 border-t border-white/10 pt-4 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[#9AA3AF]">
-                          <Users className="h-3.5 w-3.5 text-[#FF6A00]" /> {fmtInt(g.participants)} участников
+                          <Users className="h-3.5 w-3.5 text-[#FF6A00]" /> {fmtInt(g.participants)} СѓС‡Р°СЃС‚РЅРёРєРѕРІ
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-mono text-[#9AA3AF]">
                           <Clock className="h-3.5 w-3.5 text-[#FF6A00]" />
@@ -267,7 +267,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
                       {ended && (
                         <p className="label inline-flex items-center gap-2 text-[#9A9186]">
                           <Trophy className="h-3.5 w-3.5 text-[#FFB020]" />
-                          {g.winnerName ? `Победитель: ${g.winnerName}` : "Победитель будет объявлен"}
+                          {g.winnerName ? `РџРѕР±РµРґРёС‚РµР»СЊ: ${g.winnerName}` : "РџРѕР±РµРґРёС‚РµР»СЊ Р±СѓРґРµС‚ РѕР±СЉСЏРІР»РµРЅ"}
                         </p>
                       )}
                     </div>
@@ -279,7 +279,7 @@ export default function GiveawaysClient({ rows }: { rows: GiveawayItem[] }) {
                           : "bg-[#FF6A00] text-black hover:bg-[#FF8A3D]"
                       }`}
                     >
-                      {ended ? "Смотреть итоги" : "Участвовать"}
+                      {ended ? "РЎРјРѕС‚СЂРµС‚СЊ РёС‚РѕРіРё" : "РЈС‡Р°СЃС‚РІРѕРІР°С‚СЊ"}
                     </Link>
                   </div>
                 </motion.article>
