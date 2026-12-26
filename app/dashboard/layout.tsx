@@ -19,14 +19,14 @@ const ITEMS: NavItem[] = [
     iconName: "user",
   },
   {
-    href: "/dashboard/servers",
-    label: "\u0421\u0435\u0440\u0432\u0435\u0440\u044B",
-    iconName: "server",
-  },
-  {
     href: "/dashboard/projects",
     label: "\u041F\u0440\u043E\u0435\u043A\u0442\u044B",
     iconName: "sparkles",
+  },
+  {
+    href: "/dashboard/servers",
+    label: "\u0421\u0435\u0440\u0432\u0435\u0440\u044B",
+    iconName: "server",
   },
   {
     href: "/dashboard/shop",
