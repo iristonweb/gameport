@@ -2,15 +2,15 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { ArrowRight, Layers, Plus, Server, Shield } from "lucide-react";
 import { getCheckedSessionUser } from "@/lib/auth/session-server";
+import { listOwnedServerIds } from "@/lib/claims";
 import { db } from "../../../packages/db/src/client";
 import {
   games,
   projects,
   serverClaims,
-  serverModeration,
   servers,
 } from "../../../packages/db/src/schema";
 
@@ -53,48 +53,21 @@ export default async function ServersPage() {
   let rows: Row[] = [];
 
   try {
-    const idSet = new Set<string>();
-    const claimedSet = new Set<string>();
-
-    const claims = await db
-      .select({ serverId: serverClaims.serverId })
-      .from(serverClaims)
-      .where(eq(serverClaims.userId, user.id));
-
-    for (const c of claims) {
-      const sid = String(c.serverId);
-      idSet.add(sid);
-      claimedSet.add(sid);
-    }
-
-    try {
-      const mods = await db
-        .select({ serverId: serverModeration.serverId })
-        .from(serverModeration)
-        .where(eq(serverModeration.submitterId, user.id));
-      for (const m of mods) idSet.add(String(m.serverId));
-    } catch {}
-
-    const myProjects = await db
-      .select({ id: projects.id, name: projects.name })
-      .from(projects)
-      .where(eq(projects.ownerId, user.id));
-
-    const projectMap = new Map<string, string>();
-    for (const p of myProjects) projectMap.set(String(p.id), String(p.name));
-
-    const projectIds = myProjects.map((p) => p.id);
-    if (projectIds.length > 0) {
-      const ps = await db
-        .select({ id: servers.id })
-        .from(servers)
-        .where(inArray(servers.projectId, projectIds));
-      for (const s of ps) idSet.add(String(s.id));
-    }
-
-    const ids = Array.from(idSet);
+    const ids = await listOwnedServerIds(user.id);
 
     if (ids.length > 0) {
+      const claimedRows = await db
+        .select({ serverId: serverClaims.serverId })
+        .from(serverClaims)
+        .where(
+          and(
+            eq(serverClaims.userId, user.id),
+            eq(serverClaims.status, "verified"),
+            inArray(serverClaims.serverId, ids)
+          )
+        );
+      const claimedSet = new Set(claimedRows.map((r) => String(r.serverId)));
+
       const srvs = await db
         .select({
           id: servers.id,
@@ -116,7 +89,6 @@ export default async function ServersPage() {
       const gameIds = Array.from(
         new Set(srvs.map((s) => s.gameId).filter((x): x is string => Boolean(x)))
       );
-
       const gameMap = new Map<string, string>();
       if (gameIds.length > 0) {
         const gs = await db
@@ -126,21 +98,16 @@ export default async function ServersPage() {
         for (const g of gs) gameMap.set(g.id, g.name);
       }
 
-      const extraProjectIds = Array.from(
-        new Set(
-          srvs
-            .map((s) => s.projectId)
-            .filter((x): x is string => Boolean(x))
-            .filter((x) => !projectMap.has(String(x)))
-        )
+      const projectIds = Array.from(
+        new Set(srvs.map((s) => s.projectId).filter((x): x is string => Boolean(x)))
       );
-
-      if (extraProjectIds.length > 0) {
-        const ps2 = await db
+      const projectMap = new Map<string, string>();
+      if (projectIds.length > 0) {
+        const ps = await db
           .select({ id: projects.id, name: projects.name })
           .from(projects)
-          .where(inArray(projects.id, extraProjectIds));
-        for (const p of ps2) projectMap.set(String(p.id), String(p.name));
+          .where(inArray(projects.id, projectIds));
+        for (const p of ps) projectMap.set(p.id, p.name);
       }
 
       rows = srvs.map((s) => {
@@ -179,7 +146,7 @@ export default async function ServersPage() {
               {"\u041C\u043E\u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u044B"}
             </h2>
             <p className="mt-1 text-sm text-[#9AA3AF]">
-              {"\u041F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435, \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u044B \u0442\u0432\u043E\u0438\u0445 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432"}
+              {"\u0421\u0435\u0440\u0432\u0435\u0440\u044B \u0442\u0432\u043E\u0438\u0445 \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432 \u0438 \u043F\u0440\u0438\u0432\u044F\u0437\u0430\u043D\u043D\u044B\u0435 \u0442\u043E\u0431\u043E\u0439"}
             </p>
           </div>
 
@@ -198,16 +165,25 @@ export default async function ServersPage() {
             <p className="font-display mt-3 text-xl font-black text-white">
               {"\u0421\u0435\u0440\u0432\u0435\u0440\u043E\u0432 \u043D\u0435\u0442"}
             </p>
-            <p className="mt-2 text-sm text-[#9AA3AF]">
-              {"\u0414\u043E\u0431\u0430\u0432\u044C \u043F\u0435\u0440\u0432\u044B\u0439 \u0441\u0435\u0440\u0432\u0435\u0440"}
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#9AA3AF]">
+              {"\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0441\u043E\u0437\u0434\u0430\u0439 \u043F\u0440\u043E\u0435\u043A\u0442, \u0437\u0430\u0442\u0435\u043C \u0434\u043E\u0431\u0430\u0432\u044C \u0432 \u043D\u0435\u0433\u043E \u0441\u0435\u0440\u0432\u0435\u0440\u044B"}
             </p>
-            <Link
-              href="/dashboard/add-server"
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#FF6A00]/40 bg-[#FF6A00]/10 px-5 text-sm font-bold text-[#FF8A3D] transition hover:bg-[#FF6A00]/20"
-            >
-              <Plus className="h-4 w-4" />
-              {"\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0441\u0435\u0440\u0432\u0435\u0440"}
-            </Link>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/dashboard/add-project"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#FF6A00] px-5 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
+              >
+                <Layers className="h-4 w-4" />
+                {"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043F\u0440\u043E\u0435\u043A\u0442"}
+              </Link>
+              <Link
+                href="/dashboard/projects"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-white/15 bg-white/5 px-5 text-sm font-bold text-white transition hover:border-[#FF6A00]/50"
+              >
+                {"\u041C\u043E\u0438 \u043F\u0440\u043E\u0435\u043A\u0442\u044B"}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
@@ -235,11 +211,6 @@ export default async function ServersPage() {
                       <span className="inline-flex items-center gap-1 rounded bg-[#10B981]/15 px-1.5 py-0.5 text-xs font-black text-[#10B981]">
                         <Shield className="h-3 w-3" />
                         {"\u043F\u0440\u0438\u0432\u044F\u0437\u0430\u043D"}
-                      </span>
-                    )}
-                    {!row.claimed && (
-                      <span className="rounded bg-white/5 px-1.5 py-0.5 text-xs font-black text-[#9A9186]">
-                        {"\u043D\u0430 \u043C\u043E\u0434\u0435\u0440\u0430\u0446\u0438\u0438"}
                       </span>
                     )}
                   </div>
@@ -297,25 +268,19 @@ export default async function ServersPage() {
           {"\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442"}
         </p>
         <h2 className="font-display mb-4 text-2xl font-black text-white">
-          {"\u0421\u0435\u0440\u0432\u0435\u0440\u044B \u0438 \u043F\u0440\u043E\u0435\u043A\u0442\u044B"}
+          {"\u041F\u0440\u043E\u0435\u043A\u0442\u044B \u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u044B"}
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
-            <p className="font-display text-lg font-bold text-[#FFB020]">
-              {"\u0421\u0435\u0440\u0432\u0435\u0440\u044B"}
-            </p>
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[#FFB020]" />
+              <p className="font-display text-lg font-bold text-[#FFB020]">
+                {"\u041F\u0440\u043E\u0435\u043A\u0442\u044B"}
+              </p>
+            </div>
             <p className="mt-2 text-sm text-[#9AA3AF]">
-              {"\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0448\u0438\u043D\u044B: IP, \u043F\u043E\u0440\u0442, \u043E\u043D\u043B\u0430\u0439\u043D, \u0433\u043E\u043B\u043E\u0441\u0430."}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
-            <p className="font-display text-lg font-bold text-[#FFB020]">
-              {"\u041F\u0440\u043E\u0435\u043A\u0442\u044B"}
-            </p>
-            <p className="mt-2 text-sm text-[#9AA3AF]">
-              {"\u0411\u0440\u0435\u043D\u0434 \u0438\u043B\u0438 \u0441\u0435\u0442\u044C, \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0449\u0430\u044F \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u0432."}
+              {"\u0411\u0440\u0435\u043D\u0434 \u0438\u043B\u0438 \u0441\u0435\u0442\u044C, \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0449\u0430\u044F \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u0432. \u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446 \u043F\u0440\u043E\u0435\u043A\u0442\u0430 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u0432\u0441\u0435\u043C\u0438 \u0441\u0435\u0440\u0432\u0435\u0440\u0430\u043C\u0438 \u0432 \u043D\u0451\u043C."}
             </p>
             <Link
               href="/dashboard/projects"
@@ -324,6 +289,18 @@ export default async function ServersPage() {
               {"\u041C\u043E\u0438 \u043F\u0440\u043E\u0435\u043A\u0442\u044B"}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
+            <div className="flex items-center gap-2">
+              <Server className="h-4 w-4 text-[#FFB020]" />
+              <p className="font-display text-lg font-bold text-[#FFB020]">
+                {"\u0421\u0435\u0440\u0432\u0435\u0440\u044B"}
+              </p>
+            </div>
+            <p className="mt-2 text-sm text-[#9AA3AF]">
+              {"\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043C\u0430\u0448\u0438\u043D\u044B: IP, \u043F\u043E\u0440\u0442, \u043E\u043D\u043B\u0430\u0439\u043D, \u0433\u043E\u043B\u043E\u0441\u0430."}
+            </p>
           </div>
         </div>
       </section>
