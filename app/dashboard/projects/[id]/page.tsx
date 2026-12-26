@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Globe,
   Layers,
+  Pencil,
   Plus,
   Server as ServerIcon,
   Shield,
@@ -249,13 +250,22 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          <Link
-            href={addServerHref}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
-          >
-            <Plus className="h-4 w-4" />
-            {"\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0441\u0435\u0440\u0432\u0435\u0440"}
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={"/dashboard/projects/" + project.id + "/edit"}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-white transition hover:border-[#FF6A00]/50"
+            >
+              <Pencil className="h-4 w-4" />
+              {"\u0420\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c"}
+            </Link>
+            <Link
+              href={addServerHref}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#FF6A00] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#FF8A3D]"
+            >
+              <Plus className="h-4 w-4" />
+              {"\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0441\u0435\u0440\u0432\u0435\u0440"}
+            </Link>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
