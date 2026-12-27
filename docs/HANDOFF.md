@@ -36,7 +36,7 @@ src/components/projects/EditProjectForm.tsx и AddProjectForm.tsx;
 app/dashboard/projects/[id]/page.tsx и [id]/edit/page.tsx; app/projects/[slug]/page.tsx.
 ритерий: колонка есть; PATCH сохраняет; видно в кабинете и на публичной странице;
 typecheck+test+build зелёные; деплой.
-### P2 — getMyProducts на SQL-агрегат (J)
+### P2 — getMyProducts на SQL-агрегат (J) — ЗАКРЫТ 2026-12-28 (e6ca8b9)
 айл: src/lib/dashboard/data.ts. брать full-scan таблиц, сделать агрегат как в getProjects.
 ### P3 — нификация diag-секретов (K)
 айлы: proxy.ts, app/api/admin/**, .env.example. ешение: один GP_DIAG_SECRET везде,
@@ -72,4 +72,16 @@ vercel CLI привязан. Секция  обязательна."
 - H1 (баннер проекта) ЫТ: schema+DB+CREATE+PATCH+EditForm+dashboard+public.
 - Telegram настроен: @gmportbot, канал -1005997380361, чат -1006009050665, админ 7721546748; notify=sent.
 - СТСЬ: P2 getMyProducts агрегат; P3 diag secrets unify; P4 claim non-Steam; P6 VPS; P8 уборка корня.
+- Discord на паузе до VPS.
+
+## СЕССИЯ (2026-12-28): P2 ЗАКРЫТ
+- Коммит e6ca8b9: getMyProducts переведён на SQL-агрегат — один запрос
+  products JOIN servers JOIN projects WHERE p.owner_id, ORDER BY pr.created_at DESC, pr.name ASC.
+  Full-scan таблиц servers/products убран (было 3 запроса + фильтрация в JS).
+- Паттерн как в getProjects: db.execute(sql`...`), нормализация rows ?? res, catch -> null.
+  Семантика сохранена: товары без сервера и вне проектов владельца не попадают (INNER JOIN).
+- Регресс-тест: tests/unit/data/dashboard-products.test.ts — мок db: один агрегат,
+  ноль db.select (защита от возврата full-scan), маппинг rows (pg shape и bare array), [] и null.
+- Проверки: typecheck=0, tests=47/47 (11 файлов, было 42/42), build=0.
+- ОСТАЛОСЬ: P3 diag secrets unify; P4 claim non-Steam; P6 VPS; P8 уборка корня.
 - Discord на паузе до VPS.
