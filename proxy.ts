@@ -27,6 +27,8 @@ function withSecurityHeaders<T extends Response>(response: T): T {
   }
   return response;
 }
+import { diagExpectedSecret } from "./src/lib/security/diag-secret";
+
 type ProtectedKind = "cron" | "diag";
 function getProtectedKind(pathname: string): ProtectedKind | null {
   const p = pathname.toLowerCase();
@@ -54,8 +56,8 @@ function readSecret(headers: Headers, names: string[]): string | null {
 function protectEndpoint(req: NextRequest): Response | null {
   const kind = getProtectedKind(req.nextUrl.pathname);
   if (!kind) return null;
-  const expected = (kind === "cron" ? process.env.CRON_SECRET : process.env.DIAG_SECRET) ?? "";
-  const provided = readSecret(req.headers, kind === "cron" ? ["x-cron-secret"] : ["x-diag-secret"]) ?? "";
+  const expected = (kind === "cron" ? process.env.CRON_SECRET : diagExpectedSecret(process.env)) ?? "";
+  const provided = readSecret(req.headers, kind === "cron" ? ["x-cron-secret"] : ["x-gp-diag", "x-diag-secret"]) ?? "";
   const isProduction = (process.env.NODE_ENV ?? "development") === "production";
   const allowInsecure = process.env.ALLOW_INSECURE_PROTECTED_ENDPOINTS === "1";
   let allowed = false;
