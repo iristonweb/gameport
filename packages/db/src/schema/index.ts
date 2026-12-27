@@ -25,6 +25,7 @@ export const projects = pgTable('projects', {
   name: text('name').notNull(),
   description: text('description'),
   logo: text('logo'),
+  banner: text('banner'),
   website: text('website'),
   discord: text('discord'),
   vk: text('vk'),
