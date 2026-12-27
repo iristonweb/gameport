@@ -1,6 +1,6 @@
 import { eq, desc, sql } from "drizzle-orm";
 import { db } from "../../../packages/db/src/client";
-import { users, projects, servers, products, orders, tickets, games } from "../../../packages/db/src/schema";
+import { users, products, orders, tickets, games } from "../../../packages/db/src/schema";
 
 export type ProfileData = { balance: number; isPro: boolean; proExpiresAt: Date | null; createdAt: Date | null };
 export async function getProfile(userId: string): Promise<ProfileData | null> {
@@ -52,20 +52,24 @@ export async function getProjects(userId: string): Promise<ProjectRow[] | null> 
 export type ProductRow = { id: string; name: string; price: number; category: string | null; available: boolean; server: string | null };
 export async function getMyProducts(userId: string): Promise<ProductRow[] | null> {
   try {
-    const projs = await db.select({ id: projects.id }).from(projects).where(eq(projects.ownerId, userId));
-    const ids = projs.map((p) => p.id);
-    if (ids.length === 0) return [];
-    const srvs = await db.select().from(servers);
-    const mine = srvs.filter((s) => ids.includes(s.projectId ?? ""));
-    if (mine.length === 0) return [];
-    const prods = await db.select().from(products);
-    return prods
-      .filter((p) => mine.some((s) => s.id === p.serverId))
-      .map((p) => ({
-        id: p.id, name: p.name, price: p.price, category: p.category,
-        available: !!p.isAvailable,
-        server: mine.find((s) => s.id === p.serverId)?.name ?? null,
-      }));
+    const res = await db.execute(sql`
+      SELECT pr.id, pr.name, pr.price, pr.category, pr.is_available AS available,
+             s.name AS server
+      FROM products pr
+      JOIN servers s ON s.id = pr.server_id
+      JOIN projects p ON p.id = s.project_id
+      WHERE p.owner_id = ${userId}
+      ORDER BY pr.created_at DESC, pr.name ASC
+    `);
+    const rows = (((res as any).rows ?? res) as Array<Record<string, unknown>>);
+    return rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.name ?? ""),
+      price: Number(r.price ?? 0),
+      category: r.category ? String(r.category) : null,
+      available: Boolean(r.available),
+      server: r.server ? String(r.server) : null,
+    }));
   } catch { return null; }
 }
 
