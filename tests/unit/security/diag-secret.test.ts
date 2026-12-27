@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { diagExpectedSecret } from "../../../src/lib/security/diag-secret";
 describe("diagExpectedSecret", () => {
   it("prefers GP_DIAG_SECRET over DIAG_SECRET", () => {
