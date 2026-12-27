@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq, ne } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
