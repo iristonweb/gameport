@@ -66,3 +66,10 @@ Web остаётся на Vercel, cron как фолбэк. Шаги в README �
 рочитай docs/HANDOFF.md и продолжай с задачи P1. кружение: Windows PowerShell, pnpm,
 vercel CLI привязан. Секция  обязательна."
 роверка состояния: git log --oneline -5; pnpm typecheck; pnpm test; pnpm build
+##  ССС (2026-12-28): ALL_GREEN
+- оммит 9275af0: projects.banner в  подтверждён (BANNER_COLUMN_OK), дубли PATCH убраны.
+- typecheck=0, tests=42/42, build=0; prod /,/projects,/rating,/servers,/games = 200.
+- H1 (баннер проекта) ЫТ: schema+DB+CREATE+PATCH+EditForm+dashboard+public.
+- Telegram настроен: @gmportbot, канал -1005997380361, чат -1006009050665, админ 7721546748; notify=sent.
+- СТСЬ: P2 getMyProducts агрегат; P3 diag secrets unify; P4 claim non-Steam; P6 VPS; P8 уборка корня.
+- Discord на паузе до VPS.
