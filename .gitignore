@@ -155,3 +155,10 @@ scripts/deploy.ps1
 
 .vercel
 .env*
+vercel-version.*.log
+.env.local.backup*
+.env.local.emptied-backup*
+.env.local.pre-recovery*
+.env.vercel.pull
+.gitignore.gameport-backup-*
+vercel.json.gameport-proposed
