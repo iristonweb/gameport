@@ -152,3 +152,6 @@ scripts/upstash-ping.mjs
 scripts/deploy.ps1
 .skel-backup-*
 .radar-backup-*
+
+.vercel
+.env*
