@@ -1,4 +1,4 @@
-export const dynamic = "force-dynamic";
+﻿export const dynamic = "force-dynamic";
 
 import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -29,6 +29,7 @@ export default async function EditProjectPage({
         name: projects.name,
         description: projects.description,
         logo: projects.logo,
+        banner: projects.banner,
         website: projects.website,
         discord: projects.discord,
         vk: projects.vk,
@@ -47,6 +48,7 @@ export default async function EditProjectPage({
       name: String(row.name),
       description: row.description ?? null,
       logo: row.logo ?? null,
+      banner: row.banner ?? null,
       website: row.website ?? null,
       discord: row.discord ?? null,
       vk: row.vk ?? null,

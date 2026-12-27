@@ -39,6 +39,7 @@ export default function AddProjectForm() {
   const [discord, setDiscord] = useState("");
   const [vk, setVk] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
   const [logoUrl, setLogoUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

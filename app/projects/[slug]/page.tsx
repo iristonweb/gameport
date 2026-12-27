@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight, Globe, MessageSquare, Plug, Radar, Server, Shi
 import { db } from "../../../packages/db/src/client";
 export const dynamic = "force-dynamic";
 type Project = {
-  id: string; slug: string; name: string; description: string | null;
+  id: string; slug: string; name: string; description: string | null; banner: string | null;
   website: string | null; discord: string | null; vk: string | null; verified: boolean;
 };
 type Agg = { total: number; online: number; players: number; votes: number };
@@ -17,7 +17,7 @@ type ServerItem = {
 async function getProject(slug: string): Promise<Project | null> {
   try {
     const res = await db.execute(sql`
-      SELECT id, slug, name, description, website, discord, vk, is_verified AS verified
+      SELECT id, slug, name, description, banner, website, discord, vk, is_verified AS verified
       FROM projects WHERE slug = ${slug} LIMIT 1
     `);
     const rows = ((res as any).rows ?? res) as any[];
@@ -26,6 +26,7 @@ async function getProject(slug: string): Promise<Project | null> {
     return {
       id: String(r.id), slug: String(r.slug), name: String(r.name),
       description: r.description ? String(r.description) : null,
+      banner: r.banner ? String(r.banner) : null,
       website: r.website ? String(r.website) : null,
       discord: r.discord ? String(r.discord) : null,
       vk: r.vk ? String(r.vk) : null,
@@ -108,7 +109,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
           <p className="mt-5 max-w-4xl text-sm leading-relaxed text-[#9AA3AF]">
-            {project.description ?? "Описание проекта пока не добавлено. GAMEPORT показывает только реальные серверы этой сети."}
+            {project.banner && (
+        <div className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-black/20">
+          <img src={project.banner} alt="" className="h-48 w-full object-cover md:h-72" />
+        </div>
+      )}
+      {project.description ?? "Описание проекта пока не добавлено. GAMEPORT показывает только реальные серверы этой сети."}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link

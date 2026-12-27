@@ -50,6 +50,7 @@ export default async function ProjectDetailPage({
     name: string;
     description: string | null;
     logo: string | null;
+    banner: string | null;
     website: string | null;
     discord: string | null;
     vk: string | null;
@@ -64,6 +65,7 @@ export default async function ProjectDetailPage({
         name: projects.name,
         description: projects.description,
         logo: projects.logo,
+        banner: projects.banner,
         website: projects.website,
         discord: projects.discord,
         vk: projects.vk,
@@ -84,6 +86,7 @@ export default async function ProjectDetailPage({
       name: String(row.name),
       description: row.description ?? null,
       logo: row.logo ?? null,
+      banner: row.banner ?? null,
       website: row.website ?? null,
       discord: row.discord ?? null,
       vk: row.vk ?? null,
@@ -205,9 +208,19 @@ export default async function ProjectDetailPage({
 
               <p className="label mt-1 font-mono text-[#9A9186]">/{project.slug}</p>
 
-              {project.description && (
+              {project.banner && (
+          <div className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-black/20">
+            <img src={project.banner} alt="" className="h-48 w-full object-cover md:h-72" />
+          </div>
+        )}
+        {project.description && (
                 <p className="mt-3 max-w-2xl whitespace-pre-line text-sm text-[#9AA3AF]">
-                  {project.description}
+                  {project.banner && (
+          <div className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-black/20">
+            <img src={project.banner} alt="" className="h-48 w-full object-cover md:h-72" />
+          </div>
+        )}
+        {project.description}
                 </p>
               )}
 

@@ -11,6 +11,7 @@ type Project = {
   name: string;
   description: string | null;
   logo: string | null;
+  banner: string | null;
   website: string | null;
   discord: string | null;
   vk: string | null;
@@ -68,6 +69,7 @@ export default function EditProjectForm({ project }: Props) {
   const [slug, setSlug] = useState(project.slug);
   const [description, setDescription] = useState(project.description ?? "");
   const [logo, setLogo] = useState(project.logo ?? "");
+  const [banner, setBanner] = useState(project.banner ?? "");
   const [logoUrl, setLogoUrl] = useState(
     project.logo && !project.logo.startsWith("data:") ? project.logo : ""
   );
@@ -141,6 +143,7 @@ export default function EditProjectForm({ project }: Props) {
           slug: cleanSlug,
           description: description.trim(),
           logo: logo.trim(),
+          banner: banner.trim(),
           website: website.trim(),
           discord: discord.trim(),
           vk: vk.trim(),
@@ -321,6 +324,27 @@ export default function EditProjectForm({ project }: Props) {
           placeholder={"\u0438\u043B\u0438 https-\u0441\u0441\u044B\u043B\u043A\u0430"}
           className={inputCls + " mt-3"}
         />
+      </div>
+
+      
+      <div className="rounded-lg border border-white/10 bg-[#17171A] p-4">
+        <p className="label mb-3 text-[#9AA3AF]">аннер</p>
+        <div className="flex flex-wrap items-center gap-4">
+          {banner ? (
+            <img src={banner} alt="project banner" className="h-20 w-40 rounded-xl object-cover ring-1 ring-white/10" />
+          ) : (
+            <div className="grid h-20 w-40 place-items-center rounded-xl bg-white/5 text-[#9A9186] text-xs">
+              1200x400
+            </div>
+          )}
+        </div>
+        <input
+          value={banner}
+          onChange={(e) => setBanner(e.target.value)}
+          placeholder="https://... или data:image/..."
+          className={inputCls + " mt-3"}
+        />
+        <p className="text-xs text-[#9A9186] mt-1">тобразится над описанием проекта</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

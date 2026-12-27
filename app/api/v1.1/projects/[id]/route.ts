@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq, ne } from "drizzle-orm";
 import { getSessionUser } from "@/lib/auth/session";
@@ -14,6 +14,7 @@ const Body = z.object({
   slug: z.string().min(2).max(80).optional(),
   description: z.string().max(2000).optional(),
   logo: z.string().max(500000).optional(),
+  banner: z.string().max(900000).optional(),
   website: z.union([z.literal(""), z.string().url().max(300)]).optional(),
   discord: z.string().max(200).optional(),
   vk: z.string().max(200).optional(),
@@ -60,6 +61,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (raw.name !== undefined) patch.name = raw.name.trim();
   if (raw.description !== undefined) patch.description = raw.description.trim() || null;
   if (raw.logo !== undefined) patch.logo = raw.logo.trim() || null;
+  if (raw.banner !== undefined) patch.banner = raw.banner.trim() || null;
   if (raw.website !== undefined) patch.website = raw.website.trim() || null;
   if (raw.discord !== undefined) patch.discord = raw.discord.trim() || null;
   if (raw.vk !== undefined) patch.vk = raw.vk.trim() || null;
